@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "RadhaJapMala.app"
-               BlueprintName = "RadhaJapMala"
-               ReferencedContainer = "container:RadhaJapMala.xcodeproj">
+               BuildableName = "RadhaNaamJap.app"
+               BlueprintName = "RadhaNaamJap"
+               ReferencedContainer = "container:RadhaNaamJap.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "RadhaJapMalaTests.xctest"
-               BlueprintName = "RadhaJapMalaTests"
-               ReferencedContainer = "container:RadhaJapMala.xcodeproj">
+               BuildableName = "RadhaNaamJapTests.xctest"
+               BlueprintName = "RadhaNaamJapTests"
+               ReferencedContainer = "container:RadhaNaamJap.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -55,9 +55,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "RadhaJapMala.app"
-            BlueprintName = "RadhaJapMala"
-            ReferencedContainer = "container:RadhaJapMala.xcodeproj">
+            BuildableName = "RadhaNaamJap.app"
+            BlueprintName = "RadhaNaamJap"
+            ReferencedContainer = "container:RadhaNaamJap.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,9 +72,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "RadhaJapMala.app"
-            BlueprintName = "RadhaJapMala"
-            ReferencedContainer = "container:RadhaJapMala.xcodeproj">
+            BuildableName = "RadhaNaamJap.app"
+            BlueprintName = "RadhaNaamJap"
+            ReferencedContainer = "container:RadhaNaamJap.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

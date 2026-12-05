@@ -28,9 +28,9 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     )
     reactNativeFactory?.devMenuConfiguration = devMenuConfiguration
     #endif
-    
+  
     reactNativeFactory?.startReactNative(
-      withModuleName: "RadhaJapMala",
+      withModuleName: "Radha Naam Jap",
       in: window,
       connectionOptions: connectionOptions
     )
