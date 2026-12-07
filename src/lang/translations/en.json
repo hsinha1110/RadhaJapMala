@@ -1,0 +1,20 @@
+
+{
+  "splash": {
+    "title": "Radha Bhakti",
+    "subtitle": "Radha Naam Jap: Digital Mala"
+  },
+  "common": {
+    "next": "Next",
+    "continue": "Continue",
+    "loading": "Please wait..."
+  },
+  "onboarding": {
+    "title1": "Find Peace Through Jaap",
+    "description1": "Bring positivity into your life through daily chanting.",
+    "title2": "Start Your Day with Devotion",
+    "description2": "Make every day special with Radha Naam.",
+    "selectLanguage": "Choose Your Language",
+    "languageSubtitle": "Experience devotion in your preferred language."
+  }
+}

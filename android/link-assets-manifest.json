@@ -1,0 +1,85 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/Inter-Bold.ttf",
+      "sha1": "9461e7c083137c2abe6d198f784fb0d341a527a1"
+    },
+    {
+      "path": "src/assets/fonts/Inter-Medium.ttf",
+      "sha1": "c1d25d8c10adb45a970e71c387bbd6380f10992d"
+    },
+    {
+      "path": "src/assets/fonts/Inter-Regular.ttf",
+      "sha1": "6e3430f906a4b42b4b63fd8f33e498a43d9f8d84"
+    },
+    {
+      "path": "src/assets/fonts/Inter-SemiBold.ttf",
+      "sha1": "b4bdaf6bdd6a479b46c452a7bbae13f5cb2079bf"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansBengali-Bold.ttf",
+      "sha1": "7b9fa344a3d69d792e5e3eaa07fe1acd131b35ea"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansBengali-Medium.ttf",
+      "sha1": "68696f61f33a1dca75904ae8d044237b77970eff"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansBengali-Regular.ttf",
+      "sha1": "f0cbb33ad8f6ccb39744d59a1df84e64326f4659"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansBengali-SemiBold.ttf",
+      "sha1": "49b054db439dbd809898b5f39a3bcf7e7db97c8e"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansDevanagari-Bold.ttf",
+      "sha1": "57010a95af79b80ac3346634ded42b79f0e7f438"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansDevanagari-Medium.ttf",
+      "sha1": "b932a7fd8b271d9d3b04ecb30fe6d0b8c1f9cc77"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansDevanagari-Regular.ttf",
+      "sha1": "885df96468568fdea5e6f5def666d20d56624172"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansDevanagari-SemiBold.ttf",
+      "sha1": "34d2642323406bfa9ed61a4e30efd1f6b309f03b"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansGujarati-Bold.ttf",
+      "sha1": "1572b28671d2b88a37637af987987021b262926b"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansGujarati-Medium.ttf",
+      "sha1": "fda1c0e6413b7d4ec4ce75c55bf5837ae95a6594"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansGujarati-Regular.ttf",
+      "sha1": "13ac2ed4e3b8a6f7c63fd47650776b121730e46a"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansGujarati-SemiBold.ttf",
+      "sha1": "79645492e6cf58454df16df27ba8ae9c582c16f1"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansTamil-Bold.ttf",
+      "sha1": "aa830d66c7d1edb25e3ffe8085dc2a8ce9150b5e"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansTamil-Medium.ttf",
+      "sha1": "7f8302ac0003be757143a52f9456a17e9eba9690"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansTamil-Regular.ttf",
+      "sha1": "0130d8a4e087eb6543c02a807492dfa143968be5"
+    },
+    {
+      "path": "src/assets/fonts/NotoSansTamil-SemiBold.ttf",
+      "sha1": "a125e779bace43235fe214130b5397390e71fbd7"
+    }
+  ]
+}

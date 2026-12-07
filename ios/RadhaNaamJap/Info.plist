@@ -34,7 +34,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string/>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -73,5 +73,28 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>NotoSansDevanagari-Medium.ttf</string>
+		<string>NotoSansDevanagari-SemiBold.ttf</string>
+		<string>NotoSansDevanagari-Bold.ttf</string>
+		<string>NotoSansDevanagari-Regular.ttf</string>
+		<string>Inter-Medium.ttf</string>
+		<string>Inter-Bold.ttf</string>
+		<string>Inter-Regular.ttf</string>
+		<string>Inter-SemiBold.ttf</string>
+		<string>NotoSansGujarati-Medium.ttf</string>
+		<string>NotoSansGujarati-Bold.ttf</string>
+		<string>NotoSansTamil-Bold.ttf</string>
+		<string>NotoSansTamil-SemiBold.ttf</string>
+		<string>NotoSansGujarati-SemiBold.ttf</string>
+		<string>NotoSansTamil-Regular.ttf</string>
+		<string>NotoSansGujarati-Regular.ttf</string>
+		<string>NotoSansTamil-Medium.ttf</string>
+		<string>NotoSansBengali-Bold.ttf</string>
+		<string>NotoSansBengali-Medium.ttf</string>
+		<string>NotoSansBengali-SemiBold.ttf</string>
+		<string>NotoSansBengali-Regular.ttf</string>
+	</array>
 </dict>
 </plist>
