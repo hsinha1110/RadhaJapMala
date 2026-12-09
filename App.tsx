@@ -9,10 +9,12 @@ import {
 import { NavigationContainer } from '@react-navigation/native';
 
 import MainStack from './src/navigation/MainStack';
-import { initLanguage } from './src/lang/i18n';
+import { initLanguage } from '@/lang/i18n';
+import useAppStyles from '@/styles/appStyles';
 
 const App = () => {
   const [isReady, setIsReady] = useState(false);
+  const styles = useAppStyles();
 
   useEffect(() => {
     const initializeApp = async () => {
@@ -31,11 +33,7 @@ const App = () => {
   if (!isReady) {
     return (
       <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
+        style={styles.container}
       >
         <ActivityIndicator size="large" />
       </View>

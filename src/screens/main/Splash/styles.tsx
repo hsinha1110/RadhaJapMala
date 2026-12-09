@@ -7,7 +7,6 @@ import FontFamily from '@/styles/fontFamily';
 import { moderateScale, verticalScale } from '@/styles/scaling';
 import { FontConfig } from '@/navigation/types';
 
-
 const getLanguageFonts = (language: string): FontConfig => {
   switch (language) {
     case 'hi':
@@ -16,21 +15,25 @@ const getLanguageFonts = (language: string): FontConfig => {
         regular: FontFamily.NotoSansDevanagariRegular,
         bold: FontFamily.NotoSansDevanagariBold,
       };
+
     case 'ta':
       return {
         regular: FontFamily.NotoSansTamilRegular,
         bold: FontFamily.NotoSansTamilBold,
       };
+
     case 'gu':
       return {
         regular: FontFamily.NotoSansGujaratiRegular,
         bold: FontFamily.NotoSansGujaratiBold,
       };
+
     case 'bn':
       return {
         regular: FontFamily.NotoSansBengaliRegular,
         bold: FontFamily.NotoSansBengaliBold,
       };
+
     case 'en':
     default:
       return {
@@ -55,8 +58,44 @@ const useRTLStyles = (
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: moderateScale(20),
-        backgroundColor: colors.background,
+        backgroundColor: colors.white,
       },
+
+      // Logo
+      logo: {
+        width: moderateScale(150),
+        height: moderateScale(150),
+        marginBottom: verticalScale(24),
+      },
+
+      // Horizontal Loader Background
+      loaderTrack: {
+        width: moderateScale(140),
+        height: verticalScale(5),
+        backgroundColor: '#E9D5F5',
+        borderRadius: moderateScale(10),
+        overflow: 'hidden',
+        marginBottom: verticalScale(18),
+      },
+
+      // Animated Loader
+      loaderBar: {
+        width: moderateScale(40),
+        height: '100%',
+        backgroundColor: '#720E78',
+        borderRadius: moderateScale(10),
+      },
+
+      // Welcome Text
+      welcomeText: {
+        fontFamily: fonts.bold,
+        fontSize: moderateScale(16),
+        fontWeight: '700',
+        color: colors.text,
+        textAlign: isRTL ? 'right' : 'center',
+        writingDirection: isRTL ? 'rtl' : 'ltr',
+      },
+
       title: {
         fontFamily: fonts.bold,
         fontSize: moderateScale(28),
@@ -65,6 +104,7 @@ const useRTLStyles = (
         textAlign: isRTL ? 'right' : 'center',
         writingDirection: isRTL ? 'rtl' : 'ltr',
       },
+
       subtitle: {
         fontFamily: fonts.regular,
         fontSize: moderateScale(15),
@@ -73,6 +113,7 @@ const useRTLStyles = (
         textAlign: isRTL ? 'right' : 'center',
         writingDirection: isRTL ? 'rtl' : 'ltr',
       },
+
     });
   }, [isRTL, theme, language]);
 

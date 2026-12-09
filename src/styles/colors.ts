@@ -7,7 +7,7 @@ export const commonColors = {
   accent: '#FCEBC8',        // Light Gold
   cream: '#FFF9ED',
   red: '#B32645',
-
+  purple: "#4B006E",
   // Status Colors
   success: '#2E9D62',
   error: '#D93636',

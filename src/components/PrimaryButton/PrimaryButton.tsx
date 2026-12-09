@@ -6,6 +6,8 @@ import {
   useColorScheme,
   I18nManager,
 } from 'react-native';
+
+import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
 
 import useRTLStyles from './styles';
@@ -25,7 +27,9 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   const { t, i18n } = useTranslation();
 
   const colorScheme = useColorScheme();
-  const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
+  const theme: ThemeType =
+    colorScheme === 'dark' ? 'dark' : 'light';
+
   const isRTL = I18nManager.isRTL;
 
   const styles = useRTLStyles(isRTL, theme);
@@ -68,19 +72,26 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
         busy: loading,
       }}
     >
-      <Text
-        style={[
-          styles.buttonText,
-          { fontFamily: getFontFamily() },
-          textStyle,
-        ]}
+      <LinearGradient
+        colors={['#4B006E', '#850078', '#B51270']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.gradient}
       >
-        {loading
-          ? loadingTitle || t('common.loading')
-          : title}
-      </Text>
+        <Text
+          style={[
+            styles.buttonText,
+            { fontFamily: getFontFamily() },
+            textStyle,
+          ]}
+        >
+          {loading
+            ? loadingTitle || t('common.loading')
+            : title}
+        </Text>
+      </LinearGradient>
     </Pressable>
   );
 };
 
-export default PrimaryButton;
+export default React.memo(PrimaryButton);

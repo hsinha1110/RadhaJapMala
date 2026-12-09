@@ -1,10 +1,23 @@
 
-import{ useMemo } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, Dimensions } from 'react-native';
+
 import { Colors, ThemeType } from '@/styles/colors';
-import { moderateScale, scale, verticalScale } from '@/styles/scaling';
+import {
+  moderateScale,
+  scale,
+  verticalScale,
+} from '@/styles/scaling';
+
 import FontFamily from '@/styles/fontFamily';
+
 const { width } = Dimensions.get('window');
+
+const PURPLE = '#790078';
+const GOLD = '#E9B94F';
+const CREAM = '#FFF9ED';
+const LIGHT_PURPLE = '#F8EAF7';
+const DARK_TEXT = '#302622';
 
 const useOnboardingStyles = (
   isRTL: boolean,
@@ -13,10 +26,10 @@ const useOnboardingStyles = (
 ) => {
   return useMemo(() => {
     const palette = Colors[theme];
-    const isDark = theme === 'dark';
-    const circleSize = scale(190);
-    const glowSize = scale(146);
-    const radioSize = scale(24);
+
+    const radioSize = moderateScale(24);
+    const languageRowHeight = verticalScale(52);
+
     type FontWeight = 'Regular' | 'Medium' | 'SemiBold' | 'Bold';
 
     const getFont = (weight: FontWeight): string => {
@@ -29,6 +42,7 @@ const useOnboardingStyles = (
             SemiBold: FontFamily.NotoSansDevanagariSemiBold,
             Bold: FontFamily.NotoSansDevanagariBold,
           }[weight];
+
         case 'ta':
           return {
             Regular: FontFamily.NotoSansTamilRegular,
@@ -36,6 +50,7 @@ const useOnboardingStyles = (
             SemiBold: FontFamily.NotoSansTamilSemiBold,
             Bold: FontFamily.NotoSansTamilBold,
           }[weight];
+
         case 'gu':
           return {
             Regular: FontFamily.NotoSansGujaratiRegular,
@@ -43,6 +58,7 @@ const useOnboardingStyles = (
             SemiBold: FontFamily.NotoSansGujaratiSemiBold,
             Bold: FontFamily.NotoSansGujaratiBold,
           }[weight];
+
         case 'en':
         default:
           return {
@@ -59,100 +75,92 @@ const useOnboardingStyles = (
     const semiBoldFont = getFont('SemiBold');
     const boldFont = getFont('Bold');
 
+    const isIndicLanguage = ['hi', 'mr', 'gu'].includes(language);
+    const isTamil = language === 'ta';
+
+    const headingFontSize = moderateScale(
+      isIndicLanguage || isTamil ? 28 : 28,
+    );
+
+    const headingLineHeight = moderateScale(
+      isIndicLanguage ? 42 : isTamil ? 38 : 36,
+    );
+
+    const descriptionLineHeight = moderateScale(
+      isIndicLanguage ? 28 : isTamil ? 26 : 24,
+    );
+
     return StyleSheet.create({
+      // Main Container
       container: {
         flex: 1,
-        backgroundColor: palette.background,
+        backgroundColor: palette.white,
       },
 
-      // Onboarding Slides
+      // Onboarding Slide
       slide: {
         width,
         flex: 1,
         alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: scale(28),
-        paddingTop: verticalScale(44),
-        paddingBottom: verticalScale(24),
+        justifyContent: 'flex-start',
+        paddingHorizontal: scale(24),
+        paddingTop: verticalScale(12),
+        paddingBottom: verticalScale(8),
       },
 
-      topDecoration: {
-        width: circleSize,
-        height: circleSize,
-        borderRadius: circleSize / 2,
-        backgroundColor: isDark ? palette.gray700 : palette.accent,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginTop: verticalScale(12),
-        borderWidth: 1,
-        borderColor: isDark ? palette.gray600 : palette.gray200,
-      },
-
-      glowCircle: {
-        position: 'absolute',
-        width: glowSize,
-        height: glowSize,
-        borderRadius: glowSize / 2,
-        backgroundColor: isDark ? palette.gray600 : palette.gray50,
-        opacity: 0.85,
-      },
-
-      slideEmoji: {
-        fontSize: moderateScale(64),
+      slideImage: {
+        width: '100%',
+        height: verticalScale(220),
+        alignSelf: 'center',
+        marginTop: verticalScale(4),
+        resizeMode: 'contain',
       },
 
       content: {
+        width: '100%',
         alignItems: 'center',
-        paddingHorizontal: scale(8),
+        justifyContent: 'flex-start',
+        paddingHorizontal: scale(4),
+        marginTop: verticalScale(80),
+        flexShrink: 0,
       },
 
       heading: {
+        width: '100%',
         fontFamily: boldFont,
-        fontSize: moderateScale(28),
+        fontSize: headingFontSize,
         color: palette.text,
         textAlign: 'center',
-        lineHeight: moderateScale(40),
-        marginBottom: verticalScale(12),
+        lineHeight: headingLineHeight,
+        marginBottom: verticalScale(10),
+        includeFontPadding: true,
+        flexShrink: 0,
       },
 
       description: {
+        width: '100%',
         fontFamily: regularFont,
-        fontSize: moderateScale(15),
+        fontSize: moderateScale(14),
         color: palette.textSecondary,
         textAlign: 'center',
-        lineHeight: moderateScale(25),
+        lineHeight: descriptionLineHeight,
+        includeFontPadding: true,
+        flexShrink: 0,
       },
 
-      bottomDecoration: {
-        flexDirection: isRTL ? 'row-reverse' : 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: scale(18),
-        marginBottom: verticalScale(8),
-      },
-
-      decorLeaf: {
-        fontSize: moderateScale(16),
-        color: palette.secondary,
-      },
-
-      decorFlower: {
-        fontSize: moderateScale(22),
-        color: palette.secondary,
-      },
-
-      // Footer & Pagination
+      // Footer
       footer: {
         paddingHorizontal: scale(24),
-        paddingBottom: verticalScale(24),
-        paddingTop: verticalScale(8),
+        paddingTop: verticalScale(4),
+        paddingBottom: verticalScale(12),
       },
 
+      // Pagination
       pagination: {
         flexDirection: isRTL ? 'row-reverse' : 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: verticalScale(20),
+        marginBottom: verticalScale(14),
         gap: scale(8),
       },
 
@@ -160,25 +168,27 @@ const useOnboardingStyles = (
         width: scale(8),
         height: scale(8),
         borderRadius: scale(4),
-        backgroundColor: isDark ? palette.gray600 : palette.gray300,
+        backgroundColor: GOLD,
+        opacity: 0.65,
       },
 
       activeDot: {
         width: scale(22),
-        borderRadius: scale(4),
-        backgroundColor: palette.primary,
+        height: scale(8),
+        borderRadius: scale(5),
+        backgroundColor: PURPLE,
+        opacity: 1,
       },
 
       // Primary Button
       primaryButton: {
         width: '100%',
-        height: verticalScale(45),
-        minHeight:verticalScale(45),
+        height: verticalScale(46),
+        minHeight: verticalScale(46),
         borderRadius: moderateScale(14),
-        backgroundColor: palette.buttonPrimary,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: verticalScale(14),
+        marginBottom: verticalScale(4),
       },
 
       buttonText: {
@@ -191,17 +201,17 @@ const useOnboardingStyles = (
       languageContainer: {
         flex: 1,
         paddingHorizontal: scale(24),
-        paddingTop: verticalScale(28),
+        paddingTop: verticalScale(20),
         paddingBottom: verticalScale(8),
-        justifyContent: 'space-between',
       },
 
       languageHeading: {
         fontFamily: boldFont,
-        fontSize: moderateScale(26),
-        color: palette.text,
+        fontSize: moderateScale(25),
+        color: PURPLE,
         textAlign: 'center',
         marginBottom: verticalScale(6),
+        includeFontPadding: true,
       },
 
       languageSubtitle: {
@@ -209,62 +219,105 @@ const useOnboardingStyles = (
         fontSize: moderateScale(14),
         color: palette.textSecondary,
         textAlign: 'center',
-        marginBottom: verticalScale(20),
+        lineHeight: moderateScale(23),
+        marginBottom: verticalScale(16),
+        includeFontPadding: true,
       },
 
+      // Language List
       languageList: {
         flex: 1,
-        gap: verticalScale(12),
+        minHeight: 0,
+      },
+
+      languageListContent: {
+        paddingBottom: verticalScale(8),
+        gap: verticalScale(10),
       },
 
       languageItem: {
+        minHeight: languageRowHeight,
+        marginBottom: verticalScale(10),
+
         flexDirection: isRTL ? 'row-reverse' : 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: palette.surface,
+
+        backgroundColor: CREAM,
         borderWidth: 1,
-        borderColor: palette.inputBorder,
+        borderColor: GOLD,
         borderRadius: moderateScale(14),
         paddingHorizontal: scale(18),
-        paddingVertical: verticalScale(10),
       },
 
       selectedLanguage: {
-        borderColor: palette.primary,
-        borderWidth: 1.5,
-        backgroundColor: isDark ? palette.gray700 : palette.gray50,
+        borderColor: PURPLE,
+        borderWidth: 1.8,
+        backgroundColor: LIGHT_PURPLE,
       },
 
       languageName: {
+        flex: 1,
         fontFamily: mediumFont,
         fontSize: moderateScale(16),
-        color: palette.text,
+        color: DARK_TEXT,
+        includeFontPadding: true,
       },
 
+      // Checkbox
       radio: {
         width: radioSize,
         height: radioSize,
+        minWidth: radioSize,
+        minHeight: radioSize,
         borderRadius: radioSize / 2,
         borderWidth: 1.5,
-        borderColor: isDark ? palette.gray500 : palette.gray300,
+        borderColor: GOLD,
+        backgroundColor: palette.white,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: palette.transparent,
+        flexShrink: 0,
       },
 
       radioSelected: {
-        backgroundColor: palette.primary,
-        borderColor: palette.primary,
+        backgroundColor: PURPLE,
+        borderColor: GOLD,
+        borderWidth: 2,
       },
 
-      check: {
-        fontFamily: boldFont,
-        color: palette.white,
-        fontSize: moderateScale(13),
+      checkMark: {
+        width: moderateScale(12),
+        height: moderateScale(10),
+        alignItems: 'center',
+        justifyContent: 'center',
       },
 
+      checkShort: {
+        position: 'absolute',
+        width: moderateScale(4),
+        height: moderateScale(2),
+        backgroundColor: '#FFFFFF',
+        borderRadius: 2,
+        left: moderateScale(1),
+        top: moderateScale(5),
+        transform: [{ rotate: '45deg' }],
+      },
+
+      checkLong: {
+        position: 'absolute',
+        width: moderateScale(8),
+        height: moderateScale(2),
+        backgroundColor: '#FFFFFF',
+        borderRadius: 2,
+        left: moderateScale(4),
+        top: moderateScale(4),
+        transform: [{ rotate: '-50deg' }],
+      },
+
+      // Language Footer
       languageFooter: {
-        paddingTop: verticalScale(20),
+        paddingTop: verticalScale(18),
+        paddingBottom: verticalScale(8),
       },
     });
   }, [isRTL, theme, language]);

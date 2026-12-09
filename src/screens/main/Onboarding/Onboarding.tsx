@@ -1,5 +1,6 @@
 
-import React, { useRef, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
+
 import {
   View,
   Text,
@@ -9,29 +10,40 @@ import {
   StatusBar,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Image,
 } from 'react-native';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+
 import { Props, Slide } from '@/navigation/types';
 import { languages, slides } from '@/constants/data';
-const { width } = Dimensions.get('window');
+import { ICONS } from '@/assets/icons';
 import useOnboardingStyles from './styles';
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
+
+const { width } = Dimensions.get('window');
 
 const LANGUAGE_KEY = 'APP_LANGUAGE';
 const ONBOARDING_KEY = 'ONBOARDING_COMPLETED';
 
-const Onboarding = ({ navigation }: Props) => {
+const Onboarding: React.FC<Props> = ({ navigation }) => {
   const flatListRef = useRef<FlatList<Slide>>(null);
+
   const { t, i18n } = useTranslation();
+
   const currentLanguage =
     i18n.resolvedLanguage || i18n.language || 'hi';
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showLanguage, setShowLanguage] = useState(false);
+
   const [selectedLanguage, setSelectedLanguage] =
     useState(currentLanguage);
+
   const [loading, setLoading] = useState(false);
+
   const styles = useOnboardingStyles(
     false,
     'light',
@@ -72,11 +84,8 @@ const Onboarding = ({ navigation }: Props) => {
         LANGUAGE_KEY,
         languageId,
       );
+
       console.log('Selected language:', i18n.language);
-      console.log(
-        'Selected translation:',
-        i18n.t('onboarding.selectLanguage'),
-      );
     } catch (error) {
       console.log('Language selection error:', error);
     }
@@ -117,24 +126,15 @@ const Onboarding = ({ navigation }: Props) => {
   // Render onboarding slides
   const renderSlide = ({ item }: { item: Slide }) => (
     <View style={styles.slide}>
-      <View style={styles.topDecoration}>
-        <View style={styles.glowCircle} />
-        <Text style={styles.slideEmoji}>
-          {item.emoji}
-        </Text>
-      </View>
+      <Image source={ICONS.onboarding} style={styles.slideImage} />
       <View style={styles.content}>
         <Text style={styles.heading}>
           {t(item.title)}
         </Text>
+
         <Text style={styles.description}>
           {t(item.description)}
         </Text>
-      </View>
-      <View style={styles.bottomDecoration}>
-        <Text style={styles.decorLeaf}>✦</Text>
-        <Text style={styles.decorFlower}>❀</Text>
-        <Text style={styles.decorLeaf}>✦</Text>
       </View>
     </View>
   );
@@ -142,6 +142,7 @@ const Onboarding = ({ navigation }: Props) => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
+
       {!showLanguage ? (
         <>
           <FlatList
@@ -160,6 +161,7 @@ const Onboarding = ({ navigation }: Props) => {
               index,
             })}
           />
+
           <View style={styles.footer}>
             <View style={styles.pagination}>
               {slides.map((item, index) => (
@@ -167,12 +169,12 @@ const Onboarding = ({ navigation }: Props) => {
                   key={item.id}
                   style={[
                     styles.dot,
-                    currentIndex === index &&
-                      styles.activeDot,
+                    currentIndex === index && styles.activeDot,
                   ]}
                 />
               ))}
             </View>
+
             <PrimaryButton
               buttonStyle={styles.primaryButton}
               title={t('common.next')}
@@ -189,10 +191,12 @@ const Onboarding = ({ navigation }: Props) => {
           <Text style={styles.languageSubtitle}>
             {t('onboarding.languageSubtitle')}
           </Text>
+
           <View style={styles.languageList}>
             {languages.map(language => {
               const selected =
                 selectedLanguage === language.id;
+
               return (
                 <Pressable
                   key={language.id}
@@ -202,8 +206,7 @@ const Onboarding = ({ navigation }: Props) => {
                   ]}
                   onPress={() =>
                     handleLanguageSelect(language.id)
-                  }
-                >
+                  }>
                   <Text style={styles.languageName}>
                     {language.name}
                   </Text>
@@ -215,13 +218,17 @@ const Onboarding = ({ navigation }: Props) => {
                     ]}
                   >
                     {selected && (
-                      <Text style={styles.check}>✓</Text>
+                      <View style={styles.checkMark}>
+                        <View style={styles.checkShort} />
+                        <View style={styles.checkLong} />
+                      </View>
                     )}
                   </View>
                 </Pressable>
               );
             })}
           </View>
+
           <View style={styles.languageFooter}>
             <PrimaryButton
               buttonStyle={styles.primaryButton}
@@ -237,4 +244,4 @@ const Onboarding = ({ navigation }: Props) => {
   );
 };
 
-export default Onboarding;
+export default memo(Onboarding);
