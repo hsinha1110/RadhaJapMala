@@ -1,5 +1,5 @@
 
-package com.radhanaamjap.digitalmala
+package com.radhanaamjap.counter
 
 import android.os.Bundle
 import com.facebook.react.ReactActivity
@@ -15,7 +15,7 @@ class MainActivity : ReactActivity() {
     super.onCreate(savedInstanceState)
   }
 
-  override fun getMainComponentName(): String = "Radha Naam Jap"
+  override fun getMainComponentName(): String = "Radha Naam Jap Counter"
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
     DefaultReactActivityDelegate(

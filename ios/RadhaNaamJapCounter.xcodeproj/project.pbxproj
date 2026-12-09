@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		093EE5210E365583FF030F1B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
-		0C80B921A6F3F58F76C31292 /* libPods-RadhaNaamJap.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-RadhaNaamJap.a */; };
+		0C80B921A6F3F58F76C31292 /* libPods-RadhaNaamJapCounter.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-RadhaNaamJapCounter.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1441A175A3C14495861A71B7 /* NotoSansTamil-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41975A0ED66F439E915A35E3 /* NotoSansTamil-Medium.ttf */; };
 		2F2323548E4F4C40AE3A21DF /* NotoSansTamil-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F860DBC2EE49F780AB7B4A /* NotoSansTamil-Regular.ttf */; };
@@ -39,26 +39,26 @@
 /* Begin PBXFileReference section */
 		0349107335F94ACCA472354B /* Inter-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Regular.ttf"; path = "../src/assets/fonts/Inter-Regular.ttf"; sourceTree = "<group>"; };
 		122855EB20B54FCAB2816291 /* NotoSansDevanagari-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansDevanagari-Medium.ttf"; path = "../src/assets/fonts/NotoSansDevanagari-Medium.ttf"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* RadhaNaamJap.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RadhaNaamJap.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = RadhaNaamJap/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = RadhaNaamJap/Info.plist; sourceTree = "<group>"; };
-		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = RadhaNaamJap/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* RadhaNaamJapCounter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "RadhaNaamJapCounter.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = "RadhaNaamJapCounter/Images.xcassets"; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "RadhaNaamJapCounter/Info.plist"; sourceTree = "<group>"; };
+		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = RadhaNaamJapCounter/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		15E623A07493409AA7615AAA /* NotoSansGujarati-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansGujarati-Regular.ttf"; path = "../src/assets/fonts/NotoSansGujarati-Regular.ttf"; sourceTree = "<group>"; };
 		219E48A82B1B4A1696CFB855 /* NotoSansGujarati-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansGujarati-Medium.ttf"; path = "../src/assets/fonts/NotoSansGujarati-Medium.ttf"; sourceTree = "<group>"; };
-		3B4392A12AC88292D35C810B /* Pods-RadhaNaamJap.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RadhaNaamJap.debug.xcconfig"; path = "Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap.debug.xcconfig"; sourceTree = "<group>"; };
+		3B4392A12AC88292D35C810B /* Pods-RadhaNaamJapCounter.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RadhaNaamJapCounter.debug.xcconfig"; path = "Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter.debug.xcconfig"; sourceTree = "<group>"; };
 		3D3A3387485046A49049A63D /* Inter-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Bold.ttf"; path = "../src/assets/fonts/Inter-Bold.ttf"; sourceTree = "<group>"; };
 		41975A0ED66F439E915A35E3 /* NotoSansTamil-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansTamil-Medium.ttf"; path = "../src/assets/fonts/NotoSansTamil-Medium.ttf"; sourceTree = "<group>"; };
 		545DCE63E0EA4494B2D2301F /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-SemiBold.ttf"; path = "../src/assets/fonts/Inter-SemiBold.ttf"; sourceTree = "<group>"; };
 		55E452640CC44E71BC77EE39 /* Inter-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Medium.ttf"; path = "../src/assets/fonts/Inter-Medium.ttf"; sourceTree = "<group>"; };
-		5709B34CF0A7D63546082F79 /* Pods-RadhaNaamJap.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RadhaNaamJap.release.xcconfig"; path = "Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap.release.xcconfig"; sourceTree = "<group>"; };
-		5DCACB8F33CDC322A6C60F78 /* libPods-RadhaNaamJap.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RadhaNaamJap.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5709B34CF0A7D63546082F79 /* Pods-RadhaNaamJapCounter.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RadhaNaamJapCounter.release.xcconfig"; path = "Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter.release.xcconfig"; sourceTree = "<group>"; };
+		5DCACB8F33CDC322A6C60F78 /* libPods-RadhaNaamJapCounter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RadhaNaamJapCounter.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		62A579D4F7FE4C94B99CF024 /* NotoSansBengali-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansBengali-Bold.ttf"; path = "../src/assets/fonts/NotoSansBengali-Bold.ttf"; sourceTree = "<group>"; };
 		73776071EBF1449DB6033121 /* NotoSansDevanagari-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansDevanagari-Regular.ttf"; path = "../src/assets/fonts/NotoSansDevanagari-Regular.ttf"; sourceTree = "<group>"; };
-		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = RadhaNaamJap/AppDelegate.swift; sourceTree = "<group>"; };
-		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = RadhaNaamJap/SceneDelegate.swift; sourceTree = "<group>"; };
+		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = RadhaNaamJapCounter/AppDelegate.swift; sourceTree = "<group>"; };
+		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = RadhaNaamJapCounter/SceneDelegate.swift; sourceTree = "<group>"; };
 		7F01831F48A4408F8411410A /* NotoSansBengali-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansBengali-SemiBold.ttf"; path = "../src/assets/fonts/NotoSansBengali-SemiBold.ttf"; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = RadhaNaamJap/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		A11414BC87E745CDABE7B437 /* Colors.xcassets */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = RadhaNaamJap/Colors.xcassets; sourceTree = "<group>"; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = "RadhaNaamJapCounter/LaunchScreen.storyboard"; sourceTree = "<group>"; };
+		A11414BC87E745CDABE7B437 /* Colors.xcassets */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = folder.assetcatalog; name = Colors.xcassets; path = RadhaNaamJapCounter/Colors.xcassets; sourceTree = "<group>"; };
 		B61BAF5B15A047DF90409703 /* NotoSansBengali-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansBengali-Regular.ttf"; path = "../src/assets/fonts/NotoSansBengali-Regular.ttf"; sourceTree = "<group>"; };
 		BDD1BA3F05894C5AB091A0E7 /* NotoSansDevanagari-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansDevanagari-Bold.ttf"; path = "../src/assets/fonts/NotoSansDevanagari-Bold.ttf"; sourceTree = "<group>"; };
 		C73224D865684D568F02D68A /* NotoSansTamil-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSansTamil-Bold.ttf"; path = "../src/assets/fonts/NotoSansTamil-Bold.ttf"; sourceTree = "<group>"; };
@@ -76,14 +76,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0C80B921A6F3F58F76C31292 /* libPods-RadhaNaamJap.a in Frameworks */,
+				0C80B921A6F3F58F76C31292 /* libPods-RadhaNaamJapCounter.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		13B07FAE1A68108700A75B9A /* RadhaNaamJap */ = {
+		13B07FAE1A68108700A75B9A /* RadhaNaamJapCounter */ = {
 			isa = PBXGroup;
 			children = (
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -94,14 +94,14 @@
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				A11414BC87E745CDABE7B437 /* Colors.xcassets */,
 			);
-			name = RadhaNaamJap;
+			name = "RadhaNaamJapCounter";
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				5DCACB8F33CDC322A6C60F78 /* libPods-RadhaNaamJap.a */,
+				5DCACB8F33CDC322A6C60F78 /* libPods-RadhaNaamJapCounter.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -116,7 +116,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				13B07FAE1A68108700A75B9A /* RadhaNaamJap */,
+				13B07FAE1A68108700A75B9A /* RadhaNaamJapCounter */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
@@ -131,7 +131,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* RadhaNaamJap.app */,
+				13B07F961A680F5B00A75B9A /* RadhaNaamJapCounter.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -167,8 +167,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				3B4392A12AC88292D35C810B /* Pods-RadhaNaamJap.debug.xcconfig */,
-				5709B34CF0A7D63546082F79 /* Pods-RadhaNaamJap.release.xcconfig */,
+				3B4392A12AC88292D35C810B /* Pods-RadhaNaamJapCounter.debug.xcconfig */,
+				5709B34CF0A7D63546082F79 /* Pods-RadhaNaamJapCounter.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -176,9 +176,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* RadhaNaamJap */ = {
+		13B07F861A680F5B00A75B9A /* RadhaNaamJapCounter */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RadhaNaamJap" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RadhaNaamJapCounter" */;
 			buildPhases = (
 				C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
@@ -192,9 +192,9 @@
 			);
 			dependencies = (
 			);
-			name = RadhaNaamJap;
-			productName = RadhaNaamJap;
-			productReference = 13B07F961A680F5B00A75B9A /* RadhaNaamJap.app */;
+			name = "RadhaNaamJapCounter";
+			productName = "RadhaNaamJapCounter";
+			productReference = 13B07F961A680F5B00A75B9A /* RadhaNaamJapCounter.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -210,7 +210,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "RadhaNaamJap" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "RadhaNaamJapCounter" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -223,7 +223,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* RadhaNaamJap */,
+				13B07F861A680F5B00A75B9A /* RadhaNaamJapCounter */,
 			);
 		};
 /* End PBXProject section */
@@ -285,15 +285,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {
@@ -311,7 +311,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-RadhaNaamJap-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-RadhaNaamJapCounter-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -324,15 +324,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJap/Pods-RadhaNaamJap-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RadhaNaamJapCounter/Pods-RadhaNaamJapCounter-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -352,14 +352,14 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-RadhaNaamJap.debug.xcconfig */;
+			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-RadhaNaamJapCounter.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = RadhaNaamJap/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Radha Naam Jap";
+				INFOPLIST_FILE = "RadhaNaamJapCounter/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Radha Naam Jap Counter";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -371,8 +371,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.radhanaamjap.digitalmala;
-				PRODUCT_NAME = RadhaNaamJap;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.radhanaamjap.counter";
+				PRODUCT_NAME = "RadhaNaamJapCounter";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -383,13 +383,13 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-RadhaNaamJap.release.xcconfig */;
+			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-RadhaNaamJapCounter.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = RadhaNaamJap/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Radha Naam Jap";
+				INFOPLIST_FILE = "RadhaNaamJapCounter/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Radha Naam Jap Counter";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -401,8 +401,8 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.radhanaamjap.digitalmala;
-				PRODUCT_NAME = RadhaNaamJap;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.radhanaamjap.counter";
+				PRODUCT_NAME = "RadhaNaamJapCounter";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -569,7 +569,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RadhaNaamJap" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RadhaNaamJapCounter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -578,7 +578,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "RadhaNaamJap" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "RadhaNaamJapCounter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

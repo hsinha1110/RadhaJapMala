@@ -78,9 +78,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.radhanaamjap.digitalmala"
+    namespace "com.radhanaamjap.counter"
     defaultConfig {
-        applicationId "com.radhanaamjap.digitalmala"
+        applicationId "com.radhanaamjap.counter"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

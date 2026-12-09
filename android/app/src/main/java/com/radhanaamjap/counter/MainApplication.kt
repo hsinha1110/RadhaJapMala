@@ -1,4 +1,4 @@
-package com.radhanaamjap.digitalmala
+package com.radhanaamjap.counter
 
 import android.app.Application
 import com.facebook.react.PackageList
