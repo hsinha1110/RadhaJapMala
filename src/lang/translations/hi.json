@@ -20,13 +20,16 @@
     "headerTitle": "राधा नाम जप",
     "welcome": "राधे राधे 🙏"
   },
-  "drawer": {
-    "title": "राधा नाम जप",
-    "subtitle": "Radha Naam Jap Counter",
-    "motto": "|| राधे राधे ||",
-    "menu": "मेनू",
-    "home": "होम",
-    "settings": "सेटिंग्स",
-    "blessing": "राधे राधे 🙏"
-  }
+"drawer": {
+  "title": "राधा नाम जप",
+  "subtitle": "Radha Naam Jap Counter",
+  "motto": "|| राधे राधे ||",
+  "menu": "मेनू",
+  "home": "होम",
+  "mantras": "मंत्र",
+  "aartis": "आरतियाँ",
+  "settings": "सेटिंग्स",
+  "about": "ऐप के बारे में",
+  "blessing": "राधे राधे 🙏"
+}
 }
