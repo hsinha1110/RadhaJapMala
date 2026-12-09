@@ -1,6 +1,7 @@
 
 import React, { memo } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { HomeScreenProps } from '@/navigation/types';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import useHomeStyles from './styles';
@@ -8,18 +9,18 @@ import useHomeStyles from './styles';
 const HomeScreen: React.FC<HomeScreenProps> = ({
   navigation,
 }) => {
-  const styles = useHomeStyles();
+  const { t, i18n } = useTranslation();
+  const language =
+    i18n.resolvedLanguage || i18n.language || 'hi';
+  const styles = useHomeStyles(language);
 
   return (
     <View style={styles.container}>
       <AppHeader
-        title="राधे राधे"
+        title={t('home.headerTitle')}
         onMenuPress={() => navigation.openDrawer()}
         onSettingsPress={() => navigation.navigate('Settings')}
       />
-      <View style={styles.content}>
-        <Text style={styles.welcomeText}>Welcome to Radha Naam Jaap</Text>
-      </View>
     </View>
   );
 };

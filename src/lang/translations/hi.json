@@ -1,8 +1,7 @@
-
 {
   "splash": {
     "title": "राधा भक्ति",
-    "subtitle": "राधा नाम जप: डिजिटल माला"
+    "subtitle": "राधा नाम जप: काउंटर"
   },
   "common": {
     "next": "आगे बढ़ें",
@@ -16,5 +15,18 @@
     "description2": "राधा नाम के साथ\nहर दिन बने खास",
     "selectLanguage": "अपनी भाषा चुनें",
     "languageSubtitle": "अपनी पसंदीदा भाषा में भक्ति का आनंद लें।"
+  },
+  "home": {
+    "headerTitle": "राधा नाम जप",
+    "welcome": "राधे राधे 🙏"
+  },
+  "drawer": {
+    "title": "राधा नाम जप",
+    "subtitle": "Radha Naam Jap Counter",
+    "motto": "|| राधे राधे ||",
+    "menu": "मेनू",
+    "home": "होम",
+    "settings": "सेटिंग्स",
+    "blessing": "राधे राधे 🙏"
   }
 }

@@ -1,4 +1,3 @@
-
 // Common colors that don't change with theme
 export const commonColors = {
   // Brand Colors
@@ -7,7 +6,26 @@ export const commonColors = {
   accent: '#FCEBC8',        // Light Gold
   cream: '#FFF9ED',
   red: '#B32645',
-  purple: "#4B006E",
+  purple: '#4B006E',
+
+  // Purple Theme Accents
+  lightPurpleBg: '#F6F0FF',
+  lightPurpleSurface: '#FFFFFF',
+  lightPurpleTint: '#E9D8FD',
+  lightPurpleBorder: '#D6BCFA',
+  lightPurplePrimary: '#6B21A8',
+  lightPurpleSecondary: '#9333EA',
+  lightPurpleText: '#241038',
+  lightPurpleTextSecondary: '#5B4675',
+
+  darkPurpleBg: '#1A0926',
+  darkPurpleSurface: '#2A113D',
+  darkPurpleElevated: '#391752',
+  darkPurpleBorder: '#522473',
+  darkPurpleTint: '#4A1D6B',
+  darkPurpleText: '#FAF5FF',
+  darkPurpleTextSecondary: '#D8B4FE',
+
   // Status Colors
   success: '#2E9D62',
   error: '#D93636',
@@ -88,14 +106,87 @@ const darkColors = {
   ...commonColors,
 } as const;
 
+const lightPurpleColors = {
+  // Base
+  background: commonColors.lightPurpleBg,
+  surface: commonColors.lightPurpleSurface,
+  text: commonColors.lightPurpleText,
+  textSecondary: commonColors.lightPurpleTextSecondary,
+
+  // Components
+  inputBackground: commonColors.lightPurpleSurface,
+  inputBorder: commonColors.lightPurpleBorder,
+  inputPlaceholder: '#8B76A6',
+  inputText: commonColors.lightPurpleText,
+  statusBar: 'dark-content',
+
+  // Buttons
+  buttonPrimary: commonColors.lightPurplePrimary,
+  buttonSecondary: commonColors.secondary,
+  buttonDisabled: commonColors.lightPurpleTint,
+
+  // Icons
+  iconPrimary: commonColors.lightPurplePrimary,
+  iconSecondary: commonColors.lightPurpleTextSecondary,
+
+  ...commonColors,
+  primary: commonColors.lightPurplePrimary,
+  secondary: commonColors.lightPurpleSecondary,
+  accent: commonColors.lightPurpleTint,
+  gray200: commonColors.lightPurpleBorder,
+} as const;
+
+const purpleColors = {
+  // Base
+  background: commonColors.darkPurpleBg,
+  surface: commonColors.darkPurpleSurface,
+  text: commonColors.darkPurpleText,
+  textSecondary: commonColors.darkPurpleTextSecondary,
+
+  // Components
+  inputBackground: commonColors.darkPurpleElevated,
+  inputBorder: commonColors.darkPurpleBorder,
+  inputPlaceholder: '#B794F4',
+  inputText: commonColors.darkPurpleText,
+  statusBar: 'light-content',
+
+  // Buttons
+  buttonPrimary: commonColors.purple,
+  buttonSecondary: commonColors.secondary,
+  buttonDisabled: commonColors.darkPurpleTint,
+
+  // Icons
+  iconPrimary: commonColors.secondary,
+  iconSecondary: commonColors.darkPurpleTextSecondary,
+
+  ...commonColors,
+  primary: commonColors.secondary,
+  secondary: commonColors.purple,
+  accent: commonColors.darkPurpleTint,
+  gray200: commonColors.darkPurpleBorder,
+} as const;
+
 // Theme Colors
 export const Colors = {
   light: lightColors,
   dark: darkColors,
+  lightPurple: lightPurpleColors,
+  purple: purpleColors,
 } as const;
 
 // Types
-export type ThemeColors = typeof lightColors;
-export type CommonColors = typeof commonColors;
 export type ThemeType = keyof typeof Colors;
-export type AppColors = ThemeColors & CommonColors;
+type RawThemePalette = (typeof Colors)[ThemeType];
+
+export type AppColors = {
+  [K in keyof RawThemePalette]: RawThemePalette[K] extends string
+  ? string
+  : RawThemePalette[K];
+};
+
+export type ThemeColors = AppColors;
+export type CommonColors = {
+  [K in keyof typeof commonColors]: (typeof commonColors)[K] extends string
+  ? string
+  : (typeof commonColors)[K];
+};

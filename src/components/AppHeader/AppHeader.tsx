@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { AppHeaderProps } from '@/navigation/types';
 import useAppHeaderStyles from './styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, commonColors } from '@/styles/colors';
+import { commonColors } from '@/styles/colors';
 const AppHeader: React.FC<AppHeaderProps> = ({
     title = 'राधे राधे',
     onMenuPress,
@@ -33,7 +33,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                     style={styles.iconButton}
                     onPress={onMenuPress}
                     activeOpacity={0.7}>
-                    <Bars3Icon size={26} color={commonColors.primary} />
+                    <Bars3Icon size={26} color={commonColors.purple} />
                 </TouchableOpacity>
 
                 {/* Center Title */}
@@ -46,7 +46,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                     style={styles.iconButton}
                     onPress={onSettingsPress}
                     activeOpacity={0.7}>
-                    <Cog6ToothIcon size={26} color="#B45309" />
+                    <Cog6ToothIcon size={26} color={commonColors.purple} />
                 </TouchableOpacity>
             </View>
         </SafeAreaView>

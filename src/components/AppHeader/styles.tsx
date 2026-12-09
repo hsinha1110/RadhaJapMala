@@ -19,11 +19,10 @@ const useAppHeaderStyles = (
 
         return StyleSheet.create({
             container: {
-                height: verticalScale(56),
+                height: verticalScale(40),
                 flexDirection: isRTL ? 'row-reverse' : 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingHorizontal: scale(16),
                 backgroundColor: palette.white,
             },
 
@@ -43,7 +42,7 @@ const useAppHeaderStyles = (
             title: {
                 fontSize: moderateScale(20),
                 fontWeight: '700',
-                color: palette.primary,
+                color: palette.purple,
                 textAlign: 'center',
             },
         });

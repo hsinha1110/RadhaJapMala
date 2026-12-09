@@ -1,5 +1,7 @@
 
+import { ThemeType } from '@/styles/colors';
 import {
+  DrawerContentComponentProps,
   DrawerNavigationProp,
   DrawerScreenProps,
 } from '@react-navigation/drawer';
@@ -120,3 +122,15 @@ export type FontConfig = {
   regular: string;
   bold: string;
 };
+export type DrawerIconKey = 'home' | 'mantras' | 'aartis' | 'settings' | 'about';
+
+export interface CustomDrawerContentProps extends DrawerContentComponentProps {
+    theme: ThemeType;
+}
+
+export interface NavConfig {
+    routeName: string;
+    labelKey: string;
+    fallbackLabel: string;
+    icon: DrawerIconKey;
+}

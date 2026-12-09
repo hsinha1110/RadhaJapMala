@@ -1,8 +1,7 @@
-
 {
   "splash": {
     "title": "Radha Bhakti",
-    "subtitle": "Radha Naam Jap: Digital Mala"
+    "subtitle": "Radha Naam Jap: Counter"
   },
   "common": {
     "next": "Next",
@@ -16,5 +15,18 @@
     "description2": "Make every day special with Radha Naam.",
     "selectLanguage": "Choose Your Language",
     "languageSubtitle": "Experience devotion in your preferred language."
+  },
+  "home": {
+    "headerTitle": "Radha Naam Jap",
+    "welcome": "Radhe Radhe 🙏"
+  },
+  "drawer": {
+    "title": "Radha Naam Jap",
+    "subtitle": "Radha Naam Jap Counter",
+    "motto": "|| Radhe Radhe ||",
+    "menu": "Menu",
+    "home": "Home",
+    "settings": "Settings",
+    "blessing": "Radhe Radhe 🙏"
   }
 }

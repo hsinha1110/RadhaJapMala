@@ -1,8 +1,7 @@
-
 {
   "splash": {
     "title": "রাধা ভক্তি",
-    "subtitle": "রাধা নাম জপ: ডিজিটাল মালা"
+    "subtitle": "রাধা নাম জপ: কাউন্টার"
   },
   "common": {
     "next": "পরবর্তী",
@@ -16,5 +15,18 @@
     "description2": "রাধা নামের সঙ্গে\nপ্রতিটি দিন হয়ে উঠুক বিশেষ",
     "selectLanguage": "আপনার ভাষা নির্বাচন করুন",
     "languageSubtitle": "আপনার পছন্দের ভাষায় ভক্তির আনন্দ উপভোগ করুন।"
+  },
+  "home": {
+    "headerTitle": "রাধা নাম জপ",
+    "welcome": "রাধে রাধে 🙏"
+  },
+  "drawer": {
+    "title": "রাধা নাম জপ",
+    "subtitle": "Radha Naam Jap Counter",
+    "motto": "|| রাধে রাধে ||",
+    "menu": "মেনু",
+    "home": "হোম",
+    "settings": "সেটিংস",
+    "blessing": "রাধে রাধে 🙏"
   }
 }

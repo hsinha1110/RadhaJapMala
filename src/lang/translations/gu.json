@@ -1,8 +1,7 @@
-
 {
   "splash": {
     "title": "રાધા ભક્તિ",
-    "subtitle": "રાધા નામ જપ: ડિજિટલ માળા"
+    "subtitle": "રાધા નામ જપ: કાઉન્ટર"
   },
   "common": {
     "next": "આગળ વધો",
@@ -16,5 +15,18 @@
     "description2": "રાધા નામ સાથે\nદરેક દિવસ ખાસ બનાવો",
     "selectLanguage": "તમારી ભાષા પસંદ કરો",
     "languageSubtitle": "તમારી પસંદગીની ભાષામાં ભક્તિનો આનંદ માણો."
+  },
+  "home": {
+    "headerTitle": "રાધા નામ જપ",
+    "welcome": "રાધે રાધે 🙏"
+  },
+  "drawer": {
+    "title": "રાધા નામ જપ",
+    "subtitle": "Radha Naam Jap Counter",
+    "motto": "|| રાધે રાધે ||",
+    "menu": "મેનૂ",
+    "home": "હોમ",
+    "settings": "સેટિંગ્સ",
+    "blessing": "રાધે રાધે 🙏"
   }
 }
