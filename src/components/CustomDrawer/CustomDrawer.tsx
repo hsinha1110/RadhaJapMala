@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import {
     View,
     Text,
@@ -14,48 +14,100 @@ import {
 } from '@react-navigation/drawer';
 
 import { Home, Settings } from '@/screens';
-import { DrawerParamList } from '@/navigation/types';
+import { CustomDrawerContentProps, DrawerParamList, NavConfig } from '@/navigation/types';
 import { Colors, ThemeType } from '@/styles/colors';
 import { ICONS } from '@/assets/icons';
 import useDrawerStyles from './styles';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
-interface CustomDrawerContentProps extends DrawerContentComponentProps {
-    theme: ThemeType;
-}
-
-interface NavConfig {
-    routeName: keyof DrawerParamList;
-    label: string;
-    icon: string;
-}
-
-// Apne DrawerParamList ke routes ke hisaab se items rakhein
-const NAV_ITEMS: ReadonlyArray<NavConfig> = [
-    { routeName: 'Home', label: 'होम', icon: '⌂' },
-    { routeName: 'Settings', label: 'सेटिंग्स', icon: '⚙' },
+const SAFE_AREA_EDGES = ['top', 'left', 'bottom'] as const;
+export const NAV_ITEMS: ReadonlyArray<NavConfig> = [
+    {
+        routeName: 'Home',
+        label: 'होम',
+        labelKey: 'drawer.home',
+        fallbackLabel: 'होम',
+        icon: 'home',
+    },
+    {
+        routeName: 'Settings',
+        label: 'सेटिंग्स',
+        labelKey: 'drawer.settings',
+        fallbackLabel: 'सेटिंग्स',
+        icon: 'settings',
+    },
 ];
-
-const CustomDrawerContent: React.FC<CustomDrawerContentProps> = props => {
+const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props => {
     const { navigation, state, theme } = props;
-    const palette = Colors[theme] ?? Colors.light;
-    const styles = useDrawerStyles(palette);
 
-    const safeAreaEdges = useMemo(
-        () => ['top', 'left', 'bottom'] as const,
-        [],
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
     );
 
-    const activeRouteName = state.routes[state.index]?.name;
+    const styles = useDrawerStyles(palette);
 
-    const handlePress = (routeName: keyof DrawerParamList) => {
-        navigation.navigate(routeName);
-        navigation.closeDrawer();
-    };
+    const activeRouteName = useMemo(
+        () => state.routes[state.index]?.name,
+        [state.routes, state.index],
+    );
+
+    const handlePress = useCallback(
+        (routeName: keyof DrawerParamList) => {
+            navigation.navigate(routeName);
+            navigation.closeDrawer();
+        },
+        [navigation],
+    );
+
+    const renderedNavItems = useMemo(
+        () =>
+            NAV_ITEMS.map((item, index) => {
+                const isActive = activeRouteName === item.routeName;
+                const showDivider = index < NAV_ITEMS.length - 1 && !isActive;
+
+                return (
+                    <React.Fragment key={item.routeName}>
+                        <TouchableOpacity
+                            style={[
+                                styles.navItem,
+                                isActive && styles.navItemActive,
+                            ]}
+                            onPress={() => handlePress(item.routeName)}
+                            activeOpacity={0.78}
+                        >
+                            <Text
+                                style={[
+                                    styles.navIcon,
+                                    isActive && styles.navIconActive,
+                                ]}
+                            >
+                                {item.icon}
+                            </Text>
+
+                            <Text
+                                style={[
+                                    styles.navLabel,
+                                    isActive && styles.navLabelActive,
+                                ]}
+                                numberOfLines={1}
+                            >
+                                {item.label}
+                            </Text>
+
+                            {isActive && <View style={styles.activeRightBar} />}
+                        </TouchableOpacity>
+
+                        {showDivider && <View style={styles.itemDivider} />}
+                    </React.Fragment>
+                );
+            }),
+        [activeRouteName, styles, handlePress],
+    );
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={safeAreaEdges}>
+        <SafeAreaView style={styles.safeArea} edges={SAFE_AREA_EDGES}>
             {/* Top Purple Header */}
             <View style={styles.headerWrapper}>
                 <View style={styles.headerBox}>
@@ -97,46 +149,7 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = props => {
                     <View style={styles.sectionLine} />
                 </View>
 
-                {NAV_ITEMS.map((item, index) => {
-                    const isActive = activeRouteName === item.routeName;
-                    const showDivider = index < NAV_ITEMS.length - 1 && !isActive;
-
-                    return (
-                        <React.Fragment key={item.routeName}>
-                            <TouchableOpacity
-                                style={[
-                                    styles.navItem,
-                                    isActive && styles.navItemActive,
-                                ]}
-                                onPress={() => handlePress(item.routeName)}
-                                activeOpacity={0.78}
-                            >
-                                <Text
-                                    style={[
-                                        styles.navIcon,
-                                        isActive && styles.navIconActive,
-                                    ]}
-                                >
-                                    {item.icon}
-                                </Text>
-
-                                <Text
-                                    style={[
-                                        styles.navLabel,
-                                        isActive && styles.navLabelActive,
-                                    ]}
-                                    numberOfLines={1}
-                                >
-                                    {item.label}
-                                </Text>
-
-                                {isActive && <View style={styles.activeRightBar} />}
-                            </TouchableOpacity>
-
-                            {showDivider && <View style={styles.itemDivider} />}
-                        </React.Fragment>
-                    );
-                })}
+                {renderedNavItems}
             </DrawerContentScrollView>
 
             {/* Clean Footer */}
@@ -147,12 +160,21 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = props => {
             </View>
         </SafeAreaView>
     );
-};
+});
 
 const DrawerStack: React.FC = () => {
     const colorScheme = useColorScheme();
-    const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
-    const palette = Colors[theme] ?? Colors.light;
+
+    const theme = useMemo<ThemeType>(
+        () => (colorScheme === 'dark' ? 'dark' : 'light'),
+        [colorScheme],
+    );
+
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
+    );
+
     const styles = useDrawerStyles(palette);
 
     const screenOptions = useMemo(
@@ -166,8 +188,8 @@ const DrawerStack: React.FC = () => {
         [styles, palette.blackOpacity60],
     );
 
-    const renderDrawerContent = useMemo(
-        () => (props: DrawerContentComponentProps) => (
+    const renderDrawerContent = useCallback(
+        (props: DrawerContentComponentProps) => (
             <CustomDrawerContent {...props} theme={theme} />
         ),
         [theme],

@@ -18,7 +18,41 @@
   },
   "home": {
     "headerTitle": "ராதா நாம ஜபம்",
-    "welcome": "ராதே ராதே 🙏"
+    "headerSubtitle": "ராதா நாம ஜப கவுண்டர்",
+    "welcome": "ராதே ராதே 🙏",
+    "todaySankalp": "இன்றைய சங்கல்பம்",
+    "timesUnit": "முறை",
+    "radhaNaamJap": "ராதா நாம ஜபம்",
+    "sadhanaTitle": "இன்றைய சாதனை சுருக்கம்",
+    "todaySadhanaSummary": "இன்றைய சாதனை சுருக்கம்",
+    "todayJap": "இன்றைய ஜபம்",
+    "completedMalas": "முடிந்த மாலைகள்",
+    "streakDays": "தொடர்ச்சியான நாட்கள்"
+  },
+  "japCounter": {
+    "title": "ஜப கவுண்டர்",
+    "manual": "மேனுவல்",
+    "malaMode": "மாலை பயன்முறை",
+    "defaultMantra": "ராதே ராதே",
+    "todayCount": "ஜப எண்ணிக்கை",
+    "rounds": "மாலை",
+    "totalMalas": "மொத்த மாலைகள்",
+    "reset": "மீட்டமை"
+  },
+  "shortcuts": {
+    "japCounter": "ஜப கவுண்டர்",
+    "mantras": "மந்திரங்கள்",
+    "aartis": "ஆரத்திகள்",
+    "bhaktiDiary": "பக்தி டைரி",
+    "settings": "அமைப்புகள்"
+  },
+  "tabs": {
+    "home": "முகப்பு",
+    "jap": "ஜபம்",
+    "mantras": "மந்திரங்கள்",
+    "aartis": "ஆரத்திகள்",
+    "diary": "டைரி",
+    "settings": "அமைப்புகள்"
   },
   "drawer": {
     "title": "ராதா நாம ஜபம்",
@@ -31,5 +65,18 @@
     "settings": "அமைப்புகள்",
     "about": "செயலி பற்றி",
     "blessing": "ராதே ராதே 🙏"
+  },
+  "settings": {
+    "title": "அமைப்புகள்",
+    "chooseLanguage": "மொழியைத் தேர்ந்தெடுக்கவும்",
+    "language": "மொழி",
+    "sound": "ஒலி",
+    "japVibration": "ஜபம் மற்றும் அதிர்வு",
+    "japGoal": "ஜப இலக்கு",
+    "dataBackup": "தரவு காப்புப்பிரதி",
+    "privacyPolicy": "தனியுரிமைக் கொள்கை",
+    "aboutUs": "எங்களைப் பற்றி",
+    "shareApp": "செயலியைப் பகிரவும்",
+    "shareMessage": "ராதா நாம் ஜப கவுண்டர் — தினசரி நாம் ஜபம், மந்திரங்கள் மற்றும் ஆரத்திகளுக்கான பக்தி செயலி."
   }
 }

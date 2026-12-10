@@ -18,7 +18,41 @@
   },
   "home": {
     "headerTitle": "રાધા નામ જપ",
-    "welcome": "રાધે રાધે 🙏"
+    "headerSubtitle": "રાધા નામ જપ કાઉન્ટર",
+    "welcome": "રાધે રાધે 🙏",
+    "todaySankalp": "આજનો સંકલ્પ",
+    "timesUnit": "વાર",
+    "radhaNaamJap": "રાધા નામ જપ",
+    "sadhanaTitle": "આજની સાધના ઝલક",
+    "todaySadhanaSummary": "આજની સાધના ઝલક",
+    "todayJap": "આજનો જપ",
+    "completedMalas": "પૂર્ણ માળા",
+    "streakDays": "સતત દિવસો"
+  },
+  "japCounter": {
+    "title": "જપ કાઉન્ટર",
+    "manual": "મેન્યુઅલ",
+    "malaMode": "માળા મોડ",
+    "defaultMantra": "રાધે રાધે",
+    "todayCount": "જપ સંખ્યા",
+    "rounds": "માળા",
+    "totalMalas": "કુલ માળા",
+    "reset": "રીસેટ"
+  },
+  "shortcuts": {
+    "japCounter": "જપ કાઉન્ટર",
+    "mantras": "મંત્ર",
+    "aartis": "આરતીઓ",
+    "bhaktiDiary": "ભક્તિ ડાયરી",
+    "settings": "સેટિંગ્સ"
+  },
+  "tabs": {
+    "home": "હોમ",
+    "jap": "જપ",
+    "mantras": "મંત્ર",
+    "aartis": "આરતીઓ",
+    "diary": "ડાયરી",
+    "settings": "સેટિંગ્સ"
   },
   "drawer": {
     "title": "રાધા નામ જપ",
@@ -31,5 +65,18 @@
     "settings": "સેટિંગ્સ",
     "about": "એપ વિશે",
     "blessing": "રાધે રાધે 🙏"
+  },
+  "settings": {
+    "title": "સેટિંગ્સ",
+    "chooseLanguage": "ભાષા પસંદ કરો",
+    "language": "ભાષા",
+    "sound": "અવાજ",
+    "japVibration": "જાપ અને વાઇબ્રેશન",
+    "japGoal": "જાપ લક્ષ્ય",
+    "dataBackup": "ડેટા બેકઅપ",
+    "privacyPolicy": "ગોપનીયતા નીતિ",
+    "aboutUs": "અમારા વિશે",
+    "shareApp": "એપ શેર કરો",
+    "shareMessage": "રાધા નામ જપ કાઉન્ટર — રોજિંદા નામ જપ, મંત્ર અને આરતી માટે ભક્તિ એપ."
   }
 }

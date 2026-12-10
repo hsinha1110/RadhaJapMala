@@ -18,7 +18,41 @@
   },
   "home": {
     "headerTitle": "রাধা নাম জপ",
-    "welcome": "রাধে রাধে 🙏"
+    "headerSubtitle": "রাধা নাম জপ কাউন্টার",
+    "welcome": "রাধে রাধে 🙏",
+    "todaySankalp": "আজকের সংকল্প",
+    "timesUnit": "বার",
+    "radhaNaamJap": "রাধা নাম জপ",
+    "sadhanaTitle": "আজকের সাধনা সারসংক্ষেপ",
+    "todaySadhanaSummary": "আজকের সাধনা সারসংক্ষেপ",
+    "todayJap": "আজকের জপ",
+    "completedMalas": "সম্পন্ন মালা",
+    "streakDays": "ধারাবাহিক দিন"
+  },
+  "japCounter": {
+    "title": "জপ কাউন্টার",
+    "manual": "ম্যানুয়াল",
+    "malaMode": "মালা মোড",
+    "defaultMantra": "রাধে রাধে",
+    "todayCount": "জপ সংখ্যা",
+    "rounds": "মালা",
+    "totalMalas": "মোট মালা",
+    "reset": "রিসেট"
+  },
+  "shortcuts": {
+    "japCounter": "জপ কাউন্টার",
+    "mantras": "মন্ত্র",
+    "aartis": "আরতি",
+    "bhaktiDiary": "ভক্তি ডায়েরি",
+    "settings": "সেটিংস"
+  },
+  "tabs": {
+    "home": "হোম",
+    "jap": "জপ",
+    "mantras": "মন্ত্র",
+    "aartis": "আরতি",
+    "diary": "ডায়েরি",
+    "settings": "সেটিংস"
   },
   "drawer": {
     "title": "রাধা নাম জপ",
@@ -31,5 +65,18 @@
     "settings": "সেটিংস",
     "about": "অ্যাপ সম্পর্কে",
     "blessing": "রাধে রাধে 🙏"
+  },
+  "settings": {
+    "title": "সেটিংস",
+    "chooseLanguage": "ভাষা নির্বাচন করুন",
+    "language": "ভাষা",
+    "sound": "শব্দ",
+    "japVibration": "জপ এবং ভাইব্রেশন",
+    "japGoal": "জপ লক্ষ্য",
+    "dataBackup": "ডেটা ব্যাকআপ",
+    "privacyPolicy": "গোপনীয়তা নীতি",
+    "aboutUs": "আমাদের সম্পর্কে",
+    "shareApp": "অ্যাপ শেয়ার করুন",
+    "shareMessage": "রাধা নাম জপ কাউন্টার — দৈনিক নাম জপ, মন্ত্র এবং আরতির জন্য ভক্তি অ্যাপ।"
   }
 }

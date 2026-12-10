@@ -18,18 +18,65 @@
   },
   "home": {
     "headerTitle": "राधा नाम जप",
-    "welcome": "राधे राधे 🙏"
+    "headerSubtitle": "राधा नाम जप काउंटर",
+    "welcome": "राधे राधे 🙏",
+    "todaySankalp": "आज का संकल्प",
+    "timesUnit": "बार",
+    "radhaNaamJap": "राधा नाम जप",
+    "sadhanaTitle": "आज की साधना झलक",
+    "todaySadhanaSummary": "आज की साधना झलक",
+    "todayJap": "आज का जप",
+    "completedMalas": "पूर्ण माला",
+    "streakDays": "लगातार दिन"
   },
-"drawer": {
-  "title": "राधा नाम जप",
-  "subtitle": "Radha Naam Jap Counter",
-  "motto": "|| राधे राधे ||",
-  "menu": "मेनू",
-  "home": "होम",
-  "mantras": "मंत्र",
-  "aartis": "आरतियाँ",
-  "settings": "सेटिंग्स",
-  "about": "ऐप के बारे में",
-  "blessing": "राधे राधे 🙏"
-}
+  "japCounter": {
+    "title": "जप काउंटर",
+    "manual": "मैनुअल",
+    "malaMode": "माला मोड",
+    "defaultMantra": "राधे राधे",
+    "todayCount": "जप संख्या",
+    "rounds": "माला",
+    "totalMalas": "कुल माला",
+    "reset": "रीसेट"
+  },
+  "shortcuts": {
+    "japCounter": "जप काउंटर",
+    "mantras": "मंत्र",
+    "aartis": "आरतियाँ",
+    "bhaktiDiary": "भक्ति डायरी",
+    "settings": "सेटिंग्स"
+  },
+  "tabs": {
+    "home": "होम",
+    "jap": "जप",
+    "mantras": "मंत्र",
+    "aartis": "आरतियाँ",
+    "diary": "डायरी",
+    "settings": "सेटिंग्स"
+  },
+  "drawer": {
+    "title": "राधा नाम जप",
+    "subtitle": "Radha Naam Jap Counter",
+    "motto": "|| राधे राधे ||",
+    "menu": "मेनू",
+    "home": "होम",
+    "mantras": "मंत्र",
+    "aartis": "आरतियाँ",
+    "settings": "सेटिंग्स",
+    "about": "ऐप के बारे में",
+    "blessing": "राधे राधे 🙏"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "chooseLanguage": "भाषा चुनें",
+    "language": "भाषा",
+    "sound": "ध्वनि",
+    "japVibration": "जप और वाइब्रेशन",
+    "japGoal": "जप लक्ष्य",
+    "dataBackup": "डेटा बैकअप",
+    "privacyPolicy": "गोपनीयता नीति",
+    "aboutUs": "ऐप हमारा",
+    "shareApp": "ऐप साझा करें",
+    "shareMessage": "राधा नाम जप काउंटर — रोज़ाना नाम जप, मंत्र और आरती के लिए भक्ति ऐप।"
+  }
 }

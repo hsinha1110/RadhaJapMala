@@ -2,25 +2,140 @@ import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AppColors } from '@/styles/colors';
+import FontFamily from '@/styles/fontFamily';
 import {
     scale,
     verticalScale,
     moderateScale,
 } from '@/styles/scaling';
 
+const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+
+const getRegularFont = (baseLang: string): string => {
+    switch (baseLang) {
+        case 'hi':
+        case 'mr':
+            return FontFamily.NotoSansDevanagariRegular;
+        case 'ta':
+            return FontFamily.NotoSansTamilRegular;
+        case 'gu':
+            return FontFamily.NotoSansGujaratiRegular;
+        case 'bn':
+            return FontFamily.NotoSansBengaliRegular;
+        case 'en':
+        default:
+            return FontFamily.InterRegular;
+    }
+};
+
+const getSemiBoldFont = (baseLang: string): string => {
+    switch (baseLang) {
+        case 'hi':
+        case 'mr':
+            return FontFamily.NotoSansDevanagariSemiBold;
+        case 'ta':
+            return FontFamily.NotoSansTamilSemiBold;
+        case 'gu':
+            return FontFamily.NotoSansGujaratiSemiBold;
+        case 'bn':
+            return FontFamily.NotoSansBengaliSemiBold;
+        case 'en':
+        default:
+            return FontFamily.InterSemiBold;
+    }
+};
+
+export const useBottomTabStyles = (
+    palette: AppColors,
+    language: string = 'hi',
+    bottomInset: number = 0,
+) => {
+    return useMemo(() => {
+        const baseLang = (language || 'hi').split('-')[0];
+        const isIndic = INDIC_LANGUAGES.includes(baseLang);
+        const regularFont = getRegularFont(baseLang);
+        const semiBoldFont = getSemiBoldFont(baseLang);
+
+        return StyleSheet.create({
+            tabBar: {
+                height: verticalScale(66) + bottomInset,
+                paddingBottom: Math.max(bottomInset, verticalScale(4)),
+                paddingTop: verticalScale(25),
+                backgroundColor: palette.transparent,
+                borderTopWidth: 0,
+                elevation: 0,
+            },
+
+            gradientContainer: {
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                bottom: 0,
+                left: 0,
+            },
+
+            topGoldBorder: {
+                height: 1.5,
+                width: '100%',
+                backgroundColor: palette.secondary,
+            },
+
+            gradientFill: {
+                flex: 1,
+            },
+
+            tabItemBox: {
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingHorizontal: scale(8),
+                paddingVertical: verticalScale(4),
+                borderRadius: moderateScale(12),
+                minWidth: scale(58),
+            },
+
+            tabItemBoxActive: {
+                minHeight: verticalScale(48),
+                minWidth: scale(64),
+                paddingHorizontal: scale(10),
+                paddingVertical: verticalScale(6),
+                backgroundColor: palette.headerGradEnd,
+                borderWidth: 1,
+                borderColor: palette.secondary,
+            },
+
+            tabLabel: {
+                marginTop: verticalScale(2),
+                fontFamily: regularFont,
+                fontSize: moderateScale(isIndic ? 10 : 9.5),
+                lineHeight: moderateScale(isIndic ? 13 : 12.5),
+                color: palette.headerSubtitleText,
+                textAlign: 'center',
+            },
+
+            tabLabelActive: {
+                fontFamily: semiBoldFont,
+                color: palette.goldWaveStart,
+            },
+        });
+    }, [palette, language, bottomInset]);
+};
+
 const useDrawerStyles = (
     palette: AppColors,
     topInset: number = 0,
     curveHeight: number = 22,
+    bottomInset: number = 0,
+    language: string = 'hi',
 ) => {
     return useMemo(() => {
         const isDarkSurface =
-            palette.background === '#211A18' ||
-            palette.background === '#1A0926';
+            palette.background === palette.black ||
+            palette.background === palette.darkPurpleBg;
 
-        const activePillBg = isDarkSurface ? palette.accent : '#F2D5EC';
-        const activePlumColor = isDarkSurface ? palette.secondary : '#580259';
-        const inactiveLabelColor = isDarkSurface ? palette.text : '#2A182D';
+        const baseLang = (language || 'hi').split('-')[0];
+        const isIndic = INDIC_LANGUAGES.includes(baseLang);
+        const regularFont = getRegularFont(baseLang);
+        const semiBoldFont = getSemiBoldFont(baseLang);
 
         return StyleSheet.create({
             safeArea: {
@@ -31,7 +146,7 @@ const useDrawerStyles = (
             // Curved LinearGradient Header
             headerWrapper: {
                 position: 'relative',
-                backgroundColor: 'transparent',
+                backgroundColor: palette.transparent,
                 paddingBottom: curveHeight + verticalScale(6),
             },
 
@@ -63,7 +178,7 @@ const useDrawerStyles = (
             headerDivider: {
                 width: 1,
                 height: verticalScale(56),
-                backgroundColor: 'rgba(255, 255, 255, 0.32)',
+                backgroundColor: palette.whiteOpacity60,
                 marginHorizontal: scale(12),
             },
 
@@ -74,14 +189,14 @@ const useDrawerStyles = (
             headerTitle: {
                 fontSize: moderateScale(21),
                 fontWeight: '700',
-                color: palette.white,
+                color: palette.headerTitleText,
             },
 
             headerSubtitle: {
                 marginTop: verticalScale(2),
                 fontSize: moderateScale(12),
                 fontWeight: '500',
-                color: '#F5E6FA',
+                color: palette.headerSubtitleText,
             },
 
             mottoRow: {
@@ -93,14 +208,14 @@ const useDrawerStyles = (
             mottoLine: {
                 flex: 1,
                 height: 1,
-                backgroundColor: 'rgba(247, 215, 116, 0.72)',
+                backgroundColor: palette.goldWaveStart,
             },
 
             mottoText: {
                 marginHorizontal: scale(6),
                 fontSize: moderateScale(11.5),
                 fontWeight: '600',
-                color: '#F7D774',
+                color: palette.goldWaveStart,
             },
 
             // Menu Scroll
@@ -121,14 +236,16 @@ const useDrawerStyles = (
             sectionTitle: {
                 fontSize: moderateScale(15.5),
                 fontWeight: '700',
-                color: activePlumColor,
+                color: isDarkSurface ? palette.secondary : palette.purple,
                 marginRight: scale(10),
             },
 
             sectionLine: {
                 flex: 1,
                 height: 1,
-                backgroundColor: isDarkSurface ? palette.gray200 : '#E8D5E4',
+                backgroundColor: isDarkSurface
+                    ? palette.gray200
+                    : palette.lightPurpleTint,
             },
 
             // Nav Items
@@ -139,36 +256,33 @@ const useDrawerStyles = (
                 paddingHorizontal: scale(14),
                 paddingVertical: verticalScale(10),
                 borderRadius: moderateScale(12),
-                backgroundColor: 'transparent',
+                backgroundColor: palette.transparent,
                 overflow: 'hidden',
             },
 
             navItemActive: {
-                backgroundColor: activePillBg,
+                backgroundColor: isDarkSurface
+                    ? palette.accent
+                    : palette.lightPurpleTint,
             },
 
             navIcon: {
                 width: scale(26),
-                fontSize: moderateScale(19),
-                color: activePlumColor,
-                textAlign: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
                 marginRight: scale(14),
-            },
-
-            navIconActive: {
-                color: activePlumColor,
             },
 
             navLabel: {
                 flex: 1,
                 fontSize: moderateScale(16),
                 fontWeight: '600',
-                color: inactiveLabelColor,
+                color: isDarkSurface ? palette.text : palette.charcoalDark,
             },
 
             navLabelActive: {
                 fontWeight: '700',
-                color: activePlumColor,
+                color: isDarkSurface ? palette.secondary : palette.purple,
             },
 
             activeRightBar: {
@@ -178,12 +292,16 @@ const useDrawerStyles = (
                 bottom: verticalScale(7),
                 width: scale(4.5),
                 borderRadius: scale(4),
-                backgroundColor: activePlumColor,
+                backgroundColor: isDarkSurface
+                    ? palette.secondary
+                    : palette.purple,
             },
 
             itemDivider: {
                 height: 1,
-                backgroundColor: isDarkSurface ? palette.gray200 : '#EFE2EC',
+                backgroundColor: isDarkSurface
+                    ? palette.gray200
+                    : palette.lightPurpleBg,
                 marginHorizontal: scale(6),
                 marginVertical: verticalScale(4),
             },
@@ -200,14 +318,16 @@ const useDrawerStyles = (
             footerTopRule: {
                 width: '82%',
                 height: 1,
-                backgroundColor: isDarkSurface ? palette.gray200 : '#E5D3E1',
+                backgroundColor: isDarkSurface
+                    ? palette.gray200
+                    : palette.lightPurpleTint,
                 marginBottom: verticalScale(12),
             },
 
             footerBlessing: {
                 fontSize: moderateScale(16),
                 fontWeight: '700',
-                color: activePlumColor,
+                color: isDarkSurface ? palette.secondary : palette.purple,
             },
 
             footerVersion: {
@@ -227,7 +347,7 @@ const useDrawerStyles = (
                 backgroundColor: palette.background,
             },
         });
-    }, [palette, topInset, curveHeight]);
+    }, [palette, topInset, curveHeight, bottomInset, language]);
 };
 
 export default useDrawerStyles;

@@ -1,4 +1,9 @@
-export { default as Splash } from './main/Splash/Splash';
-export { default as Onboarding } from './main/Onboarding/Onboarding';
-export { default as Home } from './main/Home/Home';
-export { default as Settings } from './main/Settings/Settings';
+export { default as Splash } from '@/screens/main/Splash/Splash';
+export { default as Onboarding } from '@/screens/main/Onboarding/Onboarding';
+export { default as Settings } from '@/screens/main/Settings/Settings';
+export { default as AboutUs } from '@/screens/main/AboutUs/AboutUs'
+export { default as Aartiyaan } from '@/screens/main/Aartiyaan/Aartiyaan'
+export { default as BhaktiDiary } from '@/screens/main/BhaktiDiary/BhaktiDiary'
+export { default as JapCounter } from '@/screens/main/JapCounter/JapCounter'
+export { default as Mantra } from '@/screens/main/Mantra/Mantra'
+export { default as Home } from "@/screens/main/Home/Home"

@@ -18,7 +18,42 @@
   },
   "home": {
     "headerTitle": "राधा नाम जप",
-    "welcome": "राधे राधे 🙏"
+    "headerSubtitle": "राधा नाम जप काउंटर",
+    "welcome": "राधे राधे 🙏",
+    "todaySankalp": "आजचा संकल्प",
+    "sankalpTarget": "{{count}} वेळा",
+    "timesUnit": "वेळा",
+    "radhaNaamJap": "राधा नाम जप",
+    "sadhanaTitle": "आजची साधना झलक",
+    "todaySadhanaSummary": "आजची साधना झलक",
+    "todayJap": "आजचा जप",
+    "completedMalas": "पूर्ण माळ",
+    "streakDays": "सलग दिवस"
+  },
+  "japCounter": {
+    "title": "जप काउंटर",
+    "manual": "मॅन्युअल",
+    "malaMode": "माळ मोड",
+    "defaultMantra": "राधे राधे",
+    "todayCount": "जप संख्या",
+    "rounds": "माळ",
+    "totalMalas": "एकूण माळ",
+    "reset": "रीसेट"
+  },
+  "shortcuts": {
+    "japCounter": "जप काउंटर",
+    "mantras": "मंत्र",
+    "aartis": "आरत्या",
+    "bhaktiDiary": "भक्ती डायरी",
+    "settings": "सेटिंग्ज"
+  },
+  "tabs": {
+    "home": "होम",
+    "jap": "जप",
+    "mantras": "मंत्र",
+    "aartis": "आरत्या",
+    "diary": "डायरी",
+    "settings": "सेटिंग्ज"
   },
   "drawer": {
     "title": "राधा नाम जप",
@@ -31,5 +66,18 @@
     "settings": "सेटिंग्ज",
     "about": "ॲपबद्दल",
     "blessing": "राधे राधे 🙏"
+  },
+  "settings": {
+    "title": "सेटिंग्ज",
+    "chooseLanguage": "भाषा निवडा",
+    "language": "भाषा",
+    "sound": "आवाज",
+    "japVibration": "जप आणि व्हायब्रेशन",
+    "japGoal": "जप उद्दिष्ट",
+    "dataBackup": "डेटा बॅकअप",
+    "privacyPolicy": "गोपनीयता धोरण",
+    "aboutUs": "आमच्याबद्दल",
+    "shareApp": "अॅप शेअर करा",
+    "shareMessage": "राधा नाम जप काउंटर — दररोज नाम जप, मंत्र आणि आरतीसाठी भक्ती अॅप."
   }
 }

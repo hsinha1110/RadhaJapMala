@@ -1,87 +1,137 @@
-
-import { ThemeType } from '@/styles/colors';
+import React, { useMemo } from 'react';
+import { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
+  createDrawerNavigator,
   DrawerContentComponentProps,
   DrawerNavigationProp,
   DrawerScreenProps,
 } from '@react-navigation/drawer';
-
 import { NavigatorScreenParams } from '@react-navigation/native';
-
 import {
   NativeStackNavigationProp,
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
-import {
-  StyleProp,
-  TextStyle,
-  ViewStyle,
-} from 'react-native';
+import { QuickActionIconKey } from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
+import { Aartiyaan, BhaktiDiary, Home, Mantra, Settings } from '@/screens';
+import { AppColors, ThemeType } from '@/styles/colors';
+import { t } from 'i18next';
 
-// ----------------------------------
-// Drawer Navigation Types
-// ----------------------------------
+// ---------------------------------------------------------------------------
+// Drawer Navigation Types & Config
+// ---------------------------------------------------------------------------
 
 export type DrawerParamList = {
-  Home: undefined;
+  Home: NavigatorScreenParams<BottomTabParamList> | undefined;
+  Mantras: undefined;
+  Aartis: undefined;
   Settings: undefined;
+  AboutUs: undefined;
 };
 
-// ----------------------------------
+export type DrawerIconKey = 'home' | 'mantras' | 'aartis' | 'settings' | 'about';
+
+export type HomeNavigationProp = DrawerNavigationProp<DrawerParamList, 'Home'>;
+export type HomeScreenProps = DrawerScreenProps<DrawerParamList, 'Home'>;
+
+export interface CustomDrawerContentProps extends DrawerContentComponentProps {
+  theme: ThemeType;
+}
+
+export interface DrawerFooterProps {
+  palette: AppColors;
+  versionText?: string;
+}
+
+export interface DrawerHeaderBannerProps {
+  palette: AppColors;
+  topInset: number;
+  curveHeight: number;
+}
+
+export interface DrawerMenuIconProps {
+  name: DrawerIconKey;
+  color?: string;
+  size?: number;
+}
+
+export interface DrawerMenuOption {
+  key: DrawerIconKey;
+  routeName: string;
+  labelKey: string;
+  fallbackLabel: string;
+}
+
+export interface NavConfig {
+  routeName: keyof DrawerParamList;
+  label?: string;
+  labelKey: string;
+  fallbackLabel: string;
+  icon: DrawerIconKey;
+}
+
+
+// ---------------------------------------------------------------------------
+// Bottom Tab Navigation Types & Config
+// ---------------------------------------------------------------------------
+
+export type BottomTabParamList = {
+  HomeTab: undefined;
+  MantrasTab: undefined;
+  AartisTab: undefined;
+  DiaryTab: undefined;
+  SettingsTab: undefined;
+  JapCounter: undefined;
+};
+
+export type BottomTabIconKey =
+  | 'home'
+  | 'mantras'
+  | 'aartis'
+  | 'diary'
+  | 'settings';
+
+export interface TabMenuItem {
+  name: keyof BottomTabParamList;
+  icon: BottomTabIconKey;
+  labelKey: string;
+  fallbackLabel: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: React.ComponentType<any>;
+}
+
+// ---------------------------------------------------------------------------
 // Main Stack Navigation Types
-// ----------------------------------
+// ---------------------------------------------------------------------------
 
 export type MainStackParamList = {
   Splash: undefined;
   Onboarding: undefined;
   MainStack: NavigatorScreenParams<DrawerParamList> | undefined;
+  JapCounter: undefined;
 };
 
-// ----------------------------------
-// Main Stack Screen Props
-// ----------------------------------
-
-export type Props = NativeStackScreenProps<
-  MainStackParamList,
-  'Onboarding'
->;
-
+export type Props = NativeStackScreenProps<MainStackParamList, 'Onboarding'>;
 export type SplashNavigationProp = NativeStackNavigationProp<
   MainStackParamList,
   'Splash'
 >;
 
-// ----------------------------------
-// Drawer Navigation Props
-// ----------------------------------
-
-export type HomeNavigationProp = DrawerNavigationProp<
-  DrawerParamList,
-  'Home'
->;
-
-export type HomeScreenProps = DrawerScreenProps<
-  DrawerParamList,
-  'Home'
->;
-
-export type SettingsScreenProps = DrawerScreenProps<
-  DrawerParamList,
-  'Settings'
->;
-
-// ----------------------------------
-// Splash Props
-// ----------------------------------
+// ---------------------------------------------------------------------------
+// Screen, Component & Quick Action Types
+// ---------------------------------------------------------------------------
 
 export interface SplashProps {
   onFinish?: () => void;
 }
 
-// ----------------------------------
-// Primary Button Props
-// ----------------------------------
+export type Slide = {
+  id: string;
+  emoji: string;
+  title: string;
+  description: string;
+};
 
 export interface PrimaryButtonProps {
   title: string;
@@ -93,44 +143,128 @@ export interface PrimaryButtonProps {
   textStyle?: StyleProp<TextStyle>;
 }
 
-// ----------------------------------
-// App Header Props
-// ----------------------------------
+export type HeaderVariant = 'home' | 'back';
 
 export interface AppHeaderProps {
   title?: string;
+  subtitle?: string;
   onMenuPress?: () => void;
   onSettingsPress?: () => void;
+  showMenuIcon?: boolean;
 }
 
-// ----------------------------------
-// Onboarding Slide
-// ----------------------------------
+export interface ExtendedAppHeaderProps extends AppHeaderProps {
+  variant?: HeaderVariant;
+  onBackPress?: () => void;
+  showBadge?: boolean;
+  showSettingsIcon?: boolean;
+  gradientKey?: string;
+}
 
-export type Slide = {
-  id: string;
-  emoji: string;
-  title: string;
-  description: string;
-};
+export interface CurvedHeaderArtProps {
+  width: number;
+  contentHeight: number;
+  curveHeight: number;
+  gradientId?: string;
+  goldGradientId?: string;
+  style?: ViewStyle;
+}
 
-// ----------------------------------
-// Font Configuration
-// ----------------------------------
+export interface SankalpCardProps {
+  label?: string;
+  targetText?: string;
+  mantraTitle?: string;
+  currentCount?: number;
+  targetCount?: number;
+  theme?: ThemeType;
+  onPress?: () => void;
+}
+
+export interface SadhanaSummaryCardProps {
+  title?: string;
+  todayJapCount: number;
+  completedMalas: number;
+  streakDays: number;
+  theme?: ThemeType;
+  onPress?: () => void;
+}
 
 export type FontConfig = {
   regular: string;
   bold: string;
 };
-export type DrawerIconKey = 'home' | 'mantras' | 'aartis' | 'settings' | 'about';
 
-export interface CustomDrawerContentProps extends DrawerContentComponentProps {
-    theme: ThemeType;
+export type QuickActionRoute =
+  | keyof DrawerParamList
+  | 'JapCounter'
+  | 'MantrasTab'
+  | 'AartisTab'
+  | 'DiaryTab'
+  | 'SettingsTab'
+  | 'JapaCounter'
+  | 'MantraList'
+  | 'AartiList'
+  | 'BhaktiDiary';
+
+export interface QuickActionConfig {
+  id: string;
+  iconKey: QuickActionIconKey;
+  labelKey: string;
+  defaultLabel: string;
+  routeName: QuickActionRoute;
+  isFullWidth?: boolean;
 }
 
-export interface NavConfig {
-    routeName: string;
-    labelKey: string;
-    fallbackLabel: string;
-    icon: DrawerIconKey;
+
+export type SettingRowKey =
+  | 'language'
+  | 'sound'
+  | 'vibration'
+  | 'goal'
+  | 'backup'
+  | 'privacy'
+  | 'about'
+  | 'share';
+
+export interface SettingsScreenProps {
+  navigation?: {
+    goBack?: () => void;
+    navigate?: (routeName: string, params?: Record<string, unknown>) => void;
+  };
+  theme?: ThemeType;
+  onPressSound?: () => void;
+  onPressVibration?: () => void;
+  onPressGoal?: () => void;
+  onPressBackup?: () => void;
+  onPressPrivacy?: () => void;
+  onPressShare?: () => void;
 }
+
+export type JapModeTabKey = 'manual' | 'mala';
+
+export interface ModeTabItem {
+  key: JapModeTabKey;
+  label: string;
+}
+
+export interface ModeTabBarProps {
+  tabs: ReadonlyArray<ModeTabItem>;
+  activeTab: JapModeTabKey;
+  theme: ThemeType;
+  language: string;
+  onChangeTab: (tab: JapModeTabKey) => void;
+}
+
+export const modeTabs: ReadonlyArray<ModeTabItem> = useMemo(
+  () => [
+    {
+      key: 'manual',
+      label: t('japCounter.manual', { defaultValue: 'मैनुअल' }),
+    },
+    {
+      key: 'mala',
+      label: t('japCounter.malaMode', { defaultValue: 'माला मोड' }),
+    },
+  ],
+  [t],
+);

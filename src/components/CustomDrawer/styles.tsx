@@ -51,7 +51,7 @@ const useDrawerStyles = (palette: AppColors) => {
                 headerDivider: {
                     width: 1,
                     height: verticalScale(54),
-                    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+                    backgroundColor: palette.whiteOpacity60,
                     marginHorizontal: scale(12),
                 },
 
@@ -81,7 +81,7 @@ const useDrawerStyles = (palette: AppColors) => {
                 mottoLine: {
                     flex: 1,
                     height: 1,
-                    backgroundColor: 'rgba(233, 185, 79, 0.55)',
+                    backgroundColor: palette.secondary,
                 },
 
                 mottoText: {
@@ -132,7 +132,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     paddingHorizontal: scale(14),
                     paddingVertical: verticalScale(10),
                     borderRadius: moderateScale(12),
-                    backgroundColor: 'transparent',
+                    backgroundColor: palette.transparent,
                     overflow: 'hidden',
                 },
 

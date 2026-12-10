@@ -1,8 +1,8 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { MainStackParamList } from './types';
-import { Splash, Onboarding } from '../screens';
-import DrawerStack from './DrawerStack'; // ya jahan bhi DrawerStack file rakhi hai
+import { MainStackParamList } from '@/navigation/types';
+import { Splash, Onboarding, JapCounter } from '@/screens/index';
+import DrawerStack from '@/navigation/DrawerStack';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 

@@ -1,52 +1,117 @@
-
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Colors, ThemeType } from '@/styles/colors';
+import { AppColors, Colors, ThemeType } from '@/styles/colors';
+import FontFamily from '@/styles/fontFamily';
 import {
     moderateScale,
     scale,
     verticalScale,
 } from '@/styles/scaling';
 
+const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+
 const useAppHeaderStyles = (
     isRTL: boolean,
     theme: ThemeType,
     language: string,
+    topInset: number = 0,
+    curveHeight: number = verticalScale(18),
 ) => {
     return useMemo(() => {
-        const palette = Colors[theme];
+        const palette = (Colors[theme] ?? Colors.light) as AppColors;
+        const baseLang = (language || 'hi').split('-')[0];
+        const isIndic = INDIC_LANGUAGES.includes(baseLang);
+
+        const getFont = () => {
+            switch (baseLang) {
+                case 'hi':
+                case 'mr':
+                    return FontFamily.NotoSansDevanagariMedium;
+                case 'ta':
+                    return FontFamily.NotoSansTamilMedium;
+                case 'gu':
+                    return FontFamily.NotoSansGujaratiMedium;
+                case 'bn':
+                    return FontFamily.NotoSansBengaliMedium;
+                case 'en':
+                default:
+                    return FontFamily.InterMedium;
+            }
+        };
+
+        const activeFont = getFont();
+        const badgeSize = moderateScale(40);
 
         return StyleSheet.create({
+            outerWrapper: {
+                width: '100%',
+                backgroundColor: palette.background,
+                paddingBottom: curveHeight + verticalScale(6),
+            },
+
             container: {
-                height: verticalScale(40),
+                paddingTop: topInset + verticalScale(6),
+                paddingBottom: verticalScale(8),
+                paddingHorizontal: scale(8),
                 flexDirection: isRTL ? 'row-reverse' : 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                backgroundColor: palette.white,
             },
 
-            iconButton: {
-                width: moderateScale(42),
-                height: moderateScale(42),
+            leftGroup: {
+                flex: 1,
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                gap: scale(8),
+            },
+
+            badgeCircle: {
+                width: badgeSize,
+                height: badgeSize,
+                borderRadius: badgeSize / 2,
+                backgroundColor: palette.headerBadgeBg,
+                borderWidth: 2,
+                borderColor: palette.headerBadgeBorder,
                 alignItems: 'center',
                 justifyContent: 'center',
+                overflow: 'hidden',
             },
 
-            titleContainer: {
+            badgeImage: {
+                width: '100%',
+                height: '100%',
+            },
+
+            titleBlock: {
                 flex: 1,
-                alignItems: 'center',
                 justifyContent: 'center',
             },
 
             title: {
-                fontSize: moderateScale(20),
+                fontFamily: activeFont,
+                fontSize: moderateScale(isIndic ? 19 : 18),
+                lineHeight: moderateScale(isIndic ? 25 : 23),
                 fontWeight: '700',
-                color: palette.purple,
-                textAlign: 'center',
+                color: palette.headerTitleText,
+            },
+
+            subtitle: {
+                fontFamily: FontFamily.InterMedium,
+                fontSize: moderateScale(11.5),
+                lineHeight: moderateScale(15),
+                color: palette.headerSubtitleText,
+            },
+
+            iconButton: {
+                width: moderateScale(40),
+                height: moderateScale(40),
+                borderRadius: moderateScale(20),
+                alignItems: 'center',
+                justifyContent: 'center',
             },
         });
-    }, [isRTL, theme, language]);
+    }, [isRTL, theme, language, topInset, curveHeight]);
 };
 
 export default useAppHeaderStyles;

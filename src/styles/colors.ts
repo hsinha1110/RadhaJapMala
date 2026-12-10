@@ -8,6 +8,29 @@ export const commonColors = {
   red: '#B32645',
   purple: '#4B006E',
 
+  // Semantic Screen & Card Tokens
+  creamBg: '#FFF9ED',
+  cardBg: '#FFFDF7',
+  cardBorder: '#E9B94F',
+  sankalpTrack: '#FCEBC8',
+  textPrimary: '#211A18',
+
+  // Header & Badge Static Colors
+  headerBadgeBg: '#FFFDF7',
+  headerBadgeBorder: '#E9B94F',
+  headerBadgeIcon: '#D97706',
+  headerTitleText: '#FFFFFF',
+  headerSubtitleText: '#F3DDF7',
+  headerGoldTrim: '#E9B94F',
+
+  // Curved Header Gradient Stops
+  headerGradStart: '#38004C',
+  headerGradMid: '#5D045C',
+  headerGradEnd: '#880962',
+  goldWaveStart: '#F6DC8A',
+  goldWaveMid: '#E5B245',
+  goldWaveEnd: '#F4D378',
+
   // Purple Theme Accents
   lightPurpleBg: '#F6F0FF',
   lightPurpleSurface: '#FFFFFF',
@@ -17,6 +40,7 @@ export const commonColors = {
   lightPurpleSecondary: '#9333EA',
   lightPurpleText: '#241038',
   lightPurpleTextSecondary: '#5B4675',
+  lightPurplePlaceholder: '#8B76A6',
 
   darkPurpleBg: '#1A0926',
   darkPurpleSurface: '#2A113D',
@@ -25,6 +49,7 @@ export const commonColors = {
   darkPurpleTint: '#4A1D6B',
   darkPurpleText: '#FAF5FF',
   darkPurpleTextSecondary: '#D8B4FE',
+  darkPurplePlaceholder: '#B794F4',
 
   // Status Colors
   success: '#2E9D62',
@@ -34,11 +59,12 @@ export const commonColors = {
 
   // Basic Colors
   black: '#211A18',
+  charcoalDark: '#302622',
   white: '#FFFFFF',
 
   // Grayscale
   gray50: '#FFFDF8',
-  gray100: '#F5EEE3',
+  gray100: '#fdedd3',
   gray200: '#E8DCCB',
   gray300: '#D9C7B9',
   gray400: '#A99A8F',
@@ -82,13 +108,13 @@ const lightColors = {
 
 const darkColors = {
   // Base
-  background: '#211A18',
-  surface: '#302622',
+  background: commonColors.black,
+  surface: commonColors.charcoalDark,
   text: commonColors.white,
   textSecondary: commonColors.gray300,
 
   // Components
-  inputBackground: '#302622',
+  inputBackground: commonColors.charcoalDark,
   inputBorder: commonColors.gray600,
   inputPlaceholder: commonColors.gray400,
   inputText: commonColors.white,
@@ -104,6 +130,11 @@ const darkColors = {
   iconSecondary: commonColors.gray300,
 
   ...commonColors,
+  creamBg: commonColors.black,
+  cardBg: commonColors.charcoalDark,
+  cardBorder: commonColors.gray600,
+  sankalpTrack: commonColors.gray700,
+  textPrimary: commonColors.white,
 } as const;
 
 const lightPurpleColors = {
@@ -116,7 +147,7 @@ const lightPurpleColors = {
   // Components
   inputBackground: commonColors.lightPurpleSurface,
   inputBorder: commonColors.lightPurpleBorder,
-  inputPlaceholder: '#8B76A6',
+  inputPlaceholder: commonColors.lightPurplePlaceholder,
   inputText: commonColors.lightPurpleText,
   statusBar: 'dark-content',
 
@@ -134,6 +165,11 @@ const lightPurpleColors = {
   secondary: commonColors.lightPurpleSecondary,
   accent: commonColors.lightPurpleTint,
   gray200: commonColors.lightPurpleBorder,
+  creamBg: commonColors.lightPurpleBg,
+  cardBg: commonColors.lightPurpleSurface,
+  cardBorder: commonColors.lightPurpleBorder,
+  sankalpTrack: commonColors.lightPurpleTint,
+  textPrimary: commonColors.lightPurpleText,
 } as const;
 
 const purpleColors = {
@@ -146,7 +182,7 @@ const purpleColors = {
   // Components
   inputBackground: commonColors.darkPurpleElevated,
   inputBorder: commonColors.darkPurpleBorder,
-  inputPlaceholder: '#B794F4',
+  inputPlaceholder: commonColors.darkPurplePlaceholder,
   inputText: commonColors.darkPurpleText,
   statusBar: 'light-content',
 
@@ -164,6 +200,11 @@ const purpleColors = {
   secondary: commonColors.purple,
   accent: commonColors.darkPurpleTint,
   gray200: commonColors.darkPurpleBorder,
+  creamBg: commonColors.darkPurpleBg,
+  cardBg: commonColors.darkPurpleSurface,
+  cardBorder: commonColors.darkPurpleBorder,
+  sankalpTrack: commonColors.darkPurpleTint,
+  textPrimary: commonColors.darkPurpleText,
 } as const;
 
 // Theme Colors
@@ -174,7 +215,13 @@ export const Colors = {
   purple: purpleColors,
 } as const;
 
-// Types
+export type ThemeColors = AppColors;
+export type CommonColors = {
+  [K in keyof typeof commonColors]: (typeof commonColors)[K] extends string
+  ? string
+  : (typeof commonColors)[K];
+};
+
 export type ThemeType = keyof typeof Colors;
 type RawThemePalette = (typeof Colors)[ThemeType];
 
@@ -182,11 +229,4 @@ export type AppColors = {
   [K in keyof RawThemePalette]: RawThemePalette[K] extends string
   ? string
   : RawThemePalette[K];
-};
-
-export type ThemeColors = AppColors;
-export type CommonColors = {
-  [K in keyof typeof commonColors]: (typeof commonColors)[K] extends string
-  ? string
-  : (typeof commonColors)[K];
 };

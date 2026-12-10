@@ -18,7 +18,41 @@
   },
   "home": {
     "headerTitle": "Radha Naam Jap",
-    "welcome": "Radhe Radhe 🙏"
+    "headerSubtitle": "Radha Naam Jap Counter",
+    "welcome": "Radhe Radhe 🙏",
+    "todaySankalp": "Today's Sankalp",
+    "timesUnit": "Times",
+    "radhaNaamJap": "Radha Naam Jap",
+    "sadhanaTitle": "Today's Sadhana Glimpse",
+    "todaySadhanaSummary": "Today's Sadhana Glimpse",
+    "todayJap": "Today's Jap",
+    "completedMalas": "Completed Malas",
+    "streakDays": "Streak Days"
+  },
+  "japCounter": {
+    "title": "Jap Counter",
+    "manual": "Manual",
+    "malaMode": "Mala Mode",
+    "defaultMantra": "Radhe Radhe",
+    "todayCount": "Jap Count",
+    "rounds": "Malas",
+    "totalMalas": "Total Malas",
+    "reset": "Reset"
+  },
+  "shortcuts": {
+    "japCounter": "Jap Counter",
+    "mantras": "Mantras",
+    "aartis": "Aartis",
+    "bhaktiDiary": "Bhakti Diary",
+    "settings": "Settings"
+  },
+  "tabs": {
+    "home": "Home",
+    "jap": "Jap",
+    "mantras": "Mantras",
+    "aartis": "Aartis",
+    "diary": "Diary",
+    "settings": "Settings"
   },
   "drawer": {
     "title": "Radha Naam Jap",
@@ -31,5 +65,18 @@
     "settings": "Settings",
     "about": "About App",
     "blessing": "Radhe Radhe 🙏"
+  },
+  "settings": {
+    "title": "Settings",
+    "chooseLanguage": "Choose Language",
+    "language": "Language",
+    "sound": "Sound",
+    "japVibration": "Jap & Vibration",
+    "japGoal": "Jap Goal",
+    "dataBackup": "Data Backup",
+    "privacyPolicy": "Privacy Policy",
+    "aboutUs": "About Us",
+    "shareApp": "Share App",
+    "shareMessage": "Radha Naam Jap Counter — Devotional app for daily naam jap, mantras, and aartis."
   }
 }
