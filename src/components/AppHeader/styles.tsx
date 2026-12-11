@@ -46,7 +46,7 @@ const useAppHeaderStyles = (
         return StyleSheet.create({
             outerWrapper: {
                 width: '100%',
-                backgroundColor: palette.background,
+                backgroundColor: palette.white,
                 paddingBottom: curveHeight + verticalScale(6),
             },
 

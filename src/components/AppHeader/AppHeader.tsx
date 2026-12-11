@@ -30,7 +30,7 @@ export type AppHeaderComponentProps = ExtendedAppHeaderProps & {
 
 const AppHeader: React.FC<AppHeaderComponentProps> = ({
     variant = 'home',
-    title = 'राधे राधे',
+    title = 'राधा राधा',
     subtitle = 'Radha Naam Jap Counter',
     onMenuPress,
     onBackPress,

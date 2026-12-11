@@ -1,7 +1,7 @@
 {
   "splash": {
     "title": "রাধা ভক্তি",
-    "subtitle": "রাধা নাম জপ: কাউন্টার"
+    "subtitle": "রাধা নাম জপ কাউন্টার"
   },
   "common": {
     "next": "পরবর্তী",
@@ -31,13 +31,23 @@
   },
   "japCounter": {
     "title": "জপ কাউন্টার",
+    "malaModeTitle": "মালা মোড",
     "manual": "ম্যানুয়াল",
     "malaMode": "মালা মোড",
     "defaultMantra": "রাধে রাধে",
+    "radhaAccent": "রাধে",
+    "floatingNaam": "রাধে",
+    "spokenNaam": "রাধে",
+    "tapToCount": "জপ গুনুন",
+    "manualStepHint": "+ / − দিয়ে গুনুন",
+    "counts": "কাউন্টস",
     "todayCount": "জপ সংখ্যা",
     "rounds": "মালা",
     "totalMalas": "মোট মালা",
-    "reset": "রিসেট"
+    "reset": "রিসেট",
+    "settings": "সেটিংস",
+    "sound": "শব্দ",
+    "vibration": "ভাইব্রেশন"
   },
   "shortcuts": {
     "japCounter": "জপ কাউন্টার",

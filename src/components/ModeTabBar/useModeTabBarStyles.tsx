@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
 import {
     moderateScale,
     scale,
     verticalScale,
 } from '@/styles/scaling';
+import { AppColors, Colors } from '@/styles/colors';
+
+export type ModeTabTheme = keyof typeof Colors;
 
 const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
 
@@ -28,50 +30,72 @@ const resolveTabFont = (baseLang: string) => {
     }
 };
 
-const useModeTabBarStyles = (theme: ThemeType, language: string) => {
+const useModeTabBarStyles = (theme: ModeTabTheme, language: string) => {
     return useMemo(() => {
-        const palette = (Colors[theme] ?? Colors.light) as AppColors;
+        const safeTheme: ModeTabTheme =
+            theme && theme in Colors ? theme : 'light';
+        const palette = Colors[safeTheme] as AppColors;
         const baseLang = (language || 'hi').split('-')[0];
         const isIndic = INDIC_LANGUAGES.includes(baseLang);
         const activeFont = resolveTabFont(baseLang);
 
         return StyleSheet.create({
-            container: {
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: scale(10),
+            outerWrapper: {
                 paddingHorizontal: scale(16),
                 paddingTop: verticalScale(10),
                 paddingBottom: verticalScale(6),
             },
 
+            container: {
+                flexDirection: 'row',
+                alignItems: 'stretch',
+                backgroundColor: palette.cardBg,
+                borderRadius: moderateScale(10),
+                borderWidth: 1,
+                borderColor: palette.cardBorder,
+                padding: scale(3),
+                overflow: 'visible',
+            },
+
             tabButton: {
                 flex: 1,
-                minHeight: verticalScale(40),
-                paddingVertical: verticalScale(8),
-                paddingHorizontal: scale(12),
-                borderRadius: moderateScale(12),
-                borderWidth: 1.2,
-                borderColor: palette.secondary,
-                backgroundColor: palette.cardBg,
+                minHeight: verticalScale(28),
+                paddingVertical: verticalScale(6),
+                paddingHorizontal: scale(8),
+                borderRadius: moderateScale(8),
+                backgroundColor: palette.transparent,
                 alignItems: 'center',
                 justifyContent: 'center',
             },
 
             tabButtonActive: {
-                borderColor: palette.primary,
-                backgroundColor: palette.primary,
+                backgroundColor: palette.cardBg,
+                shadowColor: palette.purpleDarkest,
+                shadowOffset: {
+                    width: 0,
+                    height: verticalScale(1.5),
+                },
+                shadowOpacity: 0.14,
+                shadowRadius: moderateScale(2.5),
+                elevation: 2,
+            },
+
+            divider: {
+                width: StyleSheet.hairlineWidth,
+                marginVertical: verticalScale(6),
+                backgroundColor: palette.cardBorder,
             },
 
             tabText: {
                 fontFamily: activeFont,
-                fontSize: moderateScale(isIndic ? 14 : 13.5),
-                lineHeight: moderateScale(isIndic ? 20 : 18),
-                color: palette.textPrimary,
+                fontSize: moderateScale(isIndic ? 13 : 12.5),
+                lineHeight: moderateScale(isIndic ? 18 : 16),
+                color: palette.textSecondary,
+                textAlign: 'center',
             },
 
             tabTextActive: {
-                color: palette.white ?? '#FFFFFF',
+                color: palette.textPrimary,
             },
         });
     }, [theme, language]);

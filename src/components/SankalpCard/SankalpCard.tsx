@@ -1,11 +1,18 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, I18nManager } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle } from 'react-native-svg';
 import { SankalpCardProps } from '@/navigation/types';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
 import useSankalpCardStyles from '@/components/SankalpCard/styles';
+import {
+    DEFAULT_MALA_PROGRESS,
+    loadMalaProgress,
+    MalaProgressData,
+    subscribeMalaProgress,
+} from '@/utils/malaStorage';
 
 const SankalpCard: React.FC<SankalpCardProps> = ({
     label,
@@ -25,7 +32,51 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
     const palette = (Colors[activeTheme] ?? Colors.light) as AppColors;
     const styles = useSankalpCardStyles(isRTL, activeTheme, language);
 
-    const safeTarget = targetCount > 0 ? targetCount : 108;
+    const [malaProgress, setMalaProgress] = useState<MalaProgressData>({
+        ...DEFAULT_MALA_PROGRESS,
+        count: currentCount,
+        targetCount: targetCount > 0 ? targetCount : 108,
+    });
+    const [hasPersistedData, setHasPersistedData] = useState<boolean>(false);
+
+    const syncProgress = useCallback(async () => {
+        const stored = await loadMalaProgress();
+        if (stored.updatedAt > 0) {
+            setHasPersistedData(true);
+            setMalaProgress(stored);
+        } else {
+            setMalaProgress(prev => ({
+                ...prev,
+                count: currentCount,
+                targetCount: targetCount > 0 ? targetCount : 108,
+            }));
+        }
+    }, [currentCount, targetCount]);
+
+    useEffect(() => {
+        syncProgress();
+        const unsubscribe = subscribeMalaProgress(next => {
+            setHasPersistedData(true);
+            setMalaProgress(next);
+        });
+        return unsubscribe;
+    }, [syncProgress]);
+
+    useFocusEffect(
+        useCallback(() => {
+            syncProgress();
+        }, [syncProgress]),
+    );
+
+    const activeCount = hasPersistedData ? malaProgress.count : currentCount;
+    const activeTarget = hasPersistedData
+        ? malaProgress.targetCount
+        : targetCount;
+    const completedMalas = malaProgress.completedRounds;
+    const totalMalas = malaProgress.totalMalas;
+
+    const safeTarget = activeTarget > 0 ? activeTarget : 108;
+    const safeCount = Math.max(0, activeCount);
 
     const resolvedLabel =
         label ||
@@ -47,6 +98,13 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
             defaultValue: baseLang === 'en' ? 'Radha Naam Jap' : 'राधा नाम जप',
         });
 
+    const malaSummaryText = useMemo(() => {
+        if (baseLang === 'en') {
+            return `Malas: ${completedMalas} · Total: ${totalMalas}`;
+        }
+        return `माला: ${completedMalas} · कुल माला: ${totalMalas}`;
+    }, [baseLang, completedMalas, totalMalas]);
+
     const ringSize = moderateScale(76);
     const strokeWidth = moderateScale(5);
     const radius = (ringSize - strokeWidth) / 2;
@@ -56,11 +114,11 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
         if (!safeTarget || safeTarget <= 0) {
             return 0;
         }
-        return Math.max(0, Math.min(currentCount / safeTarget, 1));
-    }, [currentCount, safeTarget]);
+        return Math.max(0, Math.min(safeCount / safeTarget, 1));
+    }, [safeCount, safeTarget]);
 
     const strokeDashoffset = circumference * (1 - progressRatio);
-    const countText = `${currentCount}/${safeTarget}`;
+    const countText = `${safeCount}/${safeTarget}`;
 
     return (
         <TouchableOpacity
@@ -87,6 +145,10 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
                         {resolvedMantraTitle}
                     </Text>
                 )}
+
+                <Text style={styles.label} numberOfLines={1}>
+                    {malaSummaryText}
+                </Text>
             </View>
 
             <View style={styles.progressWrapper}>

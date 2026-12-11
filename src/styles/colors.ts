@@ -7,6 +7,15 @@ export const commonColors = {
   cream: '#FFF9ED',
   red: '#B32645',
   purple: '#4B006E',
+  purpleDarkest: '#1A0526',
+  purpleDeep: '#29093B',
+  purpleRich: '#3A0454',
+  purpleVelvet: '#5E0A85',
+  purpleMid: '#73199E',
+  purpleGlow: '#8E2EC0',
+  purpleSoft: '#B86CE0',
+  purpleTint: '#E6C8F5',
+  purpleWash: '#F7ECFC',
 
   // Semantic Screen & Card Tokens
   creamBg: '#FFF9ED',

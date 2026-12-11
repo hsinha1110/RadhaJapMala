@@ -1,7 +1,7 @@
 {
   "splash": {
     "title": "Radha Bhakti",
-    "subtitle": "Radha Naam Jap: Counter"
+    "subtitle": "Radha Naam Jap Counter"
   },
   "common": {
     "next": "Next",
@@ -31,13 +31,23 @@
   },
   "japCounter": {
     "title": "Jap Counter",
+    "malaModeTitle": "Mala Mode",
     "manual": "Manual",
     "malaMode": "Mala Mode",
     "defaultMantra": "Radhe Radhe",
+    "radhaAccent": "Radha",
+    "floatingNaam": "Radha",
+    "spokenNaam": "Radha",
+    "tapToCount": "Tap to Count",
+    "manualStepHint": "Count with + / −",
+    "counts": "Counts",
     "todayCount": "Jap Count",
     "rounds": "Malas",
     "totalMalas": "Total Malas",
-    "reset": "Reset"
+    "reset": "Reset",
+    "settings": "Settings",
+    "sound": "Sound",
+    "vibration": "Vibration"
   },
   "shortcuts": {
     "japCounter": "Jap Counter",

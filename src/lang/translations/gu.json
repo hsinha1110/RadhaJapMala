@@ -1,7 +1,7 @@
 {
   "splash": {
     "title": "રાધા ભક્તિ",
-    "subtitle": "રાધા નામ જપ: કાઉન્ટર"
+    "subtitle": "રાધા નામ જપ કાઉન્ટર"
   },
   "common": {
     "next": "આગળ વધો",
@@ -31,13 +31,23 @@
   },
   "japCounter": {
     "title": "જપ કાઉન્ટર",
+    "malaModeTitle": "માળા મોડ",
     "manual": "મેન્યુઅલ",
     "malaMode": "માળા મોડ",
     "defaultMantra": "રાધે રાધે",
+    "radhaAccent": "રાધા",
+    "floatingNaam": "રાધા",
+    "spokenNaam": "રાધા",
+    "tapToCount": "જપ ગણો",
+    "manualStepHint": "+ / − થી ગણો",
+    "counts": "કાઉન્ટ્સ",
     "todayCount": "જપ સંખ્યા",
     "rounds": "માળા",
     "totalMalas": "કુલ માળા",
-    "reset": "રીસેટ"
+    "reset": "રીસેટ",
+    "settings": "સેટિંગ્સ",
+    "sound": "અવાજ",
+    "vibration": "વાઇબ્રેશન"
   },
   "shortcuts": {
     "japCounter": "જપ કાઉન્ટર",

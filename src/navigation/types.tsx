@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { Animated, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   createDrawerNavigator,
@@ -268,3 +268,70 @@ export const modeTabs: ReadonlyArray<ModeTabItem> = useMemo(
   ],
   [t],
 );
+
+
+export type CounterMode = 'manual' | 'mala';
+
+export interface PersistedJapState {
+  mode: CounterMode;
+  count: number;
+  targetCount: number;
+  completedRounds: number;
+  totalMalas: number;
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+}
+
+export interface CircularStepButtonProps {
+  palette: AppColors;
+  language: string;
+  symbol: '+' | '−';
+  onPress: () => void;
+  disabled?: boolean;
+}
+export interface JapStatsRowProps {
+  palette: AppColors;
+  language: string;
+  count: number;
+  completedRounds: number;
+  totalMalas: number;
+}
+export interface MalaModeSectionProps {
+  palette: AppColors;
+  language: string;
+  mantraLabel: string;
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+  ringProps: MalaRingExternalProps;
+  onOpenSettings: () => void;
+  onToggleSound: () => void;
+  onToggleVibration: () => void;
+}
+
+
+export interface FloatingBurst {
+    color: string;
+    offsetX: number;
+    startY: number;
+    endY: number;
+}
+
+export interface MalaRingProps {
+    palette: AppColors;
+    language: string;
+    count: number;
+    targetCount: number;
+    totalBeads: number;
+    isMalaTapEnabled: boolean;
+    radhaAccentText: string;
+    hintText: string;
+    floatingText: string;
+    burst: FloatingBurst;
+    animatedOpacity: Animated.AnimatedInterpolation<number>;
+    animatedTranslateY: Animated.AnimatedInterpolation<number>;
+    animatedScale: Animated.AnimatedInterpolation<number>;
+    centerImage?: number | null;
+    onPressRing: () => void;
+}
+
+export type MalaRingExternalProps = MalaRingProps;

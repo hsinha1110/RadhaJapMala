@@ -1,7 +1,7 @@
 {
   "splash": {
     "title": "राधा भक्ती",
-    "subtitle": "राधा नाम जप: काउंटर"
+    "subtitle": "राधा नाम जप काउंटर"
   },
   "common": {
     "next": "पुढे जा",
@@ -32,13 +32,23 @@
   },
   "japCounter": {
     "title": "जप काउंटर",
+    "malaModeTitle": "माळ मोड",
     "manual": "मॅन्युअल",
     "malaMode": "माळ मोड",
-    "defaultMantra": "राधे राधे",
+    "defaultMantra": "राधा",
+    "radhaAccent": "राधा",
+    "floatingNaam": "राधा",
+    "spokenNaam": "राधा",
+    "tapToCount": "जप मोजा",
+    "manualStepHint": "+ / − ने मोजा",
+    "counts": "काउंट्स",
     "todayCount": "जप संख्या",
     "rounds": "माळ",
     "totalMalas": "एकूण माळ",
-    "reset": "रीसेट"
+    "reset": "रीसेट",
+    "settings": "सेटिंग्ज",
+    "sound": "आवाज",
+    "vibration": "व्हायब्रेशन"
   },
   "shortcuts": {
     "japCounter": "जप काउंटर",

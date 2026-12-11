@@ -5,7 +5,13 @@ import Svg, {
     Stop,
     Path,
 } from 'react-native-svg';
-import { AppColors, Colors, ThemeType, commonColors } from '@/styles/colors';
+
+import {
+    AppColors,
+    Colors,
+    ThemeType,
+    commonColors,
+} from '@/styles/colors';
 import { verticalScale } from '@/styles/scaling';
 import { CurvedHeaderArtProps } from '@/navigation/types';
 import useCurvedHeaderArtStyles from './styles';
@@ -24,10 +30,11 @@ const CurvedHeaderArt: React.FC<ExtendedCurvedHeaderArtProps> = ({
     style,
 }) => {
     const styles = useCurvedHeaderArtStyles();
+
     const safeWidth = Math.max(width, 200);
     const bodyBottom = contentHeight;
     const dipY = contentHeight + curveHeight;
-    const totalHeight = dipY + verticalScale(10);
+    const totalHeight = dipY + verticalScale(3);
 
     const palette = (Colors[theme] ?? Colors.light) as AppColors;
 
@@ -39,6 +46,7 @@ const CurvedHeaderArt: React.FC<ExtendedCurvedHeaderArtProps> = ({
                 end: palette.headerGradEnd ?? commonColors.headerGradEnd,
             };
         }
+
         if (theme === 'purple') {
             return {
                 start: palette.headerGradStart ?? commonColors.headerGradStart,
@@ -46,6 +54,7 @@ const CurvedHeaderArt: React.FC<ExtendedCurvedHeaderArtProps> = ({
                 end: palette.headerGradEnd ?? commonColors.headerGradEnd,
             };
         }
+
         return {
             start: commonColors.headerGradStart,
             mid: commonColors.headerGradMid,
@@ -104,14 +113,30 @@ const CurvedHeaderArt: React.FC<ExtendedCurvedHeaderArtProps> = ({
                     x2="100%"
                     y2="0%"
                 >
-                    <Stop offset="0%" stopColor={commonColors.goldWaveStart} />
-                    <Stop offset="50%" stopColor={commonColors.goldWaveMid} />
-                    <Stop offset="100%" stopColor={commonColors.goldWaveEnd} />
+                    <Stop
+                        offset="0%"
+                        stopColor={commonColors.goldWaveStart}
+                    />
+                    <Stop
+                        offset="50%"
+                        stopColor={commonColors.goldWaveMid}
+                    />
+                    <Stop
+                        offset="100%"
+                        stopColor={commonColors.goldWaveEnd}
+                    />
                 </LinearGradient>
             </Defs>
 
-            <Path d={mainBodyPath} fill={`url(#${gradientId})`} />
-            <Path d={goldWavePath} fill={`url(#${goldGradientId})`} />
+            <Path
+                d={mainBodyPath}
+                fill={`url(#${gradientId})`}
+            />
+
+            <Path
+                d={goldWavePath}
+                fill={`url(#${goldGradientId})`}
+            />
         </Svg>
     );
 };

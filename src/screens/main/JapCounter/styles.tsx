@@ -2,171 +2,402 @@ import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AppColors } from '@/styles/colors';
-import { moderateScale, scale, verticalScale } from '@/styles/scaling';
 import FontFamily from '@/styles/fontFamily';
+import {
+  moderateScale,
+  scale,
+  verticalScale,
+} from '@/styles/scaling';
 
-type ResolvedFontPair = {
-  regular: string;
-  bold: string;
-};
+const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
 
-const LANGUAGE_FONT_MAP: Record<string, ResolvedFontPair> = {
-  en: {
-    regular: FontFamily.InterRegular,
-    bold: FontFamily.InterBold,
-  },
-  hi: {
-    regular: FontFamily.NotoSansDevanagariRegular,
-    bold: FontFamily.NotoSansDevanagariBold,
-  },
-  mr: {
-    regular: FontFamily.NotoSansDevanagariRegular,
-    bold: FontFamily.NotoSansDevanagariBold,
-  },
-  gu: {
-    regular: FontFamily.NotoSansGujaratiRegular,
-    bold: FontFamily.NotoSansGujaratiBold,
-  },
-  ta: {
-    regular: FontFamily.NotoSansTamilRegular,
-    bold: FontFamily.NotoSansTamilBold,
-  },
-  bn: {
-    regular: FontFamily.NotoSansBengaliRegular,
-    bold: FontFamily.NotoSansBengaliBold,
-  },
+export const MALA_RING_SIZE = scale(196);
+export const MALA_BEAD_SIZE = scale(10.5);
+export const GURU_BEAD_SIZE = scale(13);
+
+const STEP_BUTTON_SIZE = scale(38);
+const ACTION_BADGE_SIZE = scale(30);
+
+const resolveFont = (baseLang: string) => {
+  switch (baseLang) {
+    case 'hi':
+    case 'mr':
+      return FontFamily.NotoSansDevanagariSemiBold;
+    case 'ta':
+      return FontFamily.NotoSansTamilSemiBold;
+    case 'gu':
+      return FontFamily.NotoSansGujaratiSemiBold;
+    case 'bn':
+      return FontFamily.NotoSansBengaliSemiBold;
+    case 'en':
+    default:
+      return FontFamily.InterSemiBold;
+  }
 };
 
 const useJapCounterStyles = (palette: AppColors, language: string) => {
   return useMemo(() => {
-    const langKey = language.split('-')[0] ?? 'hi';
-    const fonts = LANGUAGE_FONT_MAP[langKey] ?? LANGUAGE_FONT_MAP.hi;
+    const baseLang = (language || 'hi').split('-')[0];
+    const isIndic = INDIC_LANGUAGES.includes(baseLang);
+    const fontFamily = resolveFont(baseLang);
 
     return StyleSheet.create({
       container: {
         flex: 1,
         backgroundColor: palette.white,
       },
-      content: {
+
+      scrollView: {
         flex: 1,
-        paddingHorizontal: scale(18),
-        paddingTop: verticalScale(10),
-        paddingBottom: verticalScale(18),
+        backgroundColor: palette.white,
+
+      },
+
+      scrollContent: {
+        paddingHorizontal: scale(16),
+        paddingTop: verticalScale(24),
+        paddingBottom: verticalScale(112),
+        backgroundColor: palette.white,
+
+      },
+
+      modeSection: {
+        width: '100%',
+        alignItems: 'center',
+      },
+
+      manualRow: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
         justifyContent: 'space-between',
+        marginTop: verticalScale(6),
       },
-      segmentedTrack: {
-        flexDirection: 'row',
-        backgroundColor: palette.cardBg,
-        borderRadius: scale(12),
-        borderWidth: 1,
-        borderColor: palette.cardBorder,
-        padding: scale(4),
-      },
-      segmentButton: {
-        flex: 1,
-        paddingVertical: verticalScale(8),
-        borderRadius: scale(9),
+
+      malaCenter: {
+        marginTop: verticalScale(8),
         alignItems: 'center',
         justifyContent: 'center',
       },
-      segmentButtonActive: {
-        backgroundColor: palette.purple,
-      },
-      segmentText: {
-        fontFamily: fonts.bold,
-        fontSize: moderateScale(13),
-        color: palette.textSecondary,
-      },
-      segmentTextActive: {
-        color: palette.headerTitleText,
-      },
-      counterStage: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: scale(10),
-      },
+
       stepButton: {
-        width: scale(36),
-        height: scale(36),
-        borderRadius: scale(18),
+        width: STEP_BUTTON_SIZE,
+        height: STEP_BUTTON_SIZE,
+        borderRadius: STEP_BUTTON_SIZE / 2,
         backgroundColor: palette.cardBg,
         borderWidth: 1,
         borderColor: palette.cardBorder,
         alignItems: 'center',
         justifyContent: 'center',
+        shadowColor: palette.purpleDarkest,
+        shadowOffset: {
+          width: 0,
+          height: verticalScale(2),
+        },
+        shadowOpacity: 0.14,
+        shadowRadius: moderateScale(3),
+        elevation: 2,
       },
-      ringWrapper: {
-        width: scale(244),
-        height: scale(244),
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
-      ringCenterOverlay: {
-        position: 'absolute',
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
-      countValue: {
-        fontFamily: fonts.bold,
-        fontSize: moderateScale(40),
-        color: palette.purple,
-        lineHeight: moderateScale(46),
-      },
-      targetValue: {
-        fontFamily: fonts.regular,
-        fontSize: moderateScale(14),
-        color: palette.textSecondary,
-        marginTop: verticalScale(2),
-      },
-      mantraTitle: {
-        textAlign: 'center',
-        fontFamily: fonts.bold,
-        fontSize: moderateScale(18),
+
+      stepButtonText: {
+        fontFamily,
+        fontSize: moderateScale(20),
+        lineHeight: moderateScale(24),
         color: palette.textPrimary,
       },
-      statsCard: {
-        flexDirection: 'row',
+
+      ringTouchable: {
         alignItems: 'center',
+        justifyContent: 'center',
+      },
+
+      ringContainer: {
+        width: MALA_RING_SIZE,
+        height: MALA_RING_SIZE,
+        borderRadius: MALA_RING_SIZE / 2,
         backgroundColor: palette.cardBg,
-        borderRadius: scale(16),
+
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'visible',
+      },
+
+      beadOuter: {
+        position: 'absolute',
+        alignItems: 'flex-start',
+        justifyContent: 'flex-start',
+        paddingTop: scale(1.5),
+        paddingLeft: scale(1.5),
+        shadowColor: palette.purpleDarkest,
+        shadowOffset: {
+          width: 0,
+          height: verticalScale(1.5),
+        },
+        shadowOpacity: 0.22,
+        shadowRadius: moderateScale(2),
+        elevation: 2,
+      },
+
+      beadHighlight: {
+        width: scale(3),
+        height: scale(3),
+        borderRadius: scale(1.5),
+        backgroundColor: palette.white,
+        opacity: 0.65,
+      },
+
+      beadPending: {
+        backgroundColor: palette.sankalpTrack,
         borderWidth: 1,
         borderColor: palette.cardBorder,
-        paddingVertical: verticalScale(12),
-        paddingHorizontal: scale(8),
       },
-      statColumn: {
+
+      beadCompleted: {
+        backgroundColor: palette.secondary,
+        borderWidth: 1,
+        borderColor: palette.primary,
+      },
+
+      beadGuru: {
+        backgroundColor: palette.primary,
+        borderWidth: 1.25,
+        borderColor: palette.secondary,
+      },
+
+      beadCurrent: {
+        backgroundColor: palette.secondary,
+        borderWidth: 1.5,
+        borderColor: palette.buttonPrimary,
+        shadowColor: palette.secondary,
+        shadowOffset: {
+          width: 0,
+          height: 0,
+        },
+        shadowOpacity: 0.65,
+        shadowRadius: moderateScale(5),
+        elevation: 4,
+        transform: [{ scale: 1.25 }],
+      },
+
+      ringInnerDisc: {
+        width: MALA_RING_SIZE - scale(36),
+        height: MALA_RING_SIZE - scale(36),
+        borderRadius: (MALA_RING_SIZE - scale(36)) / 2,
+        backgroundColor: palette.creamBg,
+        borderWidth: 1,
+        borderColor: palette.cardBorder,
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+      },
+
+      ringCenterImage: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        opacity: 0.42,
+      },
+
+      ringCenterScrim: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        backgroundColor: palette.cardBg,
+        opacity: 0.55,
+      },
+
+      floatingNaamWrap: {
+        position: 'absolute',
+        zIndex: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: scale(10),
+        paddingVertical: verticalScale(2),
+      },
+
+      floatingNaamText: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 15 : 13.5),
+        lineHeight: moderateScale(isIndic ? 22 : 18),
+        textShadowColor: palette.white,
+        textShadowOffset: {
+          width: 0,
+          height: verticalScale(1),
+        },
+        textShadowRadius: moderateScale(6),
+      },
+
+      ringCenter: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: scale(12),
+        zIndex: 1,
+      },
+
+      ringRadhaAccent: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 14 : 13),
+        lineHeight: moderateScale(isIndic ? 20 : 18),
+        color: palette.secondary,
+        textShadowColor: palette.sankalpTrack,
+        textShadowOffset: {
+          width: 0,
+          height: verticalScale(1),
+        },
+        textShadowRadius: moderateScale(4),
+        marginBottom: verticalScale(1),
+      },
+
+      countText: {
+        fontFamily,
+        fontSize: moderateScale(32),
+        lineHeight: moderateScale(38),
+        color: palette.textPrimary,
+      },
+
+      targetText: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 12.5 : 12),
+        lineHeight: moderateScale(isIndic ? 17 : 15),
+        color: palette.textSecondary,
+        marginTop: verticalScale(1),
+      },
+
+      tapHintText: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 10 : 9.5),
+        lineHeight: moderateScale(isIndic ? 14 : 13),
+        color: palette.textSecondary,
+        marginTop: verticalScale(3),
+        textAlign: 'center',
+      },
+
+      mantraTitle: {
+        width: '100%',
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 18 : 16),
+        lineHeight: moderateScale(isIndic ? 26 : 22),
+        color: palette.secondary,
+        textShadowColor: palette.sankalpTrack,
+        textShadowOffset: {
+          width: 0,
+          height: verticalScale(1),
+        },
+        textShadowRadius: moderateScale(4),
+        marginTop: verticalScale(16),
+        paddingHorizontal: scale(8),
+        textAlign: 'center',
+      },
+
+      statsRow: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'stretch',
+        justifyContent: 'space-between',
+        gap: scale(10),
+        marginTop: verticalScale(16),
+      },
+
+      statCard: {
         flex: 1,
+        flexBasis: 0,
+        minWidth: 0,
+        backgroundColor: palette.cardBg,
+        borderWidth: 1,
+        borderColor: palette.cardBorder,
+        borderRadius: moderateScale(12),
+        paddingVertical: verticalScale(10),
+        paddingHorizontal: scale(6),
         alignItems: 'center',
         justifyContent: 'center',
       },
-      statNumber: {
-        fontFamily: fonts.bold,
-        fontSize: moderateScale(18),
-        color: palette.goldWaveStart,
+
+      statValue: {
+        fontFamily,
+        fontSize: moderateScale(16),
+        lineHeight: moderateScale(22),
+        color: palette.textPrimary,
       },
+
       statLabel: {
-        fontFamily: fonts.regular,
-        fontSize: moderateScale(11),
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 12 : 11.5),
+        lineHeight: moderateScale(isIndic ? 17 : 15),
         color: palette.textSecondary,
         marginTop: verticalScale(2),
+        textAlign: 'center',
       },
-      statDivider: {
-        width: 1,
-        height: verticalScale(28),
-        backgroundColor: palette.cardBorder,
-      },
+
       resetButton: {
-        backgroundColor: palette.purple,
-        borderRadius: scale(14),
-        paddingVertical: verticalScale(13),
+        width: '100%',
+        marginTop: verticalScale(16),
+      },
+
+      resetButtonText: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 15 : 14),
+        lineHeight: moderateScale(isIndic ? 21 : 18),
+        color: palette.white,
+      },
+
+      actionsRow: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'stretch',
+        justifyContent: 'space-between',
+        gap: scale(10),
+        marginTop: verticalScale(18),
+      },
+
+      actionCard: {
+        flex: 1,
+        flexBasis: 0,
+        minWidth: 0,
+        backgroundColor: palette.cardBg,
+        borderWidth: 1,
+        borderColor: palette.cardBorder,
+        borderRadius: moderateScale(12),
+        paddingVertical: verticalScale(12),
+        paddingHorizontal: scale(6),
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: verticalScale(6),
+      },
+
+      actionCardActive: {
+        borderColor: palette.buttonPrimary,
+      },
+
+      actionBadge: {
+        width: ACTION_BADGE_SIZE,
+        height: ACTION_BADGE_SIZE,
+        borderRadius: ACTION_BADGE_SIZE / 2,
+        backgroundColor: palette.sankalpTrack,
         alignItems: 'center',
         justifyContent: 'center',
       },
-      resetButtonText: {
-        fontFamily: fonts.bold,
-        fontSize: moderateScale(15),
-        color: palette.headerTitleText,
+
+      actionBadgeActive: {
+        backgroundColor: palette.secondary,
+      },
+
+      actionIcon: {
+        fontFamily,
+        fontSize: moderateScale(14),
+        lineHeight: moderateScale(18),
+        color: palette.textPrimary,
+      },
+
+      actionTitle: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 12 : 11.5),
+        lineHeight: moderateScale(isIndic ? 17 : 15),
+        color: palette.textPrimary,
+        textAlign: 'center',
       },
     });
   }, [palette, language]);

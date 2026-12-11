@@ -58,12 +58,12 @@ const useSettingsStyles = (theme: ThemeType, language: string) => {
         return StyleSheet.create({
             container: {
                 flex: 1,
-                backgroundColor: palette.background,
+                backgroundColor: palette.white,
             },
 
             scrollView: {
                 flex: 1,
-                backgroundColor: palette.background,
+                backgroundColor: palette.white,
             },
 
             scrollContent: {

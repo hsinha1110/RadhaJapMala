@@ -14,7 +14,7 @@ const useDrawerStyles = (palette: AppColors) => {
             StyleSheet.create({
                 safeArea: {
                     flex: 1,
-                    backgroundColor: palette.background,
+                    backgroundColor: palette.white,
                 },
 
                 // Header
@@ -102,6 +102,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     paddingTop: verticalScale(16),
                     paddingHorizontal: scale(14),
                     paddingBottom: verticalScale(12),
+                    backgroundColor: palette.white
                 },
 
                 sectionHeaderRow: {
@@ -212,12 +213,12 @@ const useDrawerStyles = (palette: AppColors) => {
 
                 // Drawer & Scene
                 sceneStyle: {
-                    backgroundColor: palette.background,
+                    backgroundColor: palette.white,
                 },
 
                 drawerStyle: {
                     width: scale(295),
-                    backgroundColor: palette.background,
+                    backgroundColor: palette.white,
                 },
             }),
         [palette],

@@ -5,6 +5,7 @@ import {
   DrawerMenuOption,
   DrawerParamList,
   NavConfig,
+  PersistedJapState,
   QuickActionConfig,
   Slide,
   TabMenuItem,
@@ -230,3 +231,35 @@ export const ROUTE_ALIAS_MAP: Record<string, string> = {
   AartiList: 'AartisTab',
   BhaktiDiary: 'DiaryTab',
 };
+
+
+export const MALA_TARGET = 108;
+export const TOTAL_BEADS = 36;
+export const STORAGE_KEY = '@radhanaamjap/jap_counter_v1';
+
+export const DEFAULT_STATE: PersistedJapState = {
+  mode: 'manual',
+  count: 0,
+  targetCount: MALA_TARGET,
+  completedRounds: 0,
+  totalMalas: 0,
+  soundEnabled: true,
+  vibrationEnabled: false,
+};
+
+export const FLOATING_X_OFFSETS = [-36, -18, 0, 18, 36, -26, 26];
+
+export const VIBRANT_NAAM_COLORS = [
+  '#D97706', // Amber Gold
+  '#E11D48', // Crimson Rose
+  '#7C3AED', // Royal Violet
+  '#059669', // Emerald Green
+  '#2563EB', // Royal Blue
+  '#DB2777', // Magenta Pink
+  '#EA580C', // Saffron Orange
+  '#0891B2', // Peacock Cyan
+  '#9333EA', // Deep Purple
+  '#C026D3', // Fuchsia
+];
+
+ 

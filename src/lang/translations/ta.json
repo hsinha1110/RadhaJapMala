@@ -1,7 +1,7 @@
 {
   "splash": {
     "title": "ராதா பக்தி",
-    "subtitle": "ராதா நாம ஜபம்: டிஜிட்டல் மாலை"
+    "subtitle": "ராதா நாம ஜபம் டிஜிட்டல் மாலை"
   },
   "common": {
     "next": "அடுத்து",
@@ -31,13 +31,23 @@
   },
   "japCounter": {
     "title": "ஜப கவுண்டர்",
+    "malaModeTitle": "மாலை பயன்முறை",
     "manual": "மேனுவல்",
     "malaMode": "மாலை பயன்முறை",
     "defaultMantra": "ராதே ராதே",
+    "radhaAccent": "ராதா",
+    "floatingNaam": "ராதா",
+    "spokenNaam": "ராதா",
+    "tapToCount": "ஜபம் எண்ணவும்",
+    "manualStepHint": "+ / − மூலம் எண்ணவும்",
+    "counts": "கவுண்ட்ஸ்",
     "todayCount": "ஜப எண்ணிக்கை",
     "rounds": "மாலை",
     "totalMalas": "மொத்த மாலைகள்",
-    "reset": "மீட்டமை"
+    "reset": "மீட்டமை",
+    "settings": "அமைப்புகள்",
+    "sound": "ஒலி",
+    "vibration": "அதிர்வு"
   },
   "shortcuts": {
     "japCounter": "ஜப கவுண்டர்",
