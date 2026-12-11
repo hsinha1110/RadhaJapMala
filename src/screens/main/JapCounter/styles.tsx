@@ -11,8 +11,8 @@ import {
 
 const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
 
-export const MALA_RING_SIZE = scale(196);
-export const MALA_BEAD_SIZE = scale(10.5);
+export const MALA_RING_SIZE = scale(224);
+export const MALA_BEAD_SIZE = scale(14.5);
 export const GURU_BEAD_SIZE = scale(13);
 
 const STEP_BUTTON_SIZE = scale(38);
@@ -84,12 +84,12 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         width: STEP_BUTTON_SIZE,
         height: STEP_BUTTON_SIZE,
         borderRadius: STEP_BUTTON_SIZE / 2,
-        backgroundColor: palette.cardBg,
+        backgroundColor: palette.gray100,
         borderWidth: 1,
         borderColor: palette.cardBorder,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: palette.purpleDarkest,
+        shadowColor: palette.primary,
         shadowOffset: {
           width: 0,
           height: verticalScale(2),
@@ -306,7 +306,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         flex: 1,
         flexBasis: 0,
         minWidth: 0,
-        backgroundColor: palette.cardBg,
+        backgroundColor: palette.gray100,
         borderWidth: 1,
         borderColor: palette.cardBorder,
         borderRadius: moderateScale(12),
@@ -357,7 +357,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         flex: 1,
         flexBasis: 0,
         minWidth: 0,
-        backgroundColor: palette.cardBg,
+        backgroundColor: palette.gray100,
         borderWidth: 1,
         borderColor: palette.cardBorder,
         borderRadius: moderateScale(12),
@@ -369,7 +369,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
       },
 
       actionCardActive: {
-        borderColor: palette.buttonPrimary,
+        borderColor: palette.primary,
       },
 
       actionBadge: {
@@ -389,14 +389,14 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         fontFamily,
         fontSize: moderateScale(14),
         lineHeight: moderateScale(18),
-        color: palette.textPrimary,
+        color: palette.charcoalDark,
       },
 
       actionTitle: {
         fontFamily,
         fontSize: moderateScale(isIndic ? 12 : 11.5),
         lineHeight: moderateScale(isIndic ? 17 : 15),
-        color: palette.textPrimary,
+        color: palette.charcoalDark,
         textAlign: 'center',
       },
     });

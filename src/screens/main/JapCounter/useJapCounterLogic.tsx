@@ -21,6 +21,14 @@ import {
     VIBRANT_NAAM_COLORS,
 } from '@/constants/data';
 
+const AUTO_JAP_INTERVAL_MS = 1200;
+
+const isAutomaticMode = (currentMode: CounterMode): boolean =>
+    currentMode === ('automatic' as CounterMode) || currentMode === 'mala';
+
+const isValidCounterMode = (value: unknown): value is CounterMode =>
+    value === 'manual' || value === 'mala' || value === 'automatic';
+
 export const useJapCounterLogic = (palette: AppColors, language: string) => {
     const { t } = useTranslation();
     const navigation = useNavigation();
@@ -32,6 +40,7 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
     const [totalMalas, setTotalMalas] = useState<number>(DEFAULT_STATE.totalMalas);
     const [soundEnabled, setSoundEnabled] = useState<boolean>(DEFAULT_STATE.soundEnabled);
     const [vibrationEnabled, setVibrationEnabled] = useState<boolean>(DEFAULT_STATE.vibrationEnabled);
+    const [isAutoRunning, setIsAutoRunning] = useState<boolean>(false);
     const [isHydrated, setIsHydrated] = useState<boolean>(false);
     const [burst, setBurst] = useState<FloatingBurst>({
         color: VIBRANT_NAAM_COLORS[0],
@@ -48,15 +57,35 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
 
     const spokenNaam = useMemo(() => t('japCounter.spokenNaam', { defaultValue: 'राधा' }), [t]);
     const colorPool = useMemo(
-        () => Array.from(new Set([...VIBRANT_NAAM_COLORS, palette.secondary, palette.buttonPrimary, palette.primary, palette.purpleDarkest])),
+        () =>
+            Array.from(
+                new Set([
+                    ...VIBRANT_NAAM_COLORS,
+                    palette.secondary,
+                    palette.buttonPrimary,
+                    palette.primary,
+                    palette.purpleDarkest,
+                ]),
+            ),
         [palette],
     );
+
+    const stopAllFeedback = useCallback(() => {
+        stopJapVibration();
+        try {
+            ttsRef.current?.stop?.(true);
+        } catch { }
+    }, []);
 
     useEffect(() => {
         let active = true;
         const tts = resolveTts();
         ttsRef.current = tts;
-        if (!tts) return () => { active = false; };
+        if (!tts) {
+            return () => {
+                active = false;
+            };
+        }
 
         const locale = getTtsLocale(language);
         const base = locale.split('-')[0].toLowerCase();
@@ -65,16 +94,21 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
             tts.setDefaultRate?.(0.52);
             tts.setDefaultPitch?.(1.0);
             if (typeof tts.voices === 'function' && typeof tts.setDefaultVoice === 'function') {
-                tts.voices().then((list: any) => {
-                    if (!active || !Array.isArray(list)) return;
-                    const match =
-                        list.find((v: any) => (v.language || '').toLowerCase() === locale.toLowerCase()) ??
-                        list.find((v: any) => (v.language || '').toLowerCase().startsWith(base));
-                    if (match?.id) tts.setDefaultVoice?.(match.id);
-                }).catch(() => { });
+                tts
+                    .voices()
+                    .then((list: any) => {
+                        if (!active || !Array.isArray(list)) return;
+                        const match =
+                            list.find((v: any) => (v.language || '').toLowerCase() === locale.toLowerCase()) ??
+                            list.find((v: any) => (v.language || '').toLowerCase().startsWith(base));
+                        if (match?.id) tts.setDefaultVoice?.(match.id);
+                    })
+                    .catch(() => { });
             }
         } catch { }
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [language]);
 
     useEffect(() => {
@@ -83,21 +117,37 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
             .then(raw => {
                 if (!raw || !mounted) return;
                 const p = JSON.parse(raw) as Partial<PersistedJapState>;
-                if (p.mode === 'manual' || p.mode === 'mala') setMode(p.mode);
+                if (isValidCounterMode(p.mode)) setMode(p.mode);
                 if (typeof p.count === 'number' && p.count >= 0) setCount(p.count);
-                if (typeof p.completedRounds === 'number' && p.completedRounds >= 0) setCompletedRounds(p.completedRounds);
-                if (typeof p.totalMalas === 'number' && p.totalMalas >= 0) setTotalMalas(p.totalMalas);
+                if (typeof p.completedRounds === 'number' && p.completedRounds >= 0) {
+                    setCompletedRounds(p.completedRounds);
+                }
+                if (typeof p.totalMalas === 'number' && p.totalMalas >= 0) {
+                    setTotalMalas(p.totalMalas);
+                }
                 if (typeof p.soundEnabled === 'boolean') setSoundEnabled(p.soundEnabled);
                 if (typeof p.vibrationEnabled === 'boolean') setVibrationEnabled(p.vibrationEnabled);
             })
             .catch(() => { })
-            .finally(() => { if (mounted) setIsHydrated(true); });
-        return () => { mounted = false; };
+            .finally(() => {
+                if (mounted) setIsHydrated(true);
+            });
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     useEffect(() => {
         if (!isHydrated) return;
-        const payload: PersistedJapState = { mode, count, targetCount, completedRounds, totalMalas, soundEnabled, vibrationEnabled };
+        const payload: PersistedJapState = {
+            mode,
+            count,
+            targetCount,
+            completedRounds,
+            totalMalas,
+            soundEnabled,
+            vibrationEnabled,
+        };
         const timer = setTimeout(() => {
             AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload)).catch(() => { });
             saveMalaProgress({ count, targetCount, completedRounds, totalMalas }).catch(() => { });
@@ -105,17 +155,27 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         return () => clearTimeout(timer);
     }, [isHydrated, mode, count, targetCount, completedRounds, totalMalas, soundEnabled, vibrationEnabled]);
 
-    useEffect(() => () => {
-        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-        stopJapVibration();
-        try { ttsRef.current?.stop?.(true); } catch { }
-    }, []);
+    useEffect(() => {
+        if (!isAutomaticMode(mode) && isAutoRunning) {
+            setIsAutoRunning(false);
+        }
+    }, [mode, isAutoRunning]);
+
+    useEffect(
+        () => () => {
+            if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+            stopAllFeedback();
+        },
+        [stopAllFeedback],
+    );
 
     const triggerFloating = useCallback(() => {
         const step = stepRef.current + 1;
         stepRef.current = step;
         let idx = Math.floor(Math.random() * colorPool.length);
-        if (colorPool.length > 1 && idx === colorIdxRef.current) idx = (idx + 1) % colorPool.length;
+        if (colorPool.length > 1 && idx === colorIdxRef.current) {
+            idx = (idx + 1) % colorPool.length;
+        }
         colorIdxRef.current = idx;
         setBurst({
             color: colorPool[idx],
@@ -127,7 +187,11 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         floatAnim.stopAnimation();
         floatAnim.setValue(0);
         rafRef.current = requestAnimationFrame(() => {
-            Animated.timing(floatAnim, { toValue: 1, duration: 620, useNativeDriver: true }).start();
+            Animated.timing(floatAnim, {
+                toValue: 1,
+                duration: 620,
+                useNativeDriver: true,
+            }).start();
         });
     }, [colorPool, floatAnim]);
 
@@ -140,16 +204,63 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         } else {
             setCount(next);
         }
+
         triggerFloating();
+
         if (soundEnabled && ttsRef.current) {
-            try { ttsRef.current.stop?.(true); ttsRef.current.speak(spokenNaam); } catch { }
+            try {
+                ttsRef.current.stop?.(true);
+                ttsRef.current.speak(spokenNaam);
+            } catch { }
         }
+
         if (vibrationEnabled) startJapVibration();
         else stopJapVibration();
     }, [count, targetCount, triggerFloating, soundEnabled, vibrationEnabled, spokenNaam]);
 
+    useEffect(() => {
+        if (!isAutomaticMode(mode) || !isAutoRunning) {
+            return;
+        }
+
+        const timer = setInterval(() => {
+            handleIncrement();
+        }, AUTO_JAP_INTERVAL_MS);
+
+        return () => clearInterval(timer);
+    }, [mode, isAutoRunning, handleIncrement]);
+
+    const pauseAutoJap = useCallback(() => {
+        setIsAutoRunning(false);
+        stopAllFeedback();
+    }, [stopAllFeedback]);
+
+    const resumeAutoJap = useCallback(() => {
+        if (!isAutomaticMode(mode)) return;
+        setIsAutoRunning(true);
+        handleIncrement();
+    }, [mode, handleIncrement]);
+
+    const handleSelectMode = useCallback(
+        (nextMode: 'manual' | 'automatic') => {
+            if (nextMode === 'manual') {
+                setIsAutoRunning(false);
+                stopAllFeedback();
+                setMode('manual');
+                return;
+            }
+            const autoTargetMode = 'mala' as CounterMode;
+            setMode(autoTargetMode);
+            setIsAutoRunning(true);
+        },
+        [stopAllFeedback],
+    );
+
     const handleDecrement = useCallback(() => {
-        if (count > 0) return setCount(count - 1);
+        if (count > 0) {
+            setCount(count - 1);
+            return;
+        }
         if (completedRounds > 0) {
             setCompletedRounds(r => Math.max(0, r - 1));
             setTotalMalas(m => Math.max(0, m - 1));
@@ -158,19 +269,37 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
     }, [count, completedRounds, targetCount]);
 
     const handleReset = useCallback(() => {
+        setIsAutoRunning(false);
+        stopAllFeedback();
         setCount(0);
         setCompletedRounds(0);
         setTotalMalas(0);
-    }, []);
+    }, [stopAllFeedback]);
 
     const handleBackPress = useCallback(() => {
+        setIsAutoRunning(false);
+        stopAllFeedback();
         if (navigation.canGoBack()) navigation.goBack();
         else (navigation as { navigate: (n: string) => void }).navigate('HomeTab');
-    }, [navigation]);
+    }, [navigation, stopAllFeedback]);
 
     const handleOpenSettings = useCallback(() => {
+        setIsAutoRunning(false);
+        stopAllFeedback();
         (navigation as { navigate: (n: string) => void }).navigate('Settings');
-    }, [navigation]);
+    }, [navigation, stopAllFeedback]);
+
+    const handleToggleSound = useCallback(() => {
+        setSoundEnabled(prev => {
+            const next = !prev;
+            if (!next) {
+                try {
+                    ttsRef.current?.stop?.(true);
+                } catch { }
+            }
+            return next;
+        });
+    }, []);
 
     const handleToggleVibration = useCallback(() => {
         setVibrationEnabled(prev => {
@@ -180,14 +309,57 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         });
     }, []);
 
-    const animatedTranslateY = useMemo(() => floatAnim.interpolate({ inputRange: [0, 1], outputRange: [burst.startY, burst.endY] }), [floatAnim, burst.startY, burst.endY]);
-    const animatedOpacity = useMemo(() => floatAnim.interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 0.9, 0] }), [floatAnim]);
-    const animatedScale = useMemo(() => floatAnim.interpolate({ inputRange: [0, 0.22, 1], outputRange: [0.88, 1.08, 0.96] }), [floatAnim]);
+    const animatedTranslateY = useMemo(
+        () =>
+            floatAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [burst.startY, burst.endY],
+            }),
+        [floatAnim, burst.startY, burst.endY],
+    );
+    const animatedOpacity = useMemo(
+        () =>
+            floatAnim.interpolate({
+                inputRange: [0, 0.1, 0.8, 1],
+                outputRange: [0, 1, 0.9, 0],
+            }),
+        [floatAnim],
+    );
+    const animatedScale = useMemo(
+        () =>
+            floatAnim.interpolate({
+                inputRange: [0, 0.22, 1],
+                outputRange: [0.88, 1.08, 0.96],
+            }),
+        [floatAnim],
+    );
 
     return {
-        mode, setMode, count, targetCount, completedRounds, totalMalas, TOTAL_BEADS,
-        soundEnabled, setSoundEnabled, vibrationEnabled, burst,
-        animatedOpacity, animatedTranslateY, animatedScale,
-        handleIncrement, handleDecrement, handleReset, handleBackPress, handleOpenSettings, handleToggleVibration,
+        mode,
+        setMode,
+        handleSelectMode,
+        count,
+        targetCount,
+        completedRounds,
+        totalMalas,
+        TOTAL_BEADS,
+        soundEnabled,
+        setSoundEnabled,
+        handleToggleSound,
+        vibrationEnabled,
+        isAutoRunning,
+        setIsAutoRunning,
+        pauseAutoJap,
+        resumeAutoJap,
+        burst,
+        animatedOpacity,
+        animatedTranslateY,
+        animatedScale,
+        handleIncrement,
+        handleDecrement,
+        handleReset,
+        handleBackPress,
+        handleOpenSettings,
+        handleToggleVibration,
     };
 };

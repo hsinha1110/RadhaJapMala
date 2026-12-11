@@ -2,7 +2,7 @@ import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, I18nManager } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { SankalpCardProps } from '@/navigation/types';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
@@ -153,6 +153,32 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
 
             <View style={styles.progressWrapper}>
                 <Svg width={ringSize} height={ringSize}>
+                    <Defs>
+                        <LinearGradient
+                            id="sankalpProgressGradient"
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                        >
+                            <Stop
+                                offset="0%"
+                                stopColor={palette.buttonPrimary}
+                                stopOpacity="1"
+                            />
+                            <Stop
+                                offset="55%"
+                                stopColor={palette.secondary}
+                                stopOpacity="1"
+                            />
+                            <Stop
+                                offset="100%"
+                                stopColor="#F59E0B"
+                                stopOpacity="1"
+                            />
+                        </LinearGradient>
+                    </Defs>
+
                     <Circle
                         stroke={palette.gray300 ?? palette.secondary}
                         fill="none"
@@ -163,7 +189,7 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
                         opacity={0.45}
                     />
                     <Circle
-                        stroke={palette.secondary}
+                        stroke="url(#sankalpProgressGradient)"
                         fill="none"
                         cx={ringSize / 2}
                         cy={ringSize / 2}

@@ -234,7 +234,7 @@ export const ROUTE_ALIAS_MAP: Record<string, string> = {
 
 
 export const MALA_TARGET = 108;
-export const TOTAL_BEADS = 36;
+export const TOTAL_BEADS = 108;
 export const STORAGE_KEY = '@radhanaamjap/jap_counter_v1';
 
 export const DEFAULT_STATE: PersistedJapState = {
@@ -262,4 +262,3 @@ export const VIBRANT_NAAM_COLORS = [
   '#C026D3', // Fuchsia
 ];
 
- 

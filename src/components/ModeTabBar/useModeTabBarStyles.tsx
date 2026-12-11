@@ -69,7 +69,7 @@ const useModeTabBarStyles = (theme: ModeTabTheme, language: string) => {
             },
 
             tabButtonActive: {
-                backgroundColor: palette.cardBg,
+                backgroundColor: palette.gray100,
                 shadowColor: palette.purpleDarkest,
                 shadowOffset: {
                     width: 0,

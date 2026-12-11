@@ -1,9 +1,52 @@
 import React, { memo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Svg, { Path } from 'react-native-svg';
+import {
+    Cog6ToothIcon,
+    DevicePhoneMobileIcon,
+    SpeakerWaveIcon,
+    SpeakerXMarkIcon,
+} from 'react-native-heroicons/solid';
 import useJapCounterStyles from '@/screens/main/JapCounter/styles';
 import MalaRing from '@/components/MalaRing/MalaRing';
 import { MalaModeSectionProps } from '@/navigation/types';
+
+interface VibrationIconProps {
+    size: number;
+    color: string;
+    vibrating: boolean;
+}
+
+const VibrationMobileIcon: React.FC<VibrationIconProps> = ({ size, color, vibrating }) => {
+    if (!vibrating) {
+        return <DevicePhoneMobileIcon size={size} color={color} />;
+    }
+
+    const waveWidth = Math.max(5, Math.round(size * 0.28));
+
+    return (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 1 }}>
+            <Svg width={waveWidth} height={size} viewBox="0 0 8 24" fill="none">
+                <Path
+                    d="M6 5C2.5 8.5 2.5 15.5 6 19"
+                    stroke={color}
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
+                />
+            </Svg>
+            <DevicePhoneMobileIcon size={size} color={color} />
+            <Svg width={waveWidth} height={size} viewBox="0 0 8 24" fill="none">
+                <Path
+                    d="M2 5C5.5 8.5 5.5 15.5 2 19"
+                    stroke={color}
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
+                />
+            </Svg>
+        </View>
+    );
+};
 
 const MalaModeSection: React.FC<MalaModeSectionProps> = ({
     palette,
@@ -22,24 +65,29 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
     const actions = [
         {
             key: 'settings',
-            icon: '⚙',
             label: t('japCounter.settings', { defaultValue: 'सेटिंग्स' }),
             active: false,
             onPress: onOpenSettings,
+            renderIcon: (color: string) => <Cog6ToothIcon size={18} color={color} />,
         },
         {
             key: 'sound',
-            icon: '♪',
             label: t('japCounter.sound', { defaultValue: 'ध्वनि' }),
             active: soundEnabled,
             onPress: onToggleSound,
+            renderIcon: (color: string) => {
+                const SoundIcon = soundEnabled ? SpeakerWaveIcon : SpeakerXMarkIcon;
+                return <SoundIcon size={18} color={color} />;
+            },
         },
         {
             key: 'vibration',
-            icon: '✦',
             label: t('japCounter.vibration', { defaultValue: 'वाइब्रेशन' }),
             active: vibrationEnabled,
             onPress: onToggleVibration,
+            renderIcon: (color: string) => (
+                <VibrationMobileIcon size={18} color={color} vibrating={vibrationEnabled} />
+            ),
         },
     ];
 
@@ -54,21 +102,25 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
             </Text>
 
             <View style={styles.actionsRow}>
-                {actions.map(item => (
-                    <TouchableOpacity
-                        key={item.key}
-                        style={[styles.actionCard, item.active && styles.actionCardActive]}
-                        activeOpacity={0.85}
-                        onPress={item.onPress}
-                    >
-                        <View style={[styles.actionBadge, item.active && styles.actionBadgeActive]}>
-                            <Text style={styles.actionIcon}>{item.icon}</Text>
-                        </View>
-                        <Text style={styles.actionTitle} numberOfLines={1}>
-                            {item.label}
-                        </Text>
-                    </TouchableOpacity>
-                ))}
+                {actions.map(({ key, label, active, onPress, renderIcon }) => {
+                    const iconColor = active ? palette.buttonPrimary : palette.text;
+
+                    return (
+                        <TouchableOpacity
+                            key={key}
+                            style={[styles.actionCard, active && styles.actionCardActive]}
+                            activeOpacity={0.85}
+                            onPress={onPress}
+                        >
+                            <View style={[styles.actionBadge, active && styles.actionBadgeActive]}>
+                                {renderIcon(iconColor)}
+                            </View>
+                            <Text style={styles.actionTitle} numberOfLines={1}>
+                                {label}
+                            </Text>
+                        </TouchableOpacity>
+                    );
+                })}
             </View>
         </View>
     );

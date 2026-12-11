@@ -240,7 +240,7 @@ export interface SettingsScreenProps {
   onPressShare?: () => void;
 }
 
-export type JapModeTabKey = 'manual' | 'mala';
+export type JapModeTabKey = 'manual' | 'mala' | "automatic";
 
 export interface ModeTabItem {
   key: JapModeTabKey;
@@ -310,28 +310,28 @@ export interface MalaModeSectionProps {
 
 
 export interface FloatingBurst {
-    color: string;
-    offsetX: number;
-    startY: number;
-    endY: number;
+  color: string;
+  offsetX: number;
+  startY: number;
+  endY: number;
 }
 
 export interface MalaRingProps {
-    palette: AppColors;
-    language: string;
-    count: number;
-    targetCount: number;
-    totalBeads: number;
-    isMalaTapEnabled: boolean;
-    radhaAccentText: string;
-    hintText: string;
-    floatingText: string;
-    burst: FloatingBurst;
-    animatedOpacity: Animated.AnimatedInterpolation<number>;
-    animatedTranslateY: Animated.AnimatedInterpolation<number>;
-    animatedScale: Animated.AnimatedInterpolation<number>;
-    centerImage?: number | null;
-    onPressRing: () => void;
+  palette: AppColors;
+  language: string;
+  count: number;
+  targetCount: number;
+  totalBeads: number;
+  isMalaTapEnabled: boolean;
+  radhaAccentText: string;
+  hintText: string;
+  floatingText: string;
+  burst: FloatingBurst;
+  animatedOpacity: Animated.AnimatedInterpolation<number>;
+  animatedTranslateY: Animated.AnimatedInterpolation<number>;
+  animatedScale: Animated.AnimatedInterpolation<number>;
+  centerImage?: number | null;
+  onPressRing: () => void;
 }
 
 export type MalaRingExternalProps = MalaRingProps;

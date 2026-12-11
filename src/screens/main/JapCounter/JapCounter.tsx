@@ -1,5 +1,5 @@
-import React, { memo, useMemo } from 'react';
-import { ScrollView, useColorScheme, View } from 'react-native';
+import React, { memo, useCallback, useMemo } from 'react';
+import { useColorScheme, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -10,9 +10,12 @@ import MalaModeSection from '@/components/MalaModeSection/MalaModeSection';
 import JapStatsRow from '@/components/JapStatsRow/JapStatsRow';
 import CircularStepButton from '@/components/CircularStepButton/CircularStepButton';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
-import { ModeTabItem } from '@/navigation/types';
+import { CounterMode, ModeTabItem } from '@/navigation/types';
 import { useJapCounterLogic } from './useJapCounterLogic';
 import useJapCounterStyles from './styles';
+
+const isAutomaticMode = (mode: CounterMode): boolean =>
+    mode === ('automatic' as CounterMode) || mode === 'mala';
 
 const JapCounter: React.FC = () => {
     const { t, i18n } = useTranslation();
@@ -23,100 +26,175 @@ const JapCounter: React.FC = () => {
     const styles = useJapCounterStyles(palette, language);
     const logic = useJapCounterLogic(palette, language);
 
+    const {
+        mode,
+        handleSelectMode,
+        count,
+        targetCount,
+        completedRounds,
+        totalMalas,
+        TOTAL_BEADS,
+        soundEnabled,
+        handleToggleSound,
+        vibrationEnabled,
+        isAutoRunning,
+        pauseAutoJap,
+        resumeAutoJap,
+        burst,
+        animatedOpacity,
+        animatedTranslateY,
+        animatedScale,
+        handleIncrement,
+        handleDecrement,
+        handleReset,
+        handleBackPress,
+        handleOpenSettings,
+        handleToggleVibration,
+    } = logic;
+
+    const automaticActive = isAutomaticMode(mode);
+
     const tabs = useMemo<ReadonlyArray<ModeTabItem>>(
         () => [
             { key: 'manual', label: t('japCounter.manual', { defaultValue: 'मैनुअल' }) },
-            { key: 'mala', label: t('japCounter.malaMode', { defaultValue: 'माला मोड' }) },
+            { key: 'automatic', label: t('japCounter.automatic', { defaultValue: 'ऑटोमैटिक' }) },
         ],
         [t],
     );
 
-    const headerTitle =
-        logic.mode === 'mala'
-            ? t('japCounter.malaModeTitle', { defaultValue: 'माला मोड' })
-            : t('japCounter.title', { defaultValue: 'जप काउंटर' });
+    const activeTabKey = automaticActive ? 'automatic' : 'manual';
+
+    const headerTitle = t('japCounter.title', { defaultValue: 'जप काउंटर' });
+
+    const ringHintText = useMemo(() => {
+        if (!automaticActive) {
+            return t('japCounter.manualStepHint', { defaultValue: '+ / − से गिनें' });
+        }
+        return isAutoRunning
+            ? t('japCounter.autoRunningHint', { defaultValue: 'ऑटो जप जारी है...' })
+            : t('japCounter.autoPausedHint', { defaultValue: 'ऑटो जप रुका हुआ है' });
+    }, [automaticActive, isAutoRunning, t]);
+
+    const handleChangeTab = useCallback(
+        (key: string) => {
+            if (key === 'manual' || key === 'automatic') {
+                handleSelectMode(key);
+            }
+        },
+        [handleSelectMode],
+    );
 
     const ringProps = useMemo(
         () => ({
             palette,
             language,
-            count: logic.count,
-            targetCount: logic.targetCount,
-            totalBeads: logic.TOTAL_BEADS,
-            isMalaTapEnabled: logic.mode === 'mala',
+            count,
+            targetCount,
+            totalBeads: TOTAL_BEADS,
+            isMalaTapEnabled: false,
             radhaAccentText: t('japCounter.radhaAccent', { defaultValue: 'राधा' }),
-            hintText:
-                logic.mode === 'mala'
-                    ? t('japCounter.tapToCount', { defaultValue: 'जप गिनें' })
-                    : t('japCounter.manualStepHint', { defaultValue: '+ / − से गिनें' }),
+            hintText: ringHintText,
             floatingText: t('japCounter.floatingNaam', { defaultValue: 'राधा' }),
-            burst: logic.burst,
-            animatedOpacity: logic.animatedOpacity,
-            animatedTranslateY: logic.animatedTranslateY,
-            animatedScale: logic.animatedScale,
-            onPressRing: logic.handleIncrement,
+            burst,
+            animatedOpacity,
+            animatedTranslateY,
+            animatedScale,
+            onPressRing: handleIncrement,
         }),
-        [palette, language, logic, t],
+        [
+            palette,
+            language,
+            count,
+            targetCount,
+            TOTAL_BEADS,
+            t,
+            ringHintText,
+            burst,
+            animatedOpacity,
+            animatedTranslateY,
+            animatedScale,
+            handleIncrement,
+        ],
     );
 
-    const isResetDisabled = logic.count === 0 && logic.completedRounds === 0 && logic.totalMalas === 0;
+    const isResetDisabled = count === 0 && completedRounds === 0 && totalMalas === 0;
 
     return (
         <View style={styles.container}>
             <AppHeader
                 variant="back"
                 title={headerTitle}
-                onBackPress={logic.handleBackPress}
+                onBackPress={handleBackPress}
                 gradientKey="japCounter"
                 theme={theme}
                 language={language}
             />
             <ModeTabBar
                 tabs={tabs}
-                activeTab={logic.mode}
+                activeTab={activeTabKey}
                 theme={theme}
                 language={language}
-                onChangeTab={key => {
-                    if (key === 'manual' || key === 'mala') logic.setMode(key);
-                }}
+                onChangeTab={handleChangeTab}
             />
-            <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                {logic.mode === 'manual' ? (
+            <View style={styles.scrollContent}>
+                {!automaticActive ? (
                     <View style={styles.modeSection}>
                         <View style={styles.manualRow}>
-                            <CircularStepButton palette={palette} language={language} symbol="−" onPress={logic.handleDecrement} />
+                            <CircularStepButton
+                                palette={palette}
+                                language={language}
+                                symbol="−"
+                                onPress={handleDecrement}
+                            />
                             <MalaRing {...ringProps} />
-                            <CircularStepButton palette={palette} language={language} symbol="+" onPress={logic.handleIncrement} />
+                            <CircularStepButton
+                                palette={palette}
+                                language={language}
+                                symbol="+"
+                                onPress={handleIncrement}
+                            />
                         </View>
                         <JapStatsRow
                             palette={palette}
                             language={language}
-                            count={logic.count}
-                            completedRounds={logic.completedRounds}
-                            totalMalas={logic.totalMalas}
+                            count={count}
+                            completedRounds={completedRounds}
+                            totalMalas={totalMalas}
                         />
                         <PrimaryButton
                             title={t('japCounter.reset', { defaultValue: 'रीसेट' })}
-                            onPress={logic.handleReset}
+                            onPress={handleReset}
                             disabled={isResetDisabled}
                             buttonStyle={styles.resetButton}
                             textStyle={styles.resetButtonText}
                         />
                     </View>
                 ) : (
-                    <MalaModeSection
-                        palette={palette}
-                        language={language}
-                        mantraLabel={t('japCounter.defaultMantra', { defaultValue: 'राधा' })}
-                        soundEnabled={logic.soundEnabled}
-                        vibrationEnabled={logic.vibrationEnabled}
-                        ringProps={ringProps}
-                        onOpenSettings={logic.handleOpenSettings}
-                        onToggleSound={() => logic.setSoundEnabled(p => !p)}
-                        onToggleVibration={logic.handleToggleVibration}
-                    />
+                    <View style={styles.modeSection}>
+                        <MalaModeSection
+                            palette={palette}
+                            language={language}
+                            mantraLabel={t('japCounter.defaultMantra', { defaultValue: 'राधा' })}
+                            soundEnabled={soundEnabled}
+                            vibrationEnabled={vibrationEnabled}
+                            ringProps={ringProps}
+                            onOpenSettings={handleOpenSettings}
+                            onToggleSound={handleToggleSound}
+                            onToggleVibration={handleToggleVibration}
+                        />
+                        <PrimaryButton
+                            title={
+                                isAutoRunning
+                                    ? t('japCounter.pause', { defaultValue: 'रोकें' })
+                                    : t('japCounter.resume', { defaultValue: 'फिर शुरू करें' })
+                            }
+                            onPress={isAutoRunning ? pauseAutoJap : resumeAutoJap}
+                            buttonStyle={styles.resetButton}
+                            textStyle={styles.resetButtonText}
+                        />
+                    </View>
                 )}
-            </ScrollView>
+            </View>
         </View>
     );
 };

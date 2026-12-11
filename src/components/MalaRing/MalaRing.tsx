@@ -9,16 +9,30 @@ import { MalaRingProps } from '@/navigation/types';
 
 const useMalaBeads = (count: number, totalBeads: number) =>
     useMemo(() => {
+        const safeTotal = Math.max(1, totalBeads);
         const safeCount = Math.max(0, count);
-        const currentStepIndex = safeCount > 0 ? (safeCount - 1) % totalBeads : -1;
+        const currentStepIndex = safeCount > 0 ? (safeCount - 1) % safeTotal : -1;
         const activeBeadCount = safeCount > 0 ? currentStepIndex + 1 : 0;
-        const center = MALA_RING_SIZE / 2;
-        const radius = MALA_RING_SIZE / 2 - GURU_BEAD_SIZE * 1.15;
 
-        return Array.from({ length: totalBeads }, (_, index) => {
-            const angle = (index / totalBeads) * Math.PI * 2 - Math.PI / 2;
+        const center = MALA_RING_SIZE / 2;
+        const maxGuruSize = Math.max(10, Math.min(GURU_BEAD_SIZE, 16));
+        const radius = MALA_RING_SIZE / 2 - maxGuruSize * 1.15;
+
+        const circumference = 2 * Math.PI * radius;
+        const maxSafeBeadDiameter = Math.max(5, Math.floor((circumference / safeTotal) * 0.78));
+        const baseBeadSize =
+            safeTotal >= 90
+                ? Math.min(MALA_BEAD_SIZE, maxSafeBeadDiameter)
+                : MALA_BEAD_SIZE;
+        const guruSize =
+            safeTotal >= 90
+                ? Math.min(maxGuruSize, Math.max(baseBeadSize + 3, Math.round(maxSafeBeadDiameter * 1.35)))
+                : GURU_BEAD_SIZE;
+
+        return Array.from({ length: safeTotal }, (_, index) => {
+            const angle = (index / safeTotal) * Math.PI * 2 - Math.PI / 2;
             const isGuru = index === 0;
-            const size = isGuru ? GURU_BEAD_SIZE : MALA_BEAD_SIZE;
+            const size = isGuru ? guruSize : baseBeadSize;
 
             return {
                 key: `bead-${index}`,
@@ -66,6 +80,33 @@ const MalaRingComponent: React.FC<MalaRingProps> = ({
                             ? s.beadCompleted
                             : s.beadPending;
 
+                    // Solid fill override taaki active/current beads hamesha filled dikhein
+                    const filledOverride = bead.isCurrentStep
+                        ? {
+                            backgroundColor: palette.buttonPrimary,
+                            borderColor: palette.secondary,
+                            borderWidth: 1.5,
+                            opacity: 1,
+                        }
+                        : bead.isCompletedBead
+                            ? {
+                                backgroundColor: palette.secondary,
+                                borderColor: palette.buttonPrimary,
+                                borderWidth: 1,
+                                opacity: 1,
+                            }
+                            : bead.isGuru
+                                ? {
+                                    opacity: 1,
+                                }
+                                : {
+                                    opacity: 0.55,
+                                };
+                    const highlightSize = bead.isCurrentStep
+                        ? Math.max(3, Math.round(bead.size * 0.58))
+                        : Math.max(2, Math.round(bead.size * 0.48));
+                    const showFillDot = bead.isCompletedBead || bead.isCurrentStep || bead.isGuru;
+
                     return (
                         <View
                             key={bead.key}
@@ -79,10 +120,24 @@ const MalaRingComponent: React.FC<MalaRingProps> = ({
                                     top: bead.y - bead.size / 2,
                                 },
                                 beadStyle,
+                                filledOverride,
                                 bead.isCurrentStep && s.beadCurrent,
                             ]}
                         >
-                            <View style={s.beadHighlight} />
+                            {showFillDot ? (
+                                <View
+                                    style={[
+                                        s.beadHighlight,
+                                        {
+                                            width: highlightSize,
+                                            height: highlightSize,
+                                            borderRadius: highlightSize / 2,
+                                            backgroundColor: '#FFFDF7',
+                                            opacity: bead.isCurrentStep ? 0.95 : 0.72,
+                                        },
+                                    ]}
+                                />
+                            ) : null}
                         </View>
                     );
                 })}
