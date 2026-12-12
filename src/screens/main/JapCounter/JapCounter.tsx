@@ -10,12 +10,16 @@ import MalaModeSection from '@/components/MalaModeSection/MalaModeSection';
 import JapStatsRow from '@/components/JapStatsRow/JapStatsRow';
 import CircularStepButton from '@/components/CircularStepButton/CircularStepButton';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
-import { CounterMode, ModeTabItem } from '@/navigation/types';
+import {
+    CounterMode,
+    JapModeTabKey,
+    MalaRingProps,
+    ModeTabItem,
+} from '@/navigation/types';
 import { useJapCounterLogic } from './useJapCounterLogic';
 import useJapCounterStyles from './styles';
 
-const isAutomaticMode = (mode: CounterMode): boolean =>
-    mode === ('automatic' as CounterMode) || mode === 'mala';
+const isAutomaticMode = (mode: CounterMode): boolean => mode === 'automatic';
 
 const JapCounter: React.FC = () => {
     const { t, i18n } = useTranslation();
@@ -54,15 +58,29 @@ const JapCounter: React.FC = () => {
 
     const automaticActive = isAutomaticMode(mode);
 
+    const onStepIncrement = useCallback(() => {
+        handleIncrement();
+    }, [handleIncrement]);
+
+    const onStepDecrement = useCallback(() => {
+        handleDecrement();
+    }, [handleDecrement]);
+
     const tabs = useMemo<ReadonlyArray<ModeTabItem>>(
         () => [
-            { key: 'manual', label: t('japCounter.manual', { defaultValue: 'मैनुअल' }) },
-            { key: 'automatic', label: t('japCounter.automatic', { defaultValue: 'ऑटोमैटिक' }) },
+            {
+                key: 'manual',
+                label: t('japCounter.manual', { defaultValue: 'मैनुअल' }),
+            },
+            {
+                key: 'automatic',
+                label: t('japCounter.automatic', { defaultValue: 'ऑटोमैटिक' }),
+            },
         ],
         [t],
     );
 
-    const activeTabKey = automaticActive ? 'automatic' : 'manual';
+    const activeTabKey: JapModeTabKey = automaticActive ? 'automatic' : 'manual';
 
     const headerTitle = t('japCounter.title', { defaultValue: 'जप काउंटर' });
 
@@ -76,7 +94,7 @@ const JapCounter: React.FC = () => {
     }, [automaticActive, isAutoRunning, t]);
 
     const handleChangeTab = useCallback(
-        (key: string) => {
+        (key: JapModeTabKey) => {
             if (key === 'manual' || key === 'automatic') {
                 handleSelectMode(key);
             }
@@ -84,22 +102,24 @@ const JapCounter: React.FC = () => {
         [handleSelectMode],
     );
 
-    const ringProps = useMemo(
+    const ringProps: MalaRingProps = useMemo(
         () => ({
             palette,
             language,
             count,
             targetCount,
             totalBeads: TOTAL_BEADS,
-            isMalaTapEnabled: false,
-            radhaAccentText: t('japCounter.radhaAccent', { defaultValue: 'राधा' }),
+            isMalaTapEnabled: !automaticActive,
+            radhaAccentText: t('japCounter.radhaAccent', {
+                defaultValue: 'राधे राधे',
+            }),
             hintText: ringHintText,
             floatingText: t('japCounter.floatingNaam', { defaultValue: 'राधा' }),
-            burst,
+            burst: burst ?? 0,
             animatedOpacity,
             animatedTranslateY,
             animatedScale,
-            onPressRing: handleIncrement,
+            onPressRing: !automaticActive ? onStepIncrement : undefined,
         }),
         [
             palette,
@@ -107,17 +127,19 @@ const JapCounter: React.FC = () => {
             count,
             targetCount,
             TOTAL_BEADS,
+            automaticActive,
             t,
             ringHintText,
             burst,
             animatedOpacity,
             animatedTranslateY,
             animatedScale,
-            handleIncrement,
+            onStepIncrement,
         ],
     );
 
-    const isResetDisabled = count === 0 && completedRounds === 0 && totalMalas === 0;
+    const isResetDisabled =
+        count === 0 && completedRounds === 0 && totalMalas === 0;
 
     return (
         <View style={styles.container}>
@@ -144,17 +166,18 @@ const JapCounter: React.FC = () => {
                                 palette={palette}
                                 language={language}
                                 symbol="−"
-                                onPress={handleDecrement}
+                                onPress={onStepDecrement}
                             />
                             <MalaRing {...ringProps} />
                             <CircularStepButton
                                 palette={palette}
                                 language={language}
                                 symbol="+"
-                                onPress={handleIncrement}
+                                onPress={onStepIncrement}
                             />
                         </View>
                         <JapStatsRow
+                            key={`stats-${count}-${completedRounds}-${totalMalas}`}
                             palette={palette}
                             language={language}
                             count={count}
@@ -174,7 +197,9 @@ const JapCounter: React.FC = () => {
                         <MalaModeSection
                             palette={palette}
                             language={language}
-                            mantraLabel={t('japCounter.defaultMantra', { defaultValue: 'राधा' })}
+                            mantraLabel={t('japCounter.defaultMantra', {
+                                defaultValue: 'राधा',
+                            })}
                             soundEnabled={soundEnabled}
                             vibrationEnabled={vibrationEnabled}
                             ringProps={ringProps}
@@ -186,7 +211,9 @@ const JapCounter: React.FC = () => {
                             title={
                                 isAutoRunning
                                     ? t('japCounter.pause', { defaultValue: 'रोकें' })
-                                    : t('japCounter.resume', { defaultValue: 'फिर शुरू करें' })
+                                    : t('japCounter.resume', {
+                                        defaultValue: 'फिर शुरू करें',
+                                    })
                             }
                             onPress={isAutoRunning ? pauseAutoJap : resumeAutoJap}
                             buttonStyle={styles.resetButton}

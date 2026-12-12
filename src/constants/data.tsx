@@ -14,6 +14,9 @@ import { Aartiyaan, BhaktiDiary, Home, Mantra, Settings } from '@/screens';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 
+export const MALA_BEADS_COUNT = 108;
+export const RUDRAKSHA_STORAGE_KEY = '@radha_naam_jap_rudraksha_v1';
+
 export const slides: Slide[] = [
   {
     id: '1',
@@ -54,39 +57,58 @@ export const NAV_ITEMS = [
     icon: 'settings',
   },
 ] satisfies ReadonlyArray<NavConfig>;
-
-export const QUICK_ACTIONS: ReadonlyArray<QuickActionConfig> = [
+export const QUICK_ACTIONS = [
   {
-    id: 'japa-counter',
-    iconKey: 'jap',
-    labelKey: 'shortcuts.japCounter',
-    defaultLabel: 'जप काउंटर',
+    id: 'jap_counter',
     routeName: 'JapCounter',
+    iconKey: 'japCounter',
+    labelKey: 'home.japCounter',
+    fallbackKey: 'shortcuts.japCounter',
+    defaultLabel: 'जप काउंटर',
+    defaultEnLabel: 'Jap Counter',
+    isFullWidth: false,
+  },
+  {
+    id: 'mala_mode',
+    routeName: 'MalaMode',
+    iconKey: 'malaMode',
+    labelKey: 'home.malaMode',
+    fallbackKey: 'japCounter.malaMode',
+    defaultLabel: 'माला मोड',
+    defaultEnLabel: 'Mala Mode',
+    isFullWidth: false,
   },
   {
     id: 'mantra',
+    routeName: 'Mantra',
     iconKey: 'mantra',
-    labelKey: 'shortcuts.mantras',
+    labelKey: 'home.mantra',
+    fallbackKey: 'shortcuts.mantras',
     defaultLabel: 'मंत्र',
-    routeName: 'MantrasTab',
+    defaultEnLabel: 'Mantras',
+    isFullWidth: false,
   },
   {
     id: 'aarti',
+    routeName: 'Aarti',
     iconKey: 'aarti',
-    labelKey: 'shortcuts.aartis',
+    labelKey: 'home.aarti',
+    fallbackKey: 'shortcuts.aartis',
     defaultLabel: 'आरतियाँ',
-    routeName: 'AartisTab',
+    defaultEnLabel: 'Aartis',
+    isFullWidth: false,
   },
   {
-    id: 'bhakti-diary',
-    iconKey: 'diary',
-    labelKey: 'shortcuts.bhaktiDiary',
+    id: 'bhakti_diary',
+    routeName: 'BhaktiDiary',
+    iconKey: 'bhaktiDiary',
+    labelKey: 'home.bhaktiDiary',
+    fallbackKey: 'shortcuts.bhaktiDiary',
     defaultLabel: 'भक्ति डायरी',
-    routeName: 'DiaryTab',
+    defaultEnLabel: 'Bhakti Diary',
     isFullWidth: true,
   },
-];
-
+] as const;
 export const DRAWER_ICON_PATHS: Record<DrawerIconKey, string[]> = {
   home: [
     'M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z',
@@ -261,4 +283,18 @@ export const VIBRANT_NAAM_COLORS = [
   '#9333EA', // Deep Purple
   '#C026D3', // Fuchsia
 ];
+export interface StoredRudrakshaState {
+  count: number;
+  completedMalas: number;
+  totalJap: number;
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+}
 
+export const DEFAULT_RUDRAKSHA_STATE: StoredRudrakshaState = {
+  count: 0,
+  completedMalas: 0,
+  totalJap: 0,
+  soundEnabled: false,
+  vibrationEnabled: true,
+};

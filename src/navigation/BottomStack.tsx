@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigationState } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 
-import { JapCounter } from '@/screens';
+import { JapCounter, MalaMode } from '@/screens';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { useBottomTabStyles } from './styles';
 import AppSvgIcon from '@/components/AppSvgIcon/AppSvgIcon';
@@ -124,6 +124,18 @@ const BottomStack: React.FC = () => {
             <Tab.Screen
                 name="JapCounter"
                 component={JapCounter}
+                options={{
+                    tabBarButton: () => null,
+                    tabBarItemStyle: {
+                        display: 'none',
+                        width: 0,
+                        flex: 0,
+                    },
+                }}
+            />
+            <Tab.Screen
+                name="MalaMode"
+                component={MalaMode}
                 options={{
                     tabBarButton: () => null,
                     tabBarItemStyle: {

@@ -3,7 +3,15 @@ import Svg, { Circle, Path, G } from 'react-native-svg';
 import { Colors, ThemeType } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
 
-export type QuickActionIconKey = 'jap' | 'mantra' | 'aarti' | 'diary';
+export type QuickActionIconKey =
+    | 'jap'
+    | 'japCounter'
+    | 'mala'
+    | 'malaMode'
+    | 'mantra'
+    | 'aarti'
+    | 'diary'
+    | 'bhaktiDiary';
 
 interface QuickActionIconProps {
     name: QuickActionIconKey;
@@ -22,7 +30,7 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
     const iconSize = moderateScale(size);
     const strokeColor = color ?? palette.headerBadgeIcon;
 
-    const malaBeads = useMemo(() => {
+    const japDots = useMemo(() => {
         const cx = 12;
         const cy = 12;
         const r = 8;
@@ -37,6 +45,9 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
 
     switch (name) {
         case 'jap':
+        case 'japCounter':
+        case 'mala':
+        case 'malaMode':
             return (
                 <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
                     <Circle
@@ -46,7 +57,7 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
                         stroke={strokeColor}
                         strokeWidth={1.75}
                     />
-                    {malaBeads.map((b, i) => (
+                    {japDots.map((b, i) => (
                         <Circle
                             key={i}
                             cx={b.x}
@@ -104,6 +115,7 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
             );
 
         case 'diary':
+        case 'bhaktiDiary':
             return (
                 <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
                     <G>

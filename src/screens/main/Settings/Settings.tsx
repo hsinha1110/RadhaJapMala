@@ -8,7 +8,10 @@ import SettingRowItem from '@/components/SettingRowItem/SettingRowItem';
 import { ThemeType } from '@/styles/colors';
 import { SettingRowKey, SettingsScreenProps } from '@/navigation/types';
 import useSettingsStyles from './styles';
-import LanguageSelectModal, { LanguageOptionItem } from '@/models/LanguageSelectModal/LanguageSelectModal';
+import LanguageSelectModal, {
+    LanguageOptionItem,
+} from '@/models/LanguageSelectModal/LanguageSelectModal';
+import { setAppLanguage } from '@/utils/languageStorage';
 
 const LANGUAGE_OPTIONS: ReadonlyArray<LanguageOptionItem> = [
     { code: 'hi', label: 'हिंदी', subtitle: 'Hindi' },
@@ -44,10 +47,10 @@ const SettingsScreen: React.FC<
         const handleSelectLanguage = useCallback(
             async (langCode: string) => {
                 setIsLangModalVisible(false);
-                await i18n.changeLanguage(langCode);
+                await setAppLanguage(langCode);
                 onChangeLanguage?.(langCode);
             },
-            [i18n, onChangeLanguage],
+            [onChangeLanguage],
         );
 
         const handleShareApp = useCallback(async () => {

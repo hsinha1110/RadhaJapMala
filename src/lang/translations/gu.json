@@ -21,6 +21,7 @@
     "headerSubtitle": "રાધા નામ જપ કાઉન્ટર",
     "welcome": "રાધે રાધે 🙏",
     "todaySankalp": "આજનો સંકલ્પ",
+    "sankalpTarget": "{{count}} વાર",
     "timesUnit": "વાર",
     "radhaNaamJap": "રાધા નામ જપ",
     "sadhanaTitle": "આજની સાધના ઝલક",
@@ -88,5 +89,14 @@
     "aboutUs": "અમારા વિશે",
     "shareApp": "એપ શેર કરો",
     "shareMessage": "રાધા નામ જપ કાઉન્ટર — રોજિંદા નામ જપ, મંત્ર અને આરતી માટે ભક્તિ એપ."
+  },
+  "malaMode": {
+    "title": "માળા મોડ",
+    "tapHint": "રુદ્રાક્ષ માળા પર ટેપ કરો",
+    "completedMalas": "પૂર્ણ માળા",
+    "totalJap": "કુલ જપ",
+    "soundLabel": "અવાજ",
+    "vibrationLabel": "વાઇબ્રેશન",
+    "reset": "રીસેટ"
   }
 }

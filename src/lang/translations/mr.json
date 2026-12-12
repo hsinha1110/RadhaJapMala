@@ -89,5 +89,14 @@
     "aboutUs": "आमच्याबद्दल",
     "shareApp": "अॅप शेअर करा",
     "shareMessage": "राधा नाम जप काउंटर — दररोज नाम जप, मंत्र आणि आरतीसाठी भक्ती अॅप."
+  },
+  "malaMode": {
+    "title": "माळ मोड",
+    "tapHint": "रुद्राक्ष माळेवर टॅप करा",
+    "completedMalas": "पूर्ण माळ",
+    "totalJap": "एकूण जप",
+    "soundLabel": "आवाज",
+    "vibrationLabel": "व्हायब्रेशन",
+    "reset": "रीसेट"
   }
 }

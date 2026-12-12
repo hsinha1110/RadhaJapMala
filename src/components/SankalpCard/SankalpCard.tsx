@@ -24,8 +24,26 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
     onPress,
 }) => {
     const { t, i18n } = useTranslation();
-    const language = i18n.resolvedLanguage || i18n.language || 'hi';
-    const baseLang = language.split('-')[0];
+
+    const [currentLang, setCurrentLang] = useState<string>(
+        i18n.resolvedLanguage || i18n.language || 'hi',
+    );
+
+    useEffect(() => {
+        const syncLang = (lng?: string) => {
+            setCurrentLang(lng || i18n.resolvedLanguage || i18n.language || 'hi');
+        };
+
+        syncLang();
+        i18n.on('languageChanged', syncLang);
+
+        return () => {
+            i18n.off('languageChanged', syncLang);
+        };
+    }, [i18n]);
+
+    const language = currentLang;
+    const baseLang = language.split('-')[0].toLowerCase();
     const isRTL = I18nManager.isRTL;
 
     const activeTheme: ThemeType = theme;
@@ -78,36 +96,70 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
     const safeTarget = activeTarget > 0 ? activeTarget : 108;
     const safeCount = Math.max(0, activeCount);
 
-    const resolvedLabel =
-        label ||
-        t('home.todaySankalp', {
-            defaultValue: baseLang === 'en' ? "Today's Sankalp" : 'आज का संकल्प',
-        });
+    const resolvedLabel = useMemo(
+        () =>
+            label ||
+            t('home.todaySankalp', {
+                lng: language,
+                defaultValue: baseLang === 'en' ? "Today's Sankalp" : 'आज का संकल्प',
+            }),
+        [label, t, language, baseLang],
+    );
 
-    const resolvedTargetText =
-        targetText ||
-        t('home.sankalpTarget', {
-            defaultValue:
-                baseLang === 'en' ? '{{count}} Times' : '{{count}} बार',
+    const resolvedTargetText = useMemo(() => {
+        if (targetText) {
+            return targetText;
+        }
+        const defaultUnit =
+            baseLang === 'en'
+                ? 'Times'
+                : baseLang === 'gu'
+                    ? 'વાર'
+                    : 'बार';
+        const unit = t('home.timesUnit', {
+            lng: language,
+            defaultValue: defaultUnit,
+        });
+        return t('home.sankalpTarget', {
+            lng: language,
             count: safeTarget,
+            defaultValue: `${safeTarget} ${unit}`,
         });
+    }, [targetText, t, language, baseLang, safeTarget]);
 
-    const resolvedMantraTitle =
-        mantraTitle ||
-        t('home.radhaNaamJap', {
-            defaultValue: baseLang === 'en' ? 'Radha Naam Jap' : 'राधा नाम जप',
-        });
+    const resolvedMantraTitle = useMemo(
+        () =>
+            mantraTitle ||
+            t('home.radhaNaamJap', {
+                lng: language,
+                defaultValue: baseLang === 'en' ? 'Radha Naam Jap' : 'राधा नाम जप',
+            }),
+        [mantraTitle, t, language, baseLang],
+    );
 
     const malaSummaryText = useMemo(() => {
-        if (baseLang === 'en') {
-            return `Malas: ${completedMalas} · Total: ${totalMalas}`;
-        }
-        return `माला: ${completedMalas} · कुल माला: ${totalMalas}`;
-    }, [baseLang, completedMalas, totalMalas]);
+        const roundsLabel = t('japCounter.rounds', {
+            lng: language,
+            defaultValue:
+                baseLang === 'en' ? 'Malas' : baseLang === 'gu' ? 'માળા' : 'माला',
+        });
+        const totalMalasLabel = t('japCounter.totalMalas', {
+            lng: language,
+            defaultValue:
+                baseLang === 'en'
+                    ? 'Total Malas'
+                    : baseLang === 'gu'
+                        ? 'કુલ માળા'
+                        : 'कुल माला',
+        });
+        return `${roundsLabel}: ${completedMalas} · ${totalMalasLabel}: ${totalMalas}`;
+    }, [t, language, baseLang, completedMalas, totalMalas]);
 
-    const ringSize = moderateScale(76);
-    const strokeWidth = moderateScale(5);
-    const radius = (ringSize - strokeWidth) / 2;
+    const ringSize = Math.round(moderateScale(78));
+    const strokeWidth = Math.round(moderateScale(5));
+    const safePadding = 2;
+    const radius = (ringSize - strokeWidth - safePadding * 2) / 2;
+    const center = ringSize / 2;
     const circumference = 2 * Math.PI * radius;
 
     const progressRatio = useMemo(() => {
@@ -152,7 +204,12 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
             </View>
 
             <View style={styles.progressWrapper}>
-                <Svg width={ringSize} height={ringSize}>
+                <Svg
+                    width={ringSize}
+                    height={ringSize}
+                    viewBox={`0 0 ${ringSize} ${ringSize}`}
+                    style={{ overflow: 'visible' }}
+                >
                     <Defs>
                         <LinearGradient
                             id="sankalpProgressGradient"
@@ -182,8 +239,8 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
                     <Circle
                         stroke={palette.gray300 ?? palette.secondary}
                         fill="none"
-                        cx={ringSize / 2}
-                        cy={ringSize / 2}
+                        cx={center}
+                        cy={center}
                         r={radius}
                         strokeWidth={strokeWidth}
                         opacity={0.45}
@@ -191,14 +248,14 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
                     <Circle
                         stroke="url(#sankalpProgressGradient)"
                         fill="none"
-                        cx={ringSize / 2}
-                        cy={ringSize / 2}
+                        cx={center}
+                        cy={center}
                         r={radius}
                         strokeWidth={strokeWidth}
                         strokeDasharray={`${circumference} ${circumference}`}
                         strokeDashoffset={strokeDashoffset}
                         strokeLinecap="round"
-                        transform={`rotate(-90 ${ringSize / 2} ${ringSize / 2})`}
+                        transform={`rotate(-90 ${center} ${center})`}
                     />
                 </Svg>
 

@@ -1,183 +1,234 @@
 import React, { memo, useMemo } from 'react';
-import { Animated, Image, Text, TouchableOpacity, View } from 'react-native';
-import useJapCounterStyles, {
-    GURU_BEAD_SIZE,
-    MALA_BEAD_SIZE,
-    MALA_RING_SIZE,
-} from '@/screens/main/JapCounter/styles';
+import {
+    Animated,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import Svg, {
+    Circle,
+    Defs,
+    G,
+    RadialGradient,
+    Stop,
+} from 'react-native-svg';
 import { MalaRingProps } from '@/navigation/types';
+import FontFamily from '@/styles/fontFamily';
+import { moderateScale } from '@/styles/scaling';
+import useMalaRingStyles from '@/components/MalaRing/styles';
 
-const useMalaBeads = (count: number, totalBeads: number) =>
-    useMemo(() => {
-        const safeTotal = Math.max(1, totalBeads);
-        const safeCount = Math.max(0, count);
-        const currentStepIndex = safeCount > 0 ? (safeCount - 1) % safeTotal : -1;
-        const activeBeadCount = safeCount > 0 ? currentStepIndex + 1 : 0;
+const DISPLAY_BEADS = 108;
 
-        const center = MALA_RING_SIZE / 2;
-        const maxGuruSize = Math.max(10, Math.min(GURU_BEAD_SIZE, 16));
-        const radius = MALA_RING_SIZE / 2 - maxGuruSize * 1.15;
-
-        const circumference = 2 * Math.PI * radius;
-        const maxSafeBeadDiameter = Math.max(5, Math.floor((circumference / safeTotal) * 0.78));
-        const baseBeadSize =
-            safeTotal >= 90
-                ? Math.min(MALA_BEAD_SIZE, maxSafeBeadDiameter)
-                : MALA_BEAD_SIZE;
-        const guruSize =
-            safeTotal >= 90
-                ? Math.min(maxGuruSize, Math.max(baseBeadSize + 3, Math.round(maxSafeBeadDiameter * 1.35)))
-                : GURU_BEAD_SIZE;
-
-        return Array.from({ length: safeTotal }, (_, index) => {
-            const angle = (index / safeTotal) * Math.PI * 2 - Math.PI / 2;
-            const isGuru = index === 0;
-            const size = isGuru ? guruSize : baseBeadSize;
-
-            return {
-                key: `bead-${index}`,
-                x: center + Math.cos(angle) * radius,
-                y: center + Math.sin(angle) * radius,
-                size,
-                isGuru,
-                isCompletedBead: index < activeBeadCount,
-                isCurrentStep: index === currentStepIndex,
-            };
-        });
-    }, [count, totalBeads]);
-
-const MalaRingComponent: React.FC<MalaRingProps> = ({
+const MalaRing: React.FC<MalaRingProps> = ({
     palette,
     language,
     count,
-    targetCount,
-    totalBeads,
-    isMalaTapEnabled,
-    radhaAccentText,
+    targetCount = 108,
+    isMalaTapEnabled = true,
+    radhaAccentText = 'राधे राधे',
     hintText,
-    floatingText,
-    burst,
+    floatingText = 'राधा',
+    burst = 0,
     animatedOpacity,
     animatedTranslateY,
     animatedScale,
-    centerImage = null,
     onPressRing,
 }) => {
-    const s = useJapCounterStyles(palette, language);
-    const beads = useMalaBeads(count, totalBeads);
-    const Wrapper = isMalaTapEnabled ? TouchableOpacity : View;
+    const styles = useMalaRingStyles();
+    const baseLang = (language || 'hi').split('-')[0];
+    const isIndic = ['hi', 'mr', 'gu', 'ta', 'bn'].includes(baseLang);
+
+    const ringSize = Math.round(moderateScale(224));
+    const center = ringSize / 2;
+    const beadRadius = moderateScale(2.5);
+    const sumeruRadius = moderateScale(4.2);
+    const trackRadius = center - sumeruRadius - moderateScale(4);
+
+    const safeTarget = targetCount > 0 ? targetCount : 108;
+    const clampedCount = Math.max(0, Math.min(count, safeTarget));
+    const progressRatio = clampedCount / safeTarget;
+    const filledVisualBeads = Math.round(progressRatio * DISPLAY_BEADS);
+
+    const burstCount = typeof burst === 'number' ? burst : burst ? 1 : 0;
+
+    const beads = useMemo(() => {
+        return Array.from({ length: DISPLAY_BEADS }, (_, index) => {
+            const angleDeg = -90 + (index * 360) / DISPLAY_BEADS;
+            const angleRad = (angleDeg * Math.PI) / 180;
+            const cx = center + trackRadius * Math.cos(angleRad);
+            const cy = center + trackRadius * Math.sin(angleRad);
+            const isSumeru = index === 0;
+            const isFilled = index > 0 && index <= filledVisualBeads;
+
+            return {
+                index,
+                cx,
+                cy,
+                isSumeru,
+                isFilled,
+            };
+        });
+    }, [center, trackRadius, filledVisualBeads]);
 
     return (
-        <Wrapper
-            style={s.ringTouchable}
-            {...(isMalaTapEnabled ? { activeOpacity: 0.88, onPress: onPressRing } : {})}
-        >
-            <View style={s.ringContainer}>
-                {beads.map(bead => {
-                    const beadStyle = bead.isGuru
-                        ? s.beadGuru
-                        : bead.isCompletedBead
-                            ? s.beadCompleted
-                            : s.beadPending;
+        <View style={styles.wrapper}>
+            <TouchableOpacity
+                activeOpacity={0.85}
+                disabled={!isMalaTapEnabled && !onPressRing}
+                onPress={onPressRing}
+                style={[
+                    styles.ringContainer,
+                    { width: ringSize, height: ringSize },
+                ]}
+            >
+                <Svg
+                    width={ringSize}
+                    height={ringSize}
+                    viewBox={`0 0 ${ringSize} ${ringSize}`}
+                    style={{ overflow: 'visible' }}
+                >
+                    <Defs>
+                        <RadialGradient
+                            id="beadFilledGrad"
+                            cx="35%"
+                            cy="30%"
+                            r="68%"
+                        >
+                            <Stop offset="0%" stopColor="#FBBF24" />
+                            <Stop offset="45%" stopColor="#B45309" />
+                            <Stop offset="100%" stopColor="#5C2406" />
+                        </RadialGradient>
 
-                    // Solid fill override taaki active/current beads hamesha filled dikhein
-                    const filledOverride = bead.isCurrentStep
-                        ? {
-                            backgroundColor: palette.buttonPrimary,
-                            borderColor: palette.secondary,
-                            borderWidth: 1.5,
-                            opacity: 1,
-                        }
-                        : bead.isCompletedBead
-                            ? {
-                                backgroundColor: palette.secondary,
-                                borderColor: palette.buttonPrimary,
-                                borderWidth: 1,
-                                opacity: 1,
-                            }
-                            : bead.isGuru
-                                ? {
-                                    opacity: 1,
-                                }
-                                : {
-                                    opacity: 0.55,
-                                };
-                    const highlightSize = bead.isCurrentStep
-                        ? Math.max(3, Math.round(bead.size * 0.58))
-                        : Math.max(2, Math.round(bead.size * 0.48));
-                    const showFillDot = bead.isCompletedBead || bead.isCurrentStep || bead.isGuru;
+                        <RadialGradient
+                            id="beadDefaultGrad"
+                            cx="35%"
+                            cy="30%"
+                            r="68%"
+                        >
+                            <Stop offset="0%" stopColor="#F6DFC0" />
+                            <Stop offset="55%" stopColor="#C88A4B" />
+                            <Stop offset="100%" stopColor="#7C4718" />
+                        </RadialGradient>
 
-                    return (
-                        <View
-                            key={bead.key}
+                        <RadialGradient
+                            id="sumeruGrad"
+                            cx="35%"
+                            cy="30%"
+                            r="68%"
+                        >
+                            <Stop offset="0%" stopColor="#FEF08A" />
+                            <Stop offset="50%" stopColor="#EAB308" />
+                            <Stop offset="100%" stopColor="#92400E" />
+                        </RadialGradient>
+                    </Defs>
+
+                    <Circle
+                        cx={center}
+                        cy={center}
+                        r={trackRadius}
+                        stroke="#B45309"
+                        strokeWidth={1.2}
+                        strokeOpacity={0.35}
+                        fill="none"
+                    />
+
+                    <Circle
+                        cx={center}
+                        cy={center}
+                        r={trackRadius - sumeruRadius - moderateScale(4)}
+                        fill={palette.accent ?? '#FDF6EC'}
+                        stroke={palette.secondary}
+                        strokeWidth={1}
+                        strokeOpacity={0.35}
+                    />
+
+                    <G>
+                        {beads.map(bead => {
+                            const fillUrl = bead.isSumeru
+                                ? 'url(#sumeruGrad)'
+                                : bead.isFilled
+                                    ? 'url(#beadFilledGrad)'
+                                    : 'url(#beadDefaultGrad)';
+
+                            return (
+                                <Circle
+                                    key={bead.index}
+                                    cx={bead.cx}
+                                    cy={bead.cy}
+                                    r={bead.isSumeru ? sumeruRadius : beadRadius}
+                                    fill={fillUrl}
+                                />
+                            );
+                        })}
+                    </G>
+                </Svg>
+
+                <View style={styles.centerContent} pointerEvents="none">
+                    <Text
+                        style={[
+                            styles.countNumber,
+                            {
+                                color: palette.charcoalDark,
+                                fontFamily: FontFamily.InterBold,
+                            },
+                        ]}
+                    >
+                        {count}
+                    </Text>
+
+                    <Text
+                        style={[
+                            styles.targetText,
+                            {
+                                color: palette.gray600,
+                                fontFamily: FontFamily.InterMedium,
+                            },
+                        ]}
+                    >
+                        / {safeTarget}
+                    </Text>
+
+                    {!!hintText && (
+                        <Text
                             style={[
-                                s.beadOuter,
+                                styles.hintText,
                                 {
-                                    width: bead.size,
-                                    height: bead.size,
-                                    borderRadius: bead.size / 2,
-                                    left: bead.x - bead.size / 2,
-                                    top: bead.y - bead.size / 2,
+                                    color: palette.gray600,
+                                    fontFamily: isIndic
+                                        ? FontFamily.NotoSansDevanagariRegular
+                                        : FontFamily.InterRegular,
                                 },
-                                beadStyle,
-                                filledOverride,
-                                bead.isCurrentStep && s.beadCurrent,
+                            ]}
+                            numberOfLines={1}
+                        >
+                            {hintText}
+                        </Text>
+                    )}
+
+                    {burstCount > 0 && animatedOpacity && animatedTranslateY && (
+                        <Animated.Text
+                            style={[
+                                styles.floatingNaam,
+                                {
+                                    color: palette.buttonPrimary,
+                                    opacity: animatedOpacity,
+                                    transform: [
+                                        { translateY: animatedTranslateY },
+                                        ...(animatedScale
+                                            ? [{ scale: animatedScale }]
+                                            : []),
+                                    ],
+                                },
                             ]}
                         >
-                            {showFillDot ? (
-                                <View
-                                    style={[
-                                        s.beadHighlight,
-                                        {
-                                            width: highlightSize,
-                                            height: highlightSize,
-                                            borderRadius: highlightSize / 2,
-                                            backgroundColor: '#FFFDF7',
-                                            opacity: bead.isCurrentStep ? 0.95 : 0.72,
-                                        },
-                                    ]}
-                                />
-                            ) : null}
-                        </View>
-                    );
-                })}
-
-                <View style={s.ringInnerDisc}>
-                    {centerImage ? (
-                        <>
-                            <Image source={centerImage} style={s.ringCenterImage} resizeMode="cover" />
-                            <View style={s.ringCenterScrim} />
-                        </>
-                    ) : null}
-                    <View style={s.ringCenter}>
-                        <Text style={s.ringRadhaAccent} numberOfLines={1}>{radhaAccentText}</Text>
-                        <Text style={s.countText}>{count}</Text>
-                        <Text style={s.targetText}>/ {targetCount}</Text>
-                        <Text style={s.tapHintText} numberOfLines={1}>{hintText}</Text>
-                    </View>
+                            {floatingText}
+                        </Animated.Text>
+                    )}
                 </View>
+            </TouchableOpacity>
 
-                <Animated.View
-                    pointerEvents="none"
-                    style={[
-                        s.floatingNaamWrap,
-                        {
-                            opacity: animatedOpacity,
-                            transform: [
-                                { translateX: burst.offsetX },
-                                { translateY: animatedTranslateY },
-                                { scale: animatedScale },
-                            ],
-                        },
-                    ]}
-                >
-                    <Text style={[s.floatingNaamText, { color: burst.color }]} numberOfLines={1}>
-                        {floatingText}
-                    </Text>
-                </Animated.View>
-            </View>
-        </Wrapper>
+        </View>
     );
 };
 
-export default memo(MalaRingComponent);
+export default memo(MalaRing);

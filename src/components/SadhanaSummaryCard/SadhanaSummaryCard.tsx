@@ -23,8 +23,11 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
     onPress,
 }) => {
     const { t, i18n } = useTranslation();
-    const language = i18n.resolvedLanguage || i18n.language || 'hi';
-    const styles = useSadhanaSummaryCardStyles(theme, language);
+    const activeLanguage = i18n.resolvedLanguage || i18n.language || 'hi';
+    const baseLang = activeLanguage.split('-')[0];
+    const isEn = baseLang === 'en';
+
+    const styles = useSadhanaSummaryCardStyles(theme, activeLanguage);
 
     const [malaProgress, setMalaProgress] = useState<MalaProgressData>({
         ...DEFAULT_MALA_PROGRESS,
@@ -97,22 +100,30 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
 
     const resolvedStreakDays = persistedStreak ?? 0;
 
-    const resolvedTitle = useMemo(() => {
-        if (title) {
-            return title;
-        }
-        return t('home.todaySadhanaSummary', {
-            defaultValue:
-                language.split('-')[0] === 'en'
-                    ? "Today's Sadhana Glimpse"
-                    : 'आज की साधना झलक',
-        });
-    }, [title, t, language]);
+    const labels = useMemo(
+        () => ({
+            title:
+                title ||
+                t('home.todaySadhanaSummary', {
+                    defaultValue: isEn ? "Today's Sadhana Glimpse" : 'आज की साधना झलक',
+                }),
+            todayJap: t('home.todayJap', {
+                defaultValue: isEn ? "Today's Jap" : 'आज का जप',
+            }),
+            completedMalas: t('home.completedMalas', {
+                defaultValue: isEn ? 'Completed Malas' : 'पूर्ण माला',
+            }),
+            streakDays: t('home.streakDays', {
+                defaultValue: isEn ? 'Streak Days' : 'लगातार दिन',
+            }),
+        }),
+        [title, t, isEn, activeLanguage],
+    );
 
     const content = (
         <View style={styles.card}>
             <Text style={styles.title} numberOfLines={1}>
-                {resolvedTitle}
+                {labels.title}
             </Text>
 
             <View style={styles.row}>
@@ -121,7 +132,7 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
                         {resolvedTodayJap}
                     </Text>
                     <Text style={styles.label} numberOfLines={1}>
-                        {t('home.todayJap', { defaultValue: 'आज का जप' })}
+                        {labels.todayJap}
                     </Text>
                 </View>
 
@@ -132,7 +143,7 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
                         {resolvedCompletedMalas}
                     </Text>
                     <Text style={styles.label} numberOfLines={1}>
-                        {t('home.completedMalas', { defaultValue: 'पूर्ण माला' })}
+                        {labels.completedMalas}
                     </Text>
                 </View>
 
@@ -143,7 +154,7 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
                         {resolvedStreakDays}
                     </Text>
                     <Text style={styles.label} numberOfLines={1}>
-                        {t('home.streakDays', { defaultValue: 'लगातार दिन' })}
+                        {labels.streakDays}
                     </Text>
                 </View>
             </View>

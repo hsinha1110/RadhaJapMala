@@ -139,10 +139,11 @@ const useSankalpCardStyles = (
             },
 
             progressWrapper: {
-                width: moderateScale(76),
-                height: moderateScale(76),
+                width: Math.round(moderateScale(78)),
+                height: Math.round(moderateScale(78)),
                 alignItems: 'center',
                 justifyContent: 'center',
+                overflow: 'visible',
             },
 
             innerOmCircle: {

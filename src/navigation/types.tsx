@@ -1,8 +1,6 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Animated, StyleProp, TextStyle, ViewStyle } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
-  createDrawerNavigator,
   DrawerContentComponentProps,
   DrawerNavigationProp,
   DrawerScreenProps,
@@ -14,9 +12,7 @@ import {
 } from '@react-navigation/native-stack';
 
 import { QuickActionIconKey } from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
-import { Aartiyaan, BhaktiDiary, Home, Mantra, Settings } from '@/screens';
 import { AppColors, ThemeType } from '@/styles/colors';
-import { t } from 'i18next';
 
 // ---------------------------------------------------------------------------
 // Drawer Navigation Types & Config
@@ -71,7 +67,6 @@ export interface NavConfig {
   icon: DrawerIconKey;
 }
 
-
 // ---------------------------------------------------------------------------
 // Bottom Tab Navigation Types & Config
 // ---------------------------------------------------------------------------
@@ -83,6 +78,7 @@ export type BottomTabParamList = {
   DiaryTab: undefined;
   SettingsTab: undefined;
   JapCounter: undefined;
+  MalaMode: undefined;
 };
 
 export type BottomTabIconKey =
@@ -110,6 +106,7 @@ export type MainStackParamList = {
   Onboarding: undefined;
   MainStack: NavigatorScreenParams<DrawerParamList> | undefined;
   JapCounter: undefined;
+  MalaMode: undefined;
 };
 
 export type Props = NativeStackScreenProps<MainStackParamList, 'Onboarding'>;
@@ -197,6 +194,9 @@ export type FontConfig = {
 export type QuickActionRoute =
   | keyof DrawerParamList
   | 'JapCounter'
+  | 'MalaMode'
+  | 'Mantra'
+  | 'Aarti'
   | 'MantrasTab'
   | 'AartisTab'
   | 'DiaryTab'
@@ -205,7 +205,6 @@ export type QuickActionRoute =
   | 'MantraList'
   | 'AartiList'
   | 'BhaktiDiary';
-
 export interface QuickActionConfig {
   id: string;
   iconKey: QuickActionIconKey;
@@ -214,7 +213,6 @@ export interface QuickActionConfig {
   routeName: QuickActionRoute;
   isFullWidth?: boolean;
 }
-
 
 export type SettingRowKey =
   | 'language'
@@ -240,7 +238,7 @@ export interface SettingsScreenProps {
   onPressShare?: () => void;
 }
 
-export type JapModeTabKey = 'manual' | 'mala' | "automatic";
+export type JapModeTabKey = 'manual' | 'mala' | 'automatic';
 
 export interface ModeTabItem {
   key: JapModeTabKey;
@@ -255,22 +253,7 @@ export interface ModeTabBarProps {
   onChangeTab: (tab: JapModeTabKey) => void;
 }
 
-export const modeTabs: ReadonlyArray<ModeTabItem> = useMemo(
-  () => [
-    {
-      key: 'manual',
-      label: t('japCounter.manual', { defaultValue: 'मैनुअल' }),
-    },
-    {
-      key: 'mala',
-      label: t('japCounter.malaMode', { defaultValue: 'माला मोड' }),
-    },
-  ],
-  [t],
-);
-
-
-export type CounterMode = 'manual' | 'mala';
+export type CounterMode = 'manual' | 'automatic' | 'mala';
 
 export interface PersistedJapState {
   mode: CounterMode;
@@ -289,6 +272,7 @@ export interface CircularStepButtonProps {
   onPress: () => void;
   disabled?: boolean;
 }
+
 export interface JapStatsRowProps {
   palette: AppColors;
   language: string;
@@ -296,6 +280,7 @@ export interface JapStatsRowProps {
   completedRounds: number;
   totalMalas: number;
 }
+
 export interface MalaModeSectionProps {
   palette: AppColors;
   language: string;
@@ -308,7 +293,6 @@ export interface MalaModeSectionProps {
   onToggleVibration: () => void;
 }
 
-
 export interface FloatingBurst {
   color: string;
   offsetX: number;
@@ -316,22 +300,23 @@ export interface FloatingBurst {
   endY: number;
 }
 
+
+export type MalaRingExternalProps = MalaRingProps;
+
 export interface MalaRingProps {
   palette: AppColors;
   language: string;
   count: number;
   targetCount: number;
-  totalBeads: number;
-  isMalaTapEnabled: boolean;
-  radhaAccentText: string;
-  hintText: string;
-  floatingText: string;
-  burst: FloatingBurst;
-  animatedOpacity: Animated.AnimatedInterpolation<number>;
-  animatedTranslateY: Animated.AnimatedInterpolation<number>;
-  animatedScale: Animated.AnimatedInterpolation<number>;
+  totalBeads?: number;
+  isMalaTapEnabled?: boolean;
+  radhaAccentText?: string;
+  hintText?: string;
+  floatingText?: string;
+  burst?: number | FloatingBurst;
+  animatedOpacity?: Animated.Value | Animated.AnimatedInterpolation<number>;
+  animatedTranslateY?: Animated.Value | Animated.AnimatedInterpolation<number>;
+  animatedScale?: Animated.Value | Animated.AnimatedInterpolation<number>;
   centerImage?: number | null;
-  onPressRing: () => void;
+  onPressRing?: () => void;
 }
-
-export type MalaRingExternalProps = MalaRingProps;

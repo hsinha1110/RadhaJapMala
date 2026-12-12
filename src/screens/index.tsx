@@ -7,3 +7,4 @@ export { default as BhaktiDiary } from '@/screens/main/BhaktiDiary/BhaktiDiary'
 export { default as JapCounter } from '@/screens/main/JapCounter/JapCounter'
 export { default as Mantra } from '@/screens/main/Mantra/Mantra'
 export { default as Home } from "@/screens/main/Home/Home"
+export { default as MalaMode } from "@/screens/main/MalaMode/MalaMode"

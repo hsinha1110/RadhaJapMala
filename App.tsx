@@ -14,22 +14,42 @@ import { getSavedLanguage } from '@/utils/languageStorage';
 const App = () => {
   const [isReady, setIsReady] = useState(false);
   const [activeLang, setActiveLang] = useState<string>(
-    i18n.resolvedLanguage || i18n.language || 'hi',
+    (i18n.resolvedLanguage || i18n.language || 'hi').split('-')[0],
   );
   const styles = useAppStyles();
 
   useEffect(() => {
     let isMounted = true;
 
+    const handleLanguageChanged = (lng: string) => {
+      const cleanLang = (lng || 'hi').split('-')[0];
+      if (isMounted) {
+        setActiveLang(cleanLang);
+      }
+    };
+
+    i18n.on('languageChanged', handleLanguageChanged);
+
     const initializeApp = async () => {
       try {
-        await initLanguage();
         const savedLang = await getSavedLanguage();
-        if (savedLang && savedLang !== i18n.language) {
-          await i18n.changeLanguage(savedLang);
+        const normalizedSaved = savedLang ? savedLang.split('-')[0] : null;
+
+        await initLanguage();
+
+        if (normalizedSaved && i18n.language !== normalizedSaved) {
+          await i18n.changeLanguage(normalizedSaved);
         }
+
+        const resolved = (
+          normalizedSaved ||
+          i18n.resolvedLanguage ||
+          i18n.language ||
+          'hi'
+        ).split('-')[0];
+
         if (isMounted) {
-          setActiveLang(i18n.resolvedLanguage || i18n.language || 'hi');
+          setActiveLang(resolved);
         }
       } catch (error) {
         console.log('App initialization error:', error);
@@ -40,14 +60,7 @@ const App = () => {
       }
     };
 
-    const handleLanguageChanged = (lng: string) => {
-      if (isMounted) {
-        setActiveLang(lng);
-      }
-    };
-
-    i18n.on('languageChanged', handleLanguageChanged);
-    initializeApp();
+    void initializeApp();
 
     return () => {
       isMounted = false;
@@ -57,12 +70,12 @@ const App = () => {
 
   const navigationTree = useMemo(
     () => (
-      <NavigationContainer key={activeLang}>
+      <NavigationContainer>
         <StatusBar barStyle="dark-content" />
         <MainStack />
       </NavigationContainer>
     ),
-    [activeLang],
+    [],
   );
 
   if (!isReady) {

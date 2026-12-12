@@ -88,5 +88,14 @@
     "aboutUs": "About Us",
     "shareApp": "Share App",
     "shareMessage": "Radha Naam Jap Counter — Devotional app for daily naam jap, mantras, and aartis."
+  },
+  "malaMode": {
+    "title": "Mala Mode",
+    "tapHint": "Tap on the Rudraksha mala",
+    "completedMalas": "Completed Malas",
+    "totalJap": "Total Jap",
+    "soundLabel": "Sound",
+    "vibrationLabel": "Vibration",
+    "reset": "Reset"
   }
 }

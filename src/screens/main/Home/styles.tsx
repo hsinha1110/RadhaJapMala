@@ -85,18 +85,18 @@ const useHomeStyles = (language: string, theme: ThemeType = 'light') => {
         flexGrow: 1,
         paddingHorizontal: scale(16),
         paddingTop: verticalScale(8),
-        paddingBottom: verticalScale(24),
+        paddingBottom: verticalScale(20),
       },
 
       welcomeText: {
         fontFamily: mediumFont,
-        fontSize: moderateScale(18),
+        fontSize: moderateScale(17),
         color: palette.primary,
       },
 
       dateRow: {
-        paddingTop: moderateScale(12),
-        paddingBottom: moderateScale(6),
+        paddingTop: verticalScale(2),
+        paddingBottom: verticalScale(6),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -104,92 +104,84 @@ const useHomeStyles = (language: string, theme: ThemeType = 'light') => {
 
       dateText: {
         fontFamily: mediumFont,
-        fontSize: moderateScale(isIndic ? 15 : 14),
-        color: palette.charcoalDark,
+        fontSize: moderateScale(isIndic ? 13.5 : 13),
+        color: palette.gray600,
         letterSpacing: isIndic ? 0 : 0.2,
-        lineHeight: moderateScale(isIndic ? 22 : 20),
+        lineHeight: moderateScale(isIndic ? 19 : 17),
+        marginBottom: verticalScale(6),
       },
 
       quickActionsGrid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         justifyContent: 'space-between',
-        marginTop: verticalScale(14),
-        rowGap: moderateScale(10),
-        columnGap: moderateScale(8),
+        alignItems: 'stretch',
+        marginTop: verticalScale(10),
+        rowGap: verticalScale(8),
       },
 
+      /* Row 1: 3 equal cards */
       quickActionCard: {
-        width: '31.5%',
+        width: '31.8%',
         backgroundColor: palette.gray50,
-        borderWidth: 1.2,
+        borderWidth: 1.1,
         borderColor: palette.secondary,
-        borderRadius: moderateScale(14),
-        paddingVertical: verticalScale(14),
+        borderRadius: moderateScale(12),
+        paddingVertical: verticalScale(9),
         paddingHorizontal: scale(6),
         alignItems: 'center',
         justifyContent: 'center',
         shadowColor: palette.charcoalDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.06,
-        shadowRadius: 5,
-        elevation: 2,
+        shadowOffset: { width: 0, height: 1.5 },
+        shadowOpacity: 0.05,
+        shadowRadius: 4,
+        elevation: 1.5,
       },
 
-      quickActionCardFull: {
-        width: '100%',
-        flexDirection: 'row',
-        paddingVertical: verticalScale(13),
-        paddingHorizontal: scale(16),
-        justifyContent: 'center',
-        alignItems: 'center',
+      /* Row 2: last 2 cards in 1 row with equal width */
+      quickActionCardBottomPair: {
+        width: '48.8%',
+        paddingVertical: verticalScale(10),
+        paddingHorizontal: scale(10),
       },
 
       quickActionIconBox: {
+        width: moderateScale(34),
+        height: moderateScale(34),
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: verticalScale(5),
-      },
-
-      quickActionIconBoxFull: {
-        marginBottom: 0,
-        marginRight: scale(8),
+        marginBottom: verticalScale(4),
       },
 
       quickActionLabel: {
         fontFamily: semiBoldFont,
-        fontSize: moderateScale(isIndic ? 13 : 12.5),
-        lineHeight: moderateScale(isIndic ? 18 : 17),
+        fontSize: moderateScale(isIndic ? 12 : 11.5),
+        lineHeight: moderateScale(isIndic ? 17 : 16),
         color: palette.charcoalDark,
         textAlign: 'center',
       },
 
-      quickActionLabelFull: {
-        fontSize: moderateScale(isIndic ? 14 : 13.5),
-        lineHeight: moderateScale(isIndic ? 20 : 19),
-      },
-
       summaryCard: {
-        marginTop: verticalScale(14),
+        marginTop: verticalScale(10),
         backgroundColor: palette.gray50,
-        borderWidth: 1.2,
+        borderWidth: 1.1,
         borderColor: palette.secondary,
-        borderRadius: moderateScale(16),
-        paddingVertical: verticalScale(14),
-        paddingHorizontal: scale(14),
+        borderRadius: moderateScale(14),
+        paddingVertical: verticalScale(10),
+        paddingHorizontal: scale(12),
         shadowColor: palette.charcoalDark,
-        shadowOffset: { width: 0, height: 2 },
+        shadowOffset: { width: 0, height: 1.5 },
         shadowOpacity: 0.05,
-        shadowRadius: 5,
-        elevation: 2,
+        shadowRadius: 4,
+        elevation: 1.5,
       },
 
       summaryTitle: {
         fontFamily: semiBoldFont,
-        fontSize: moderateScale(isIndic ? 14 : 13),
-        lineHeight: moderateScale(isIndic ? 20 : 18),
+        fontSize: moderateScale(isIndic ? 13.5 : 12.5),
+        lineHeight: moderateScale(isIndic ? 19 : 17),
         color: palette.charcoalDark,
-        marginBottom: verticalScale(10),
+        marginBottom: verticalScale(8),
       },
 
       summaryRow: {
@@ -205,29 +197,29 @@ const useHomeStyles = (language: string, theme: ThemeType = 'light') => {
 
       summaryValue: {
         fontFamily: semiBoldFont,
-        fontSize: moderateScale(17),
-        lineHeight: moderateScale(22),
+        fontSize: moderateScale(16),
+        lineHeight: moderateScale(20),
         color: palette.headerBadgeIcon,
       },
 
       summaryLabel: {
         fontFamily: regularFont,
-        fontSize: moderateScale(isIndic ? 12.5 : 12),
-        lineHeight: moderateScale(isIndic ? 17 : 16),
+        fontSize: moderateScale(isIndic ? 12 : 11.5),
+        lineHeight: moderateScale(isIndic ? 16 : 15),
         color: palette.gray600,
-        marginTop: verticalScale(2),
+        marginTop: verticalScale(1),
       },
 
       summaryDivider: {
         width: 1,
-        height: verticalScale(28),
+        height: verticalScale(24),
         backgroundColor: palette.secondary,
       },
 
       bodyText: {
         fontFamily: regularFont,
-        fontSize: moderateScale(isIndic ? 14 : 13),
-        lineHeight: moderateScale(isIndic ? 20 : 18),
+        fontSize: moderateScale(isIndic ? 13.5 : 12.5),
+        lineHeight: moderateScale(isIndic ? 19 : 17),
         color: palette.textSecondary,
       },
     });

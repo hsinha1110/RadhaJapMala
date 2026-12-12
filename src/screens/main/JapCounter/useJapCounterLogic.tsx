@@ -24,7 +24,7 @@ import {
 const AUTO_JAP_INTERVAL_MS = 1200;
 
 const isAutomaticMode = (currentMode: CounterMode): boolean =>
-    currentMode === ('automatic' as CounterMode) || currentMode === 'mala';
+    currentMode === 'automatic';
 
 const isValidCounterMode = (value: unknown): value is CounterMode =>
     value === 'manual' || value === 'mala' || value === 'automatic';
@@ -33,9 +33,13 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
     const { t } = useTranslation();
     const navigation = useNavigation();
 
-    const [mode, setMode] = useState<CounterMode>(DEFAULT_STATE.mode);
+    const [mode, setMode] = useState<CounterMode>(
+        DEFAULT_STATE.mode === 'automatic' ? 'automatic' : 'manual',
+    );
     const [count, setCount] = useState<number>(DEFAULT_STATE.count);
-    const [targetCount] = useState<number>(DEFAULT_STATE.targetCount);
+    const [targetCount] = useState<number>(
+        DEFAULT_STATE.targetCount > 0 ? DEFAULT_STATE.targetCount : 108,
+    );
     const [completedRounds, setCompletedRounds] = useState<number>(DEFAULT_STATE.completedRounds);
     const [totalMalas, setTotalMalas] = useState<number>(DEFAULT_STATE.totalMalas);
     const [soundEnabled, setSoundEnabled] = useState<boolean>(DEFAULT_STATE.soundEnabled);
@@ -55,6 +59,7 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
     const ttsRef = useRef<TtsModule | null>(null);
     const floatAnim = useRef(new Animated.Value(0)).current;
 
+    const effectiveTarget = targetCount > 0 ? targetCount : 108;
     const spokenNaam = useMemo(() => t('japCounter.spokenNaam', { defaultValue: 'राधा' }), [t]);
     const colorPool = useMemo(
         () =>
@@ -117,8 +122,12 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
             .then(raw => {
                 if (!raw || !mounted) return;
                 const p = JSON.parse(raw) as Partial<PersistedJapState>;
-                if (isValidCounterMode(p.mode)) setMode(p.mode);
-                if (typeof p.count === 'number' && p.count >= 0) setCount(p.count);
+                if (isValidCounterMode(p.mode)) {
+                    setMode(p.mode === 'automatic' ? 'automatic' : 'manual');
+                }
+                if (typeof p.count === 'number' && p.count >= 0) {
+                    setCount(Math.min(p.count, effectiveTarget - 1));
+                }
                 if (typeof p.completedRounds === 'number' && p.completedRounds >= 0) {
                     setCompletedRounds(p.completedRounds);
                 }
@@ -135,14 +144,14 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         return () => {
             mounted = false;
         };
-    }, []);
+    }, [effectiveTarget]);
 
     useEffect(() => {
         if (!isHydrated) return;
         const payload: PersistedJapState = {
             mode,
             count,
-            targetCount,
+            targetCount: effectiveTarget,
             completedRounds,
             totalMalas,
             soundEnabled,
@@ -150,16 +159,22 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         };
         const timer = setTimeout(() => {
             AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload)).catch(() => { });
-            saveMalaProgress({ count, targetCount, completedRounds, totalMalas }).catch(() => { });
+            saveMalaProgress({
+                count,
+                targetCount: effectiveTarget,
+                completedRounds,
+                totalMalas,
+            }).catch(() => { });
         }, 120);
         return () => clearTimeout(timer);
-    }, [isHydrated, mode, count, targetCount, completedRounds, totalMalas, soundEnabled, vibrationEnabled]);
+    }, [isHydrated, mode, count, effectiveTarget, completedRounds, totalMalas, soundEnabled, vibrationEnabled]);
 
     useEffect(() => {
         if (!isAutomaticMode(mode) && isAutoRunning) {
             setIsAutoRunning(false);
+            stopAllFeedback();
         }
-    }, [mode, isAutoRunning]);
+    }, [mode, isAutoRunning, stopAllFeedback]);
 
     useEffect(
         () => () => {
@@ -196,27 +211,26 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
     }, [colorPool, floatAnim]);
 
     const handleIncrement = useCallback(() => {
-        const next = count + 1;
-        if (next >= targetCount) {
-            setCount(0);
-            setCompletedRounds(r => r + 1);
-            setTotalMalas(m => m + 1);
-        } else {
-            setCount(next);
-        }
+        setCount(prevCount => {
+            const nextCount = prevCount + 1;
+            if (nextCount >= effectiveTarget) {
+                setCompletedRounds(r => r + 1);
+                setTotalMalas(m => m + 1);
+                return 0;
+            }
+            return nextCount;
+        });
 
         triggerFloating();
 
         if (soundEnabled && ttsRef.current) {
             try {
-                ttsRef.current.stop?.(true);
                 ttsRef.current.speak(spokenNaam);
             } catch { }
         }
 
         if (vibrationEnabled) startJapVibration();
-        else stopJapVibration();
-    }, [count, targetCount, triggerFloating, soundEnabled, vibrationEnabled, spokenNaam]);
+    }, [effectiveTarget, triggerFloating, soundEnabled, vibrationEnabled, spokenNaam]);
 
     useEffect(() => {
         if (!isAutomaticMode(mode) || !isAutoRunning) {
@@ -249,8 +263,7 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
                 setMode('manual');
                 return;
             }
-            const autoTargetMode = 'mala' as CounterMode;
-            setMode(autoTargetMode);
+            setMode('automatic');
             setIsAutoRunning(true);
         },
         [stopAllFeedback],
@@ -258,15 +271,15 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
 
     const handleDecrement = useCallback(() => {
         if (count > 0) {
-            setCount(count - 1);
+            setCount(prev => Math.max(0, prev - 1));
             return;
         }
         if (completedRounds > 0) {
             setCompletedRounds(r => Math.max(0, r - 1));
             setTotalMalas(m => Math.max(0, m - 1));
-            setCount(Math.max(0, targetCount - 1));
+            setCount(Math.max(0, effectiveTarget - 1));
         }
-    }, [count, completedRounds, targetCount]);
+    }, [count, completedRounds, effectiveTarget]);
 
     const handleReset = useCallback(() => {
         setIsAutoRunning(false);
@@ -339,7 +352,7 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         setMode,
         handleSelectMode,
         count,
-        targetCount,
+        targetCount: effectiveTarget,
         completedRounds,
         totalMalas,
         TOTAL_BEADS,
