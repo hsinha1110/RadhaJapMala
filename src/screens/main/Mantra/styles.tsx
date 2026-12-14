@@ -159,7 +159,7 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         fontSize: moderateScale(isIndic ? 16 : 15),
         lineHeight: moderateScale(isIndic ? 24 : 22),
         color: palette.text,
-        marginTop: verticalScale(12),
+        marginVertical: verticalScale(10),
         includeFontPadding: false,
       },
 

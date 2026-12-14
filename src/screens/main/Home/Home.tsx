@@ -362,6 +362,16 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       }
 
       if (
+        targetRoute === 'Aartiyaan' ||
+        targetRoute === 'Aarti' ||
+        targetRoute === 'Aartis' ||
+        targetRoute === 'AartisTab'
+      ) {
+        drawerNav.navigate('Home', { screen: 'AartisTab' });
+        return;
+      }
+
+      if (
         targetRoute === 'JapCounter' ||
         targetRoute === 'MalaMode' ||
         BOTTOM_TAB_ROUTES.has(targetRoute)
