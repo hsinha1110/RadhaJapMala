@@ -46,8 +46,6 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
     switch (name) {
         case 'jap':
         case 'japCounter':
-        case 'mala':
-        case 'malaMode':
             return (
                 <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
                     <Circle
@@ -66,6 +64,36 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
                             fill={i === 0 ? palette.primary : strokeColor}
                         />
                     ))}
+                </Svg>
+            );
+
+        case 'mala':
+        case 'malaMode':
+            return (
+                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                    <Circle
+                        cx="12"
+                        cy="12.5"
+                        r="8"
+                        stroke={strokeColor}
+                        strokeWidth={1.75}
+                        fill={palette.accent}
+                    />
+                    <Circle
+                        cx="12"
+                        cy="12.5"
+                        r="4.2"
+                        stroke={strokeColor}
+                        strokeWidth={1.45}
+                        strokeDasharray="2.2 2.2"
+                    />
+                    <Circle cx="12" cy="12.5" r="1.6" fill={palette.primary} />
+                    <Path
+                        d="M12 2.8V4.6"
+                        stroke={palette.primary}
+                        strokeWidth={1.85}
+                        strokeLinecap="round"
+                    />
                 </Svg>
             );
 

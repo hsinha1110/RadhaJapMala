@@ -1,5 +1,6 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -11,6 +12,7 @@ import JapStatsRow from '@/components/JapStatsRow/JapStatsRow';
 import CircularStepButton from '@/components/CircularStepButton/CircularStepButton';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import {
+    BottomTabParamList,
     CounterMode,
     JapModeTabKey,
     MalaRingProps,
@@ -19,14 +21,86 @@ import {
 import { useJapCounterLogic } from './useJapCounterLogic';
 import useJapCounterStyles from './styles';
 
+type LocalizedMap = {
+    hi: string;
+    en: string;
+    mr: string;
+    gu: string;
+    bn: string;
+    ta: string;
+};
+
 const isAutomaticMode = (mode: CounterMode): boolean => mode === 'automatic';
+
+const pickByLang = (baseLang: string, map: LocalizedMap): string => {
+    switch (baseLang) {
+        case 'en':
+            return map.en;
+        case 'mr':
+            return map.mr;
+        case 'gu':
+            return map.gu;
+        case 'bn':
+            return map.bn;
+        case 'ta':
+            return map.ta;
+        case 'hi':
+        default:
+            return map.hi;
+    }
+};
 
 const JapCounter: React.FC = () => {
     const { t, i18n } = useTranslation();
+    const navigation = useNavigation();
     const colorScheme = useColorScheme();
     const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
     const palette: AppColors = Colors[theme] ?? Colors.light;
-    const language = i18n.resolvedLanguage || i18n.language || 'hi';
+
+    const [language, setLanguage] = useState<string>(
+        i18n.resolvedLanguage || i18n.language || 'hi',
+    );
+
+    useEffect(() => {
+        const syncLanguage = (lng?: string) => {
+            setLanguage(lng || i18n.resolvedLanguage || i18n.language || 'hi');
+        };
+
+        syncLanguage();
+        i18n.on('languageChanged', syncLanguage);
+
+        return () => {
+            i18n.off('languageChanged', syncLanguage);
+        };
+    }, [i18n]);
+
+    const baseLang = useMemo(
+        () => (language || 'hi').split('-')[0].toLowerCase(),
+        [language],
+    );
+
+    const getText = useCallback(
+        (key: string, map: LocalizedMap): string => {
+            const fallback = pickByLang(baseLang, map);
+            const translated = t(key, {
+                lng: language,
+                defaultValue: fallback,
+            });
+
+            if (
+                baseLang !== 'hi' &&
+                map.hi &&
+                translated === map.hi &&
+                fallback !== map.hi
+            ) {
+                return fallback;
+            }
+
+            return translated || fallback;
+        },
+        [t, language, baseLang],
+    );
+
     const styles = useJapCounterStyles(palette, language);
     const logic = useJapCounterLogic(palette, language);
 
@@ -66,32 +140,136 @@ const JapCounter: React.FC = () => {
         handleDecrement();
     }, [handleDecrement]);
 
+    const handleAutoActionPress = useCallback(() => {
+        if (isAutoRunning) {
+            pauseAutoJap();
+        } else {
+            resumeAutoJap();
+        }
+    }, [isAutoRunning, pauseAutoJap, resumeAutoJap]);
+
+    const handleNavigateToMantra = useCallback(() => {
+        if (isAutoRunning) {
+            pauseAutoJap();
+        }
+        const nav = navigation as {
+            navigate: (routeName: keyof BottomTabParamList) => void;
+            getParent?: () =>
+                | { navigate: (routeName: keyof BottomTabParamList) => void }
+                | undefined;
+        };
+        const parentNav = nav.getParent?.();
+        if (parentNav) {
+            parentNav.navigate('Mantra');
+        } else {
+            nav.navigate('Mantra');
+        }
+    }, [navigation, isAutoRunning, pauseAutoJap]);
+
     const tabs = useMemo<ReadonlyArray<ModeTabItem>>(
         () => [
             {
                 key: 'manual',
-                label: t('japCounter.manual', { defaultValue: 'मैनुअल' }),
+                label: getText('japCounter.manual', {
+                    hi: 'मैनुअल',
+                    en: 'Manual',
+                    mr: 'मॅन्युअल',
+                    gu: 'મેન્યુઅલ',
+                    bn: 'ম্যানুয়াল',
+                    ta: 'கையேடு',
+                }),
             },
             {
                 key: 'automatic',
-                label: t('japCounter.automatic', { defaultValue: 'ऑटोमैटिक' }),
+                label: getText('japCounter.automatic', {
+                    hi: 'ऑटोमैटिक',
+                    en: 'Automatic',
+                    mr: 'ऑटोमॅटिक',
+                    gu: 'ઓટોમેટિક',
+                    bn: 'অটোমেটিক',
+                    ta: 'தானியங்கி',
+                }),
             },
         ],
-        [t],
+        [getText],
     );
 
     const activeTabKey: JapModeTabKey = automaticActive ? 'automatic' : 'manual';
 
-    const headerTitle = t('japCounter.title', { defaultValue: 'जप काउंटर' });
+    const headerTitle = getText('japCounter.title', {
+        hi: 'जप काउंटर',
+        en: 'Jap Counter',
+        mr: 'जप काउंटर',
+        gu: 'જપ કાઉન્ટર',
+        bn: 'জপ কাউন্টার',
+        ta: 'ஜெப கவுண்டர்',
+    });
 
     const ringHintText = useMemo(() => {
         if (!automaticActive) {
-            return t('japCounter.manualStepHint', { defaultValue: '+ / − से गिनें' });
+            return getText('japCounter.manualStepHint', {
+                hi: '+ / − से गिनें',
+                en: 'Count with + / −',
+                mr: '+ / − ने मोजा',
+                gu: '+ / − થી ગણો',
+                bn: '+ / − দিয়ে গুনুন',
+                ta: '+ / − கொண்டு எண்ணவும்',
+            });
         }
         return isAutoRunning
-            ? t('japCounter.autoRunningHint', { defaultValue: 'ऑटो जप जारी है...' })
-            : t('japCounter.autoPausedHint', { defaultValue: 'ऑटो जप रुका हुआ है' });
-    }, [automaticActive, isAutoRunning, t]);
+            ? getText('japCounter.autoRunningHint', {
+                hi: 'ऑटो जप जारी है...',
+                en: 'Auto jap running...',
+                mr: 'ऑटो जप सुरू आहे...',
+                gu: 'ઓટો જપ ચાલુ છે...',
+                bn: 'অটো জপ চলছে...',
+                ta: 'ஆட்டோ ஜெபம் நடக்கிறது...',
+            })
+            : getText('japCounter.autoPausedHint', {
+                hi: 'ऑटो जप रुका हुआ है',
+                en: 'Auto jap is paused',
+                mr: 'ऑटो जप थांबला आहे',
+                gu: 'ઓટો જપ બંધ છે',
+                bn: 'অটো জপ বন্ধ আছে',
+                ta: 'ஆட்டோ ஜெபம் நிறுத்தப்பட்டுள்ளது',
+            });
+    }, [automaticActive, isAutoRunning, getText]);
+
+    const resetLabel = getText('japCounter.reset', {
+        hi: 'रीसेट',
+        en: 'Reset',
+        mr: 'रीसेट',
+        gu: 'રીસેટ',
+        bn: 'রিসেট',
+        ta: 'மீட்டமை',
+    });
+
+    const autoActionLabel = isAutoRunning
+        ? getText('japCounter.pause', {
+            hi: 'रोकें',
+            en: 'Pause',
+            mr: 'थांबवा',
+            gu: 'રોકો',
+            bn: 'বিরতি দিন',
+            ta: 'நிறுத்து',
+        })
+        : getText('japCounter.resume', {
+            hi: 'फिर शुरू करें',
+            en: 'Resume',
+            mr: 'पुन्हा सुरू करा',
+            gu: 'ફરી શરૂ કરો',
+            bn: 'আবার শুরু করুন',
+            ta: 'மீண்டும் தொடங்கு',
+        });
+
+    const defaultMantraLabel = getText('japCounter.defaultMantra', {
+        hi: 'राधा',
+        en: 'Radha',
+        mr: 'राधा',
+        gu: 'રાધા',
+        bn: 'রাধে',
+        ta: 'ராதா',
+    });
 
     const handleChangeTab = useCallback(
         (key: JapModeTabKey) => {
@@ -110,11 +288,23 @@ const JapCounter: React.FC = () => {
             targetCount,
             totalBeads: TOTAL_BEADS,
             isMalaTapEnabled: !automaticActive,
-            radhaAccentText: t('japCounter.radhaAccent', {
-                defaultValue: 'राधे राधे',
+            radhaAccentText: getText('japCounter.radhaAccent', {
+                hi: 'राधे राधे',
+                en: 'Radhe Radhe',
+                mr: 'राधे राधे',
+                gu: 'રાધે રાધે',
+                bn: 'রাধে রাধে',
+                ta: 'ராதே ராதே',
             }),
             hintText: ringHintText,
-            floatingText: t('japCounter.floatingNaam', { defaultValue: 'राधा' }),
+            floatingText: getText('japCounter.floatingNaam', {
+                hi: 'राधा',
+                en: 'Radha',
+                mr: 'राधा',
+                gu: 'રાધા',
+                bn: 'রাধে',
+                ta: 'ராதா',
+            }),
             burst: burst ?? 0,
             animatedOpacity,
             animatedTranslateY,
@@ -128,7 +318,7 @@ const JapCounter: React.FC = () => {
             targetCount,
             TOTAL_BEADS,
             automaticActive,
-            t,
+            getText,
             ringHintText,
             burst,
             animatedOpacity,
@@ -177,7 +367,7 @@ const JapCounter: React.FC = () => {
                             />
                         </View>
                         <JapStatsRow
-                            key={`stats-${count}-${completedRounds}-${totalMalas}`}
+                            key={`stats-${count}-${completedRounds}-${totalMalas}-${language}`}
                             palette={palette}
                             language={language}
                             count={count}
@@ -185,7 +375,7 @@ const JapCounter: React.FC = () => {
                             totalMalas={totalMalas}
                         />
                         <PrimaryButton
-                            title={t('japCounter.reset', { defaultValue: 'रीसेट' })}
+                            title={resetLabel}
                             onPress={handleReset}
                             disabled={isResetDisabled}
                             buttonStyle={styles.resetButton}
@@ -197,9 +387,7 @@ const JapCounter: React.FC = () => {
                         <MalaModeSection
                             palette={palette}
                             language={language}
-                            mantraLabel={t('japCounter.defaultMantra', {
-                                defaultValue: 'राधा',
-                            })}
+                            mantraLabel={defaultMantraLabel}
                             soundEnabled={soundEnabled}
                             vibrationEnabled={vibrationEnabled}
                             ringProps={ringProps}
@@ -208,14 +396,8 @@ const JapCounter: React.FC = () => {
                             onToggleVibration={handleToggleVibration}
                         />
                         <PrimaryButton
-                            title={
-                                isAutoRunning
-                                    ? t('japCounter.pause', { defaultValue: 'रोकें' })
-                                    : t('japCounter.resume', {
-                                        defaultValue: 'फिर शुरू करें',
-                                    })
-                            }
-                            onPress={isAutoRunning ? pauseAutoJap : resumeAutoJap}
+                            title={autoActionLabel}
+                            onPress={handleAutoActionPress}
                             buttonStyle={styles.resetButton}
                             textStyle={styles.resetButtonText}
                         />

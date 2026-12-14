@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Colors } from '@/styles/colors';
+import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { scale, moderateScale, verticalScale } from '@/styles/scaling';
 import FontFamily from '@/styles/fontFamily';
 
 const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
 
-const useHomeStyles = (language: string) => {
-  return useMemo(() => {
-    const palette = Colors.light;
-    const baseLang = (language || 'hi').split('-')[0];
-    const isIndic = INDIC_LANGUAGES.includes(baseLang);
+const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
+  const palette: AppColors = Colors[theme] ?? Colors.light;
+  const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+  const isIndic = INDIC_LANGUAGES.includes(baseLang);
 
+  const fonts = useMemo(() => {
     const regularFont = (() => {
       switch (baseLang) {
         case 'hi':
@@ -64,169 +64,207 @@ const useHomeStyles = (language: string) => {
       }
     })();
 
+    return { regularFont, mediumFont, semiBoldFont };
+  }, [baseLang]);
+
+  const styles = useMemo(() => {
+    const { regularFont, mediumFont, semiBoldFont } = fonts;
+
     return StyleSheet.create({
       container: {
         flex: 1,
-        backgroundColor: palette.background,
+        backgroundColor: palette.white,
       },
 
       content: {
         flex: 1,
         paddingHorizontal: scale(16),
-        backgroundColor: palette.background,
+        backgroundColor: palette.white,
       },
 
       scrollContent: {
         flexGrow: 1,
         paddingHorizontal: scale(16),
-        paddingTop: verticalScale(8),
-        paddingBottom: verticalScale(24),
       },
 
-      welcomeText: {
-        fontFamily: mediumFont,
-        fontSize: moderateScale(18),
-        color: palette.primary,
+      listContent: {
+        padding: scale(16),
+        paddingBottom: verticalScale(32),
       },
 
-      dateRow: {
-        paddingTop: moderateScale(12),
-        paddingBottom: moderateScale(6),
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+      formCard: {
+        marginBottom: verticalScale(14),
       },
 
-      dateText: {
-        fontFamily: mediumFont,
-        fontSize: moderateScale(isIndic ? 15 : 14),
-        color: palette.charcoalDark,
-        letterSpacing: isIndic ? 0 : 0.2,
-        lineHeight: moderateScale(isIndic ? 22 : 20),
-      },
-
-      quickActionsGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        marginTop: verticalScale(14),
-        rowGap: moderateScale(10),
-        columnGap: moderateScale(8),
-      },
-
-      quickActionCard: {
-        width: '31.5%',
-        backgroundColor: palette.gray50,
-        borderWidth: 1.2,
-        borderColor: palette.secondary,
-        borderRadius: moderateScale(14),
-        paddingVertical: verticalScale(14),
-        paddingHorizontal: scale(6),
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: palette.charcoalDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.06,
-        shadowRadius: 5,
-        elevation: 2,
-      },
-
-      quickActionCardFull: {
-        width: '100%',
-        flexDirection: 'row',
-        paddingVertical: verticalScale(13),
-        paddingHorizontal: scale(16),
-        justifyContent: 'center',
-        alignItems: 'center',
-      },
-
-      quickActionIconBox: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: verticalScale(5),
-      },
-
-      quickActionIconBoxFull: {
-        marginBottom: 0,
-        marginRight: scale(8),
-      },
-
-      quickActionLabel: {
-        fontFamily: semiBoldFont,
-        fontSize: moderateScale(isIndic ? 13 : 12.5),
-        lineHeight: moderateScale(isIndic ? 18 : 17),
-        color: palette.charcoalDark,
-        textAlign: 'center',
-      },
-
-      quickActionLabelFull: {
-        fontSize: moderateScale(isIndic ? 14 : 13.5),
-        lineHeight: moderateScale(isIndic ? 20 : 19),
-      },
-
-      summaryCard: {
-        marginTop: verticalScale(14),
-        backgroundColor: palette.gray50,
-        borderWidth: 1.2,
-        borderColor: palette.secondary,
-        borderRadius: moderateScale(16),
-        paddingVertical: verticalScale(14),
+      input: {
+        backgroundColor: palette.inputBackground,
+        borderWidth: 1,
+        borderColor: palette.inputBorder,
+        borderRadius: moderateScale(12),
         paddingHorizontal: scale(14),
-        shadowColor: palette.charcoalDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 5,
-        elevation: 2,
+        paddingVertical: verticalScale(12),
+        fontFamily: regularFont,
+        fontSize: moderateScale(isIndic ? 15 : 14.5),
+        lineHeight: moderateScale(isIndic ? 22 : 20),
+        color: palette.inputText,
+        marginBottom: verticalScale(12),
+        includeFontPadding: false,
       },
 
-      summaryTitle: {
+      sectionLabel: {
+        fontFamily: mediumFont,
+        fontSize: moderateScale(isIndic ? 14 : 13.5),
+        lineHeight: moderateScale(isIndic ? 21 : 19),
+        color: palette.text,
+        marginBottom: verticalScale(10),
+        includeFontPadding: false,
+      },
+
+      colorRow: {
+        flexDirection: 'row',
+        gap: scale(14),
+        marginBottom: verticalScale(16),
+      },
+
+      colorDot: {
+        width: scale(38),
+        height: scale(38),
+        borderRadius: scale(19),
+      },
+
+      colorDotSelected: {
+        borderWidth: 3,
+        borderColor: palette.primary,
+      },
+
+      saveButton: {
+        backgroundColor: palette.buttonPrimary,
+        borderRadius: moderateScale(12),
+        paddingVertical: verticalScale(14),
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: verticalScale(20),
+      },
+
+      saveButtonText: {
         fontFamily: semiBoldFont,
-        fontSize: moderateScale(isIndic ? 14 : 13),
-        lineHeight: moderateScale(isIndic ? 20 : 18),
-        color: palette.charcoalDark,
+        fontSize: moderateScale(isIndic ? 16 : 15),
+        lineHeight: moderateScale(isIndic ? 23 : 21),
+        color: palette.white,
+        includeFontPadding: false,
+      },
+
+      listTitle: {
+        fontFamily: semiBoldFont,
+        fontSize: moderateScale(isIndic ? 16 : 15),
+        lineHeight: moderateScale(isIndic ? 24 : 22),
+        color: palette.text,
+        marginTop: verticalScale(12),
+        includeFontPadding: false,
+      },
+
+      mantraCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: palette.cardBg,
+        borderWidth: 1,
+        borderColor: palette.cardBorder,
+        borderRadius: moderateScale(14),
+        padding: scale(12),
         marginBottom: verticalScale(10),
       },
 
-      summaryRow: {
+      mantraCardActive: {
+        borderColor: palette.primary,
+        borderWidth: 1.5,
+        backgroundColor: palette.surface,
+      },
+
+      mantraLeft: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-      },
-
-      summaryItem: {
         flex: 1,
+        marginRight: scale(10),
+      },
+
+      mantraTextWrap: {
+        flex: 1,
+      },
+
+      badgeCircle: {
+        width: scale(36),
+        height: scale(36),
+        borderRadius: scale(18),
         alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: scale(12),
       },
 
-      summaryValue: {
+      badgeOm: {
         fontFamily: semiBoldFont,
-        fontSize: moderateScale(17),
+        color: palette.textPrimary,
+        fontSize: moderateScale(16),
         lineHeight: moderateScale(22),
-        color: palette.headerBadgeIcon,
+        includeFontPadding: false,
       },
 
-      summaryLabel: {
+      mantraName: {
+        fontFamily: semiBoldFont,
+        fontSize: moderateScale(isIndic ? 16 : 15),
+        lineHeight: moderateScale(isIndic ? 23 : 21),
+        color: palette.text,
+        includeFontPadding: false,
+      },
+
+      mantraSub: {
         fontFamily: regularFont,
         fontSize: moderateScale(isIndic ? 12.5 : 12),
-        lineHeight: moderateScale(isIndic ? 17 : 16),
-        color: palette.gray600,
+        lineHeight: moderateScale(isIndic ? 18 : 17),
+        color: palette.textSecondary,
         marginTop: verticalScale(2),
+        includeFontPadding: false,
       },
 
-      summaryDivider: {
-        width: 1,
-        height: verticalScale(28),
-        backgroundColor: palette.secondary,
+      selectPill: {
+        fontFamily: semiBoldFont,
+        color: palette.primary,
+        fontSize: moderateScale(isIndic ? 13.5 : 13),
+        lineHeight: moderateScale(18),
+        includeFontPadding: false,
+      },
+
+      titleText: {
+        fontFamily: semiBoldFont,
+        fontSize: moderateScale(isIndic ? 16 : 15),
+        lineHeight: moderateScale(isIndic ? 24 : 22),
+        color: palette.text,
+        includeFontPadding: false,
+      },
+
+      subtitleText: {
+        fontFamily: mediumFont,
+        fontSize: moderateScale(isIndic ? 14 : 13.5),
+        lineHeight: moderateScale(isIndic ? 21 : 19),
+        color: palette.textSecondary,
+        includeFontPadding: false,
       },
 
       bodyText: {
         fontFamily: regularFont,
         fontSize: moderateScale(isIndic ? 14 : 13),
-        lineHeight: moderateScale(isIndic ? 20 : 18),
+        lineHeight: moderateScale(isIndic ? 21 : 19),
         color: palette.textSecondary,
+        includeFontPadding: false,
+      },
+      saveButtonWrap: {
+        width: '100%',
+        marginTop: verticalScale(4),
       },
     });
-  }, [language]);
+  }, [fonts, palette, isIndic]);
+
+  return styles;
 };
 
-export default useHomeStyles;
+export default useMantraStyles;

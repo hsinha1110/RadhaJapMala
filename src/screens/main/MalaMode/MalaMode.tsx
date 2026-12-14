@@ -7,7 +7,7 @@ import React, {
     useState,
 } from 'react';
 import { Animated, Text, View, useColorScheme } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -24,6 +24,35 @@ import RudrakshaRing from '@/components/RudrakshaRing/RudrakshaRing';
 import MalaStatsRow from '@/components/MalaStatsRow/MalaStatsRow';
 import MalaControlsRow from '@/components/MalaControlsRow/MalaControlsRow';
 import { startJapVibration, stopJapVibration } from '@/utils/japFeedback';
+import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
+import { BottomTabParamList } from '@/navigation/types';
+import {
+    DEFAULT_MANTRA_PROGRESS,
+    DEFAULT_MANTRAS,
+    getActiveMantra,
+    getLocalizedMantraName,
+    getMantraProgress,
+    MantraItem,
+    saveMantraProgress,
+} from '@/utils/mantraStorage';
+
+const ADD_MANTRA_LABELS: Record<string, string> = {
+    hi: 'मंत्र जोड़ें',
+    en: 'Add Mantra',
+    mr: 'मंत्र जोडा',
+    gu: 'મંત્ર ઉમેરો',
+    bn: 'মন্ত্র যোগ করুন',
+    ta: 'மந்திரத்தைச் சேர்க்கவும்',
+};
+
+const DEFAULT_RADHE_LABELS: Record<string, string> = {
+    hi: 'राधे राधे',
+    en: 'Radhe Radhe',
+    mr: 'राधे राधे',
+    gu: 'રાધે રાધે',
+    bn: 'রাধে রাধে',
+    ta: 'ராதே ராதே',
+};
 
 const MalaMode: React.FC = () => {
     const { t, i18n } = useTranslation();
@@ -35,6 +64,8 @@ const MalaMode: React.FC = () => {
     const [currentLang, setCurrentLang] = useState<string>(
         i18n.resolvedLanguage || i18n.language || 'hi',
     );
+    const [activeMantra, setActiveMantra] = useState<MantraItem | null>(null);
+    const [isMantraReady, setIsMantraReady] = useState<boolean>(false);
 
     useEffect(() => {
         const syncLang = (lng?: string) => {
@@ -51,7 +82,21 @@ const MalaMode: React.FC = () => {
 
     const baseLang = (currentLang || 'hi').split('-')[0].toLowerCase();
     const isEn = baseLang === 'en';
-    const styles = useMalaModeStyles(palette, currentLang);
+    const baseStyles = useMalaModeStyles(palette, currentLang);
+
+    const styles = useMemo(
+        () => ({
+            ...baseStyles,
+            belowLabel: {
+                ...baseStyles.belowLabel,
+                width: '100%' as const,
+                flexShrink: 1,
+                paddingHorizontal: 10,
+                overflow: 'visible' as const,
+            },
+        }),
+        [baseStyles],
+    );
 
     const [count, setCount] = useState<number>(DEFAULT_RUDRAKSHA_STATE.count);
     const [completedMalas, setCompletedMalas] = useState<number>(
@@ -76,6 +121,94 @@ const MalaMode: React.FC = () => {
     );
 
     const { speakNaam, stopSpeaking } = useMalaTts(currentLang);
+
+    const localizedDefaultLabel = useMemo(() => {
+        const fallback =
+            DEFAULT_RADHE_LABELS[baseLang] ?? DEFAULT_RADHE_LABELS.hi;
+        if (i18n.exists('japCounter.defaultMantra', { lng: currentLang })) {
+            const translated = t('japCounter.defaultMantra', {
+                lng: currentLang,
+                defaultValue: fallback,
+            });
+            if (translated && translated !== 'japCounter.defaultMantra') {
+                return translated;
+            }
+        }
+        return fallback;
+    }, [t, i18n, currentLang, baseLang]);
+
+    const resolvedMantraName = useMemo(() => {
+        if (!activeMantra) {
+            return localizedDefaultLabel;
+        }
+        if (activeMantra.isCustom) {
+            return activeMantra.name?.trim() || localizedDefaultLabel;
+        }
+        const matchedDefault = DEFAULT_MANTRAS.find(
+            d => d.id === activeMantra.id,
+        );
+        const sourceItem = matchedDefault
+            ? { ...matchedDefault, ...activeMantra }
+            : activeMantra;
+        return (
+            getLocalizedMantraName(sourceItem, currentLang) ||
+            localizedDefaultLabel
+        );
+    }, [activeMantra, currentLang, localizedDefaultLabel]);
+
+    const activeMantraKey = useMemo(() => {
+        return activeMantra?.id ? activeMantra.id : 'default::radhe-radhe';
+    }, [activeMantra?.id]);
+
+    const currentMantraKeyRef = useRef<string>(activeMantraKey);
+    const latestProgressRef = useRef({ count, completedMalas, totalJap });
+    latestProgressRef.current = { count, completedMalas, totalJap };
+
+    const syncMantraAndProgress = useCallback(async () => {
+        const prevKey = currentMantraKeyRef.current;
+        if (prevKey) {
+            await saveMantraProgress(prevKey, latestProgressRef.current);
+        }
+
+        const savedMantra = await getActiveMantra();
+        setActiveMantra(savedMantra);
+
+        const nextKey = savedMantra?.id ? savedMantra.id : 'default::radhe-radhe';
+        currentMantraKeyRef.current = nextKey;
+
+        const savedProgress = await getMantraProgress(nextKey);
+        setCount(savedProgress.count);
+        setCompletedMalas(savedProgress.completedMalas);
+        setTotalJap(savedProgress.totalJap);
+        setIsMantraReady(true);
+    }, []);
+
+    useFocusEffect(
+        useCallback(() => {
+            let isMounted = true;
+            (async () => {
+                await syncMantraAndProgress();
+                if (!isMounted) return;
+            })();
+
+            return () => {
+                isMounted = false;
+                void saveMantraProgress(
+                    currentMantraKeyRef.current,
+                    latestProgressRef.current,
+                );
+            };
+        }, [syncMantraAndProgress]),
+    );
+
+    useEffect(() => {
+        if (!isMantraReady || !activeMantraKey) return;
+        void saveMantraProgress(activeMantraKey, {
+            count,
+            completedMalas,
+            totalJap,
+        });
+    }, [isMantraReady, activeMantraKey, count, completedMalas, totalJap]);
 
     const triggerRadhaAnimation = useCallback(() => {
         animOpacity.stopAnimation();
@@ -119,9 +252,6 @@ const MalaMode: React.FC = () => {
     }, [animOpacity, animScale, animTranslateY]);
 
     const handleHydrate = useCallback((saved: StoredRudrakshaState) => {
-        setCount(saved.count);
-        setCompletedMalas(saved.completedMalas);
-        setTotalJap(saved.totalJap);
         setSoundEnabled(saved.soundEnabled);
         setVibrationEnabled(saved.vibrationEnabled);
     }, []);
@@ -135,26 +265,32 @@ const MalaMode: React.FC = () => {
         onHydrate: handleHydrate,
     });
 
-    const spokenNaam = useMemo(
-        () =>
-            t('japCounter.spokenNaam', {
-                lng: currentLang,
-                defaultValue: isEn ? 'Radha' : 'राधा',
-            }),
-        [t, currentLang, isEn],
-    );
+    const spokenNaam = resolvedMantraName;
+    const floatingNaam = resolvedMantraName;
 
-    const floatingNaam = useMemo(
-        () =>
-            t('japCounter.floatingNaam', {
-                lng: currentLang,
-                defaultValue: isEn ? 'Radha' : 'राधा',
-            }),
-        [t, currentLang, isEn],
-    );
+    const screenStrings = useMemo(() => {
+        const langFallbackAddMantra =
+            ADD_MANTRA_LABELS[baseLang] ?? ADD_MANTRA_LABELS.hi;
+        const hasMalaAddMantra = i18n.exists('malaMode.addMantra', {
+            lng: currentLang,
+        });
+        const hasJapAddMantra = i18n.exists('japCounter.addMantra', {
+            lng: currentLang,
+        });
 
-    const screenStrings = useMemo(
-        () => ({
+        const addMantraLabel = hasMalaAddMantra
+            ? t('malaMode.addMantra', {
+                lng: currentLang,
+                defaultValue: langFallbackAddMantra,
+            })
+            : hasJapAddMantra
+                ? t('japCounter.addMantra', {
+                    lng: currentLang,
+                    defaultValue: langFallbackAddMantra,
+                })
+                : langFallbackAddMantra;
+
+        return {
             headerTitle: t('japCounter.malaMode', {
                 lng: currentLang,
                 defaultValue: isEn ? 'Mala Mode' : 'माला मोड',
@@ -165,10 +301,7 @@ const MalaMode: React.FC = () => {
                     ? 'Tap on the Rudraksha mala'
                     : 'रुद्राक्ष माला पर टैप करें',
             }),
-            belowLabel: t('japCounter.radhaAccent', {
-                lng: currentLang,
-                defaultValue: isEn ? 'Radha' : 'राधा',
-            }),
+            belowLabel: resolvedMantraName,
             completedMalas: t('malaMode.completedMalas', {
                 lng: currentLang,
                 defaultValue: isEn ? 'Completed Malas' : 'पूर्ण माला',
@@ -189,8 +322,55 @@ const MalaMode: React.FC = () => {
                 lng: currentLang,
                 defaultValue: isEn ? 'Reset' : 'रीसेट',
             }),
+            addMantraLabel,
+        };
+    }, [
+        resolvedMantraName,
+        t,
+        i18n,
+        currentLang,
+        baseLang,
+        isEn,
+    ]);
+
+    const floatingColor = useMemo(
+        () => activeMantra?.themeColor || palette.primary,
+        [activeMantra?.themeColor, palette.primary],
+    );
+
+    const ringWrapperStyle = useMemo(
+        () => ({
+            position: 'relative' as const,
+            alignItems: 'center' as const,
+            width: '100%' as const,
         }),
-        [t, currentLang, isEn],
+        [],
+    );
+
+    const floatingContainerStyle = useMemo(
+        () => ({
+            position: 'absolute' as const,
+            top: 24,
+            alignSelf: 'center' as const,
+            opacity: animOpacity,
+            transform: [
+                { translateY: animTranslateY },
+                { scale: animScale },
+            ],
+        }),
+        [animOpacity, animTranslateY, animScale],
+    );
+
+    const floatingTextStyle = useMemo(
+        () => ({
+            fontSize: 22,
+            fontWeight: '700' as const,
+            color: floatingColor,
+            textShadowColor: 'rgba(0, 0, 0, 0.14)',
+            textShadowOffset: { width: 0, height: 1 },
+            textShadowRadius: 3,
+        }),
+        [floatingColor],
     );
 
     const handleRudrakshaTap = useCallback(() => {
@@ -229,12 +409,13 @@ const MalaMode: React.FC = () => {
     ]);
 
     const handleReset = useCallback(() => {
-        setCount(0);
-        setCompletedMalas(0);
-        setTotalJap(0);
+        setCount(DEFAULT_MANTRA_PROGRESS.count);
+        setCompletedMalas(DEFAULT_MANTRA_PROGRESS.completedMalas);
+        setTotalJap(DEFAULT_MANTRA_PROGRESS.totalJap);
+        void saveMantraProgress(activeMantraKey, DEFAULT_MANTRA_PROGRESS);
         stopSpeaking();
         stopJapVibration();
-    }, [stopSpeaking]);
+    }, [activeMantraKey, stopSpeaking]);
 
     const handleBackPress = useCallback(() => {
         stopSpeaking();
@@ -268,6 +449,15 @@ const MalaMode: React.FC = () => {
 
     const isResetDisabled = count === 0 && completedMalas === 0 && totalJap === 0;
 
+    const handleAddMantra = useCallback(() => {
+        stopSpeaking();
+        stopJapVibration();
+        void saveMantraProgress(activeMantraKey, latestProgressRef.current);
+        (navigation as { navigate: (name: keyof BottomTabParamList) => void }).navigate(
+            'MantrasTab',
+        );
+    }, [navigation, stopSpeaking, activeMantraKey]);
+
     return (
         <View style={styles.container}>
             <AppHeader
@@ -280,7 +470,7 @@ const MalaMode: React.FC = () => {
             />
 
             <View style={styles.scrollContent}>
-                <View style={{ position: 'relative', alignItems: 'center' }}>
+                <View style={ringWrapperStyle}>
                     <RudrakshaRing
                         count={count}
                         tapHint={screenStrings.tapHint}
@@ -293,29 +483,9 @@ const MalaMode: React.FC = () => {
                     <Animated.View
                         key={burstKey}
                         pointerEvents="none"
-                        style={{
-                            position: 'absolute',
-                            top: 24,
-                            alignSelf: 'center',
-                            opacity: animOpacity,
-                            transform: [
-                                { translateY: animTranslateY },
-                                { scale: animScale },
-                            ],
-                        }}
+                        style={floatingContainerStyle}
                     >
-                        <Text
-                            style={{
-                                fontSize: 22,
-                                fontWeight: '700',
-                                color: palette.primary,
-                                textShadowColor: 'rgba(0, 0, 0, 0.14)',
-                                textShadowOffset: { width: 0, height: 1 },
-                                textShadowRadius: 3,
-                            }}
-                        >
-                            {floatingNaam}
-                        </Text>
+                        <Text style={floatingTextStyle}>{floatingNaam}</Text>
                     </Animated.View>
                 </View>
 
@@ -339,6 +509,13 @@ const MalaMode: React.FC = () => {
                     onToggleSound={handleToggleSound}
                     onToggleVibration={handleToggleVibration}
                     onReset={handleReset}
+                />
+
+                <PrimaryButton
+                    title={screenStrings.addMantraLabel}
+                    onPress={handleAddMantra}
+                    buttonStyle={styles.resetButton}
+                    textStyle={styles.resetButtonText}
                 />
             </View>
         </View>

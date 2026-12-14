@@ -16,7 +16,14 @@ export const commonColors = {
   purpleSoft: '#B86CE0',
   purpleTint: '#E6C8F5',
   purpleWash: '#F7ECFC',
-
+  // Mantra Theme Swatches
+  mantraGold: '#F2C97D',
+  mantraEmerald: '#4CAF7A',
+  mantraViolet: '#7E57C2',
+  mantraCoral: '#E57373',
+  mantraSaffron: '#FF7043',
+  mantraIndigo: '#5C6BC0',
+  mantraCrimson: '#E53935',
   // Semantic Screen & Card Tokens
   creamBg: '#FFF9ED',
   cardBg: '#FFFDF7',

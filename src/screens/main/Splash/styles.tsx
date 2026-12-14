@@ -1,4 +1,3 @@
-
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -7,8 +6,12 @@ import FontFamily from '@/styles/fontFamily';
 import { moderateScale, verticalScale } from '@/styles/scaling';
 import { FontConfig } from '@/navigation/types';
 
+const INDIC_LANGS = ['hi', 'mr', 'gu', 'bn', 'ta'];
+
 const getLanguageFonts = (language: string): FontConfig => {
-  switch (language) {
+  const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+
+  switch (baseLang) {
     case 'hi':
     case 'mr':
       return {
@@ -51,6 +54,8 @@ const useRTLStyles = (
   const styles = useMemo(() => {
     const colors = Colors[theme];
     const fonts = getLanguageFonts(language);
+    const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+    const isIndic = INDIC_LANGS.includes(baseLang);
 
     return StyleSheet.create({
       container: {
@@ -61,14 +66,12 @@ const useRTLStyles = (
         backgroundColor: colors.white,
       },
 
-      // Logo
       logo: {
         width: moderateScale(150),
         height: moderateScale(150),
         marginBottom: verticalScale(24),
       },
 
-      // Horizontal Loader Background
       loaderTrack: {
         width: moderateScale(140),
         height: verticalScale(5),
@@ -78,7 +81,6 @@ const useRTLStyles = (
         marginBottom: verticalScale(18),
       },
 
-      // Animated Loader
       loaderBar: {
         width: moderateScale(40),
         height: '100%',
@@ -86,34 +88,38 @@ const useRTLStyles = (
         borderRadius: moderateScale(10),
       },
 
-      // Welcome Text
       welcomeText: {
         fontFamily: fonts.bold,
         fontSize: moderateScale(16),
+        lineHeight: moderateScale(isIndic ? 24 : 22),
         fontWeight: '700',
         color: colors.text,
         textAlign: isRTL ? 'right' : 'center',
         writingDirection: isRTL ? 'rtl' : 'ltr',
+        includeFontPadding: false,
       },
 
       title: {
         fontFamily: fonts.bold,
         fontSize: moderateScale(28),
+        lineHeight: moderateScale(isIndic ? 40 : 36),
         fontWeight: '700',
         color: colors.text,
         textAlign: isRTL ? 'right' : 'center',
         writingDirection: isRTL ? 'rtl' : 'ltr',
+        includeFontPadding: false,
       },
 
       subtitle: {
         fontFamily: fonts.regular,
         fontSize: moderateScale(15),
+        lineHeight: moderateScale(isIndic ? 24 : 21),
         marginTop: verticalScale(6),
         color: colors.textSecondary,
         textAlign: isRTL ? 'right' : 'center',
         writingDirection: isRTL ? 'rtl' : 'ltr',
+        includeFontPadding: false,
       },
-
     });
   }, [isRTL, theme, language]);
 

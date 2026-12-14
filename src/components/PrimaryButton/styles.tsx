@@ -1,4 +1,3 @@
-
 import { StyleSheet } from 'react-native';
 
 import { Colors, ThemeType } from '@/styles/colors';
@@ -8,7 +7,7 @@ const useRTLStyles = (
   isRTL: boolean,
   theme: ThemeType,
 ) => {
-  const palette = Colors[theme];
+  const palette = Colors[theme] ?? Colors.light;
 
   return StyleSheet.create({
     footerContainer: {
@@ -21,9 +20,9 @@ const useRTLStyles = (
       borderRadius: moderateScale(14),
       overflow: 'hidden',
       borderWidth: 1,
-      borderColor: '#E9B94F',
+      borderColor: palette.secondary,
       elevation: 4,
-      shadowColor: '#4B006E',
+      shadowColor: palette.purple,
       shadowOffset: {
         width: 0,
         height: 3,
@@ -51,7 +50,7 @@ const useRTLStyles = (
     },
 
     buttonText: {
-      color: '#FFFFFF',
+      color: palette.white,
       fontSize: moderateScale(16),
       fontWeight: '600',
       textAlign: 'center',

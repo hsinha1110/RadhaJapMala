@@ -211,6 +211,17 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 color: palette.charcoalDark,
                 textAlign: 'center',
             },
+            resetButton: {
+                width: '100%',
+                marginTop: verticalScale(16),
+            },
+
+            resetButtonText: {
+                fontFamily: semiBoldFont,
+                fontSize: moderateScale(isIndic ? 15 : 14),
+                lineHeight: moderateScale(isIndic ? 21 : 18),
+                color: palette.white,
+            },
         });
     }, [palette, language]);
 };

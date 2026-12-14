@@ -79,6 +79,7 @@ export type BottomTabParamList = {
   SettingsTab: undefined;
   JapCounter: undefined;
   MalaMode: undefined;
+  Mantra: undefined
 };
 
 export type BottomTabIconKey =
@@ -319,4 +320,16 @@ export interface MalaRingProps {
   animatedScale?: Animated.Value | Animated.AnimatedInterpolation<number>;
   centerImage?: number | null;
   onPressRing?: () => void;
+}
+
+export type AppIconName =
+  | 'settings'
+  | 'vibration'
+  | 'volumeOn'
+  | 'volumeOff';
+
+export interface AppSvgIconProps {
+  name: AppIconName;
+  color?: string;
+  size?: number;
 }

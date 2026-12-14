@@ -29,6 +29,130 @@ import {
 } from '@/utils/malaStorage';
 import useHomeStyles from './styles';
 
+type LocalizedMap = {
+  hi: string;
+  en: string;
+  mr: string;
+  gu: string;
+  bn: string;
+  ta: string;
+};
+
+const QUICK_ACTION_TRANSLATIONS: Record<string, LocalizedMap> = {
+  japcounter: {
+    hi: 'जप काउंटर',
+    en: 'Jap Counter',
+    mr: 'जप काउंटर',
+    gu: 'જપ કાઉન્ટર',
+    bn: 'জপ কাউন্টার',
+    ta: 'ஜப கவுண்டர்',
+  },
+  jap: {
+    hi: 'जप काउंटर',
+    en: 'Jap Counter',
+    mr: 'जप काउंटर',
+    gu: 'જપ કાઉન્ટર',
+    bn: 'জপ কাউন্টার',
+    ta: 'ஜப கவுண்டர்',
+  },
+  malamode: {
+    hi: 'माला मोड',
+    en: 'Mala Mode',
+    mr: 'माळ मोड',
+    gu: 'માળા મોડ',
+    bn: 'মালা মোড',
+    ta: 'மாலை பயன்முறை',
+  },
+  mala: {
+    hi: 'माला मोड',
+    en: 'Mala Mode',
+    mr: 'माळ मोड',
+    gu: 'માળા મોડ',
+    bn: 'মালা মোড',
+    ta: 'மாலை பயன்முறை',
+  },
+  mantras: {
+    hi: 'मंत्र',
+    en: 'Mantras',
+    mr: 'मंत्र',
+    gu: 'મંત્ર',
+    bn: 'মন্ত্র',
+    ta: 'மந்திரங்கள்',
+  },
+  mantra: {
+    hi: 'मंत्र',
+    en: 'Mantras',
+    mr: 'मंत्र',
+    gu: 'મંત્ર',
+    bn: 'মন্ত্র',
+    ta: 'மந்திரங்கள்',
+  },
+  aartis: {
+    hi: 'आरतियाँ',
+    en: 'Aartis',
+    mr: 'आरत्या',
+    gu: 'આરતીઓ',
+    bn: 'আরতি',
+    ta: 'ஆரத்திகள்',
+  },
+  aarti: {
+    hi: 'आरतियाँ',
+    en: 'Aartis',
+    mr: 'आरत्या',
+    gu: 'આરતીઓ',
+    bn: 'আরতি',
+    ta: 'ஆரத்திகள்',
+  },
+  bhaktidiary: {
+    hi: 'भक्ति डायरी',
+    en: 'Bhakti Diary',
+    mr: 'भक्ती डायरी',
+    gu: 'ભક્તિ ડાયરી',
+    bn: 'ভক্তি ডায়েরি',
+    ta: 'பக்தி டைரி',
+  },
+  diary: {
+    hi: 'भक्ति डायरी',
+    en: 'Bhakti Diary',
+    mr: 'भक्ती डायरी',
+    gu: 'ભક્તિ ડાયરી',
+    bn: 'ভক্তি ডায়েরি',
+    ta: 'பக்தி டைரி',
+  },
+  settings: {
+    hi: 'सेटिंग्स',
+    en: 'Settings',
+    mr: 'सेटिंग्ज',
+    gu: 'સેટિંગ્સ',
+    bn: 'সেটিংস',
+    ta: 'அமைப்புகள்',
+  },
+};
+
+const normalizeActionKey = (value?: string): string =>
+  (value || '')
+    .replace(/^(shortcuts|tabs|home|malaMode|japCounter)\./i, '')
+    .replace(/[^a-zA-Z]/g, '')
+    .toLowerCase();
+
+const pickByLang = (baseLang: string, map: LocalizedMap): string => {
+  switch (baseLang) {
+    case 'en':
+      return map.en;
+    case 'mr':
+      return map.mr;
+    case 'gu':
+      return map.gu;
+    case 'bn':
+      return map.bn;
+    case 'ta':
+      return map.ta;
+    case 'hi':
+    default:
+      return map.hi;
+  }
+};
+
 const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const colorScheme = useColorScheme();
@@ -52,9 +176,37 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   }, [i18n]);
 
   const language = currentLang;
-  const baseLang = language.split('-')[0].toLowerCase();
-  const isEn = baseLang === 'en';
+  const baseLang = useMemo(
+    () => (language || 'hi').split('-')[0].toLowerCase(),
+    [language],
+  );
   const styles = useHomeStyles(language, theme);
+
+  const getText = useCallback(
+    (key: string, map: LocalizedMap): string => {
+      const fallback = pickByLang(baseLang, map);
+      const translated = t(key, {
+        lng: language,
+        defaultValue: fallback,
+      });
+
+      if (!translated || translated === key) {
+        return fallback;
+      }
+
+      if (
+        baseLang !== 'hi' &&
+        map.hi &&
+        translated === map.hi &&
+        fallback !== map.hi
+      ) {
+        return fallback;
+      }
+
+      return translated;
+    },
+    [t, language, baseLang],
+  );
 
   const [progress, setProgress] = useState<MalaProgressData>(
     DEFAULT_MALA_PROGRESS,
@@ -90,7 +242,6 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
   const todayDateAndDay = useMemo(() => {
     const locale = LOCALE_MAP[baseLang] || 'en-IN';
-
     return new Date().toLocaleDateString(locale, {
       weekday: 'long',
       day: '2-digit',
@@ -99,71 +250,101 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     });
   }, [baseLang]);
 
-  const sankalpLabelText = useMemo(
-    () =>
-      t('home.todaySankalp', {
-        lng: language,
-        defaultValue: isEn ? "Today's Sankalp" : 'आज का संकल्प',
-      }),
-    [t, language, isEn],
-  );
+  const sankalpLabelText = getText('home.todaySankalp', {
+    hi: 'आज का संकल्प',
+    en: "Today's Sankalp",
+    mr: 'आजचा संकल्प',
+    gu: 'આજનો સંકલ્પ',
+    bn: 'আজকের সংকল্প',
+    ta: 'இன்றைய சங்கல்பம்',
+  });
 
-  const sankalpTargetLabel = useMemo(() => {
-    const defaultUnit =
-      baseLang === 'en'
-        ? 'Times'
-        : baseLang === 'gu'
-          ? 'વાર'
-          : 'बार';
-    const unit = t('home.timesUnit', {
-      lng: language,
-      defaultValue: defaultUnit,
-    });
-    return t('home.sankalpTarget', {
-      lng: language,
-      count: targetJapCount,
-      defaultValue: `${targetJapCount} ${unit}`,
-    });
-  }, [t, language, baseLang, targetJapCount]);
+  const timesUnitText = getText('home.timesUnit', {
+    hi: 'बार',
+    en: 'Times',
+    mr: 'वेळा',
+    gu: 'વાર',
+    bn: 'বার',
+    ta: 'முறை',
+  });
 
-  const sankalpMantraTitle = useMemo(
-    () =>
-      t('home.radhaNaamJap', {
-        lng: language,
-        defaultValue: isEn ? 'Radha Naam Jap' : 'राधा नाम जप',
-      }),
-    [t, language, isEn],
-  );
+  const sankalpTargetLabel = `${targetJapCount} ${timesUnitText}`;
+
+  const sankalpMantraTitle = getText('home.radhaNaamJap', {
+    hi: 'राधा नाम जप',
+    en: 'Radha Naam Jap',
+    mr: 'राधा नाम जप',
+    gu: 'રાધા નામ જપ',
+    bn: 'রাধা নাম জপ',
+    ta: 'ராதா நாம ஜெபம்',
+  });
+
+  const headerTitleText = getText('home.headerTitle', {
+    hi: 'राधे राधे',
+    en: 'Radha Naam Jap',
+    mr: 'राधे राधे',
+    gu: 'રાધે રાધે',
+    bn: 'রাধে রাধে',
+    ta: 'ராதே ராதே',
+  });
+
+  const headerSubtitleText = getText('home.headerSubtitle', {
+    hi: 'राधा नाम जप काउंटर',
+    en: 'Radha Naam Jap Counter',
+    mr: 'राधा नाम जप काउंटर',
+    gu: 'રાધા નામ જપ કાઉન્ટર',
+    bn: 'রাধা নাম জপ কাউন্টার',
+    ta: 'ராதா நாம ஜெப கவுண்டர்',
+  });
+
+  const sadhanaTitleText = getText('home.sadhanaTitle', {
+    hi: 'आज की साधना झलक',
+    en: "Today's Sadhana Glimpse",
+    mr: 'आजची साधना झलक',
+    gu: 'આજની સાધના ઝલક',
+    bn: 'আজকের সাধনা ঝলক',
+    ta: 'இன்றைய சாதனை சுருக்கம்',
+  });
 
   const localizedActions = useMemo(() => {
     return QUICK_ACTIONS.map(item => {
       const actionItem = item as typeof item & {
         fallbackKey?: string;
         defaultEnLabel?: string;
+        defaultMrLabel?: string;
+        defaultGuLabel?: string;
+        defaultBnLabel?: string;
+        defaultTaLabel?: string;
       };
-      const fallbackText = isEn
-        ? (actionItem.defaultEnLabel ?? item.defaultLabel)
-        : item.defaultLabel;
 
-      const label = actionItem.fallbackKey
-        ? t(item.labelKey, {
-          lng: language,
-          defaultValue: t(actionItem.fallbackKey, {
-            lng: language,
-            defaultValue: fallbackText,
-          }),
-        })
-        : t(item.labelKey, {
-          lng: language,
-          defaultValue: fallbackText,
-        });
+      const candidateKeys = [
+        normalizeActionKey(item.labelKey),
+        normalizeActionKey(actionItem.fallbackKey),
+        normalizeActionKey(String(item.id)),
+        normalizeActionKey(String(item.routeName)),
+        normalizeActionKey(String(item.iconKey)),
+      ];
+
+      const matchedKey = candidateKeys.find(k => Boolean(QUICK_ACTION_TRANSLATIONS[k]));
+      const mapped = matchedKey ? QUICK_ACTION_TRANSLATIONS[matchedKey] : undefined;
+
+      const localizedMap: LocalizedMap = mapped ?? {
+        hi: item.defaultLabel,
+        en: actionItem.defaultEnLabel ?? item.defaultLabel,
+        mr: actionItem.defaultMrLabel ?? item.defaultLabel,
+        gu: actionItem.defaultGuLabel ?? item.defaultLabel,
+        bn: actionItem.defaultBnLabel ?? item.defaultLabel,
+        ta: actionItem.defaultTaLabel ?? item.defaultLabel,
+      };
+
+      const label = pickByLang(baseLang, localizedMap);
 
       return {
         ...item,
         resolvedLabel: label,
       };
     });
-  }, [t, isEn, language]);
+  }, [baseLang]);
 
   const navigateToRoute = useCallback(
     (rawRouteName: QuickActionRoute | string) => {
@@ -175,23 +356,22 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         ) => void;
       };
 
-      if (targetRoute === 'JapCounter' || targetRoute === 'MalaMode') {
+      if (targetRoute === 'Mantra' || targetRoute === 'MantrasTab') {
+        drawerNav.navigate('Home', { screen: 'MantrasTab' });
+        return;
+      }
+
+      if (
+        targetRoute === 'JapCounter' ||
+        targetRoute === 'MalaMode' ||
+        BOTTOM_TAB_ROUTES.has(targetRoute)
+      ) {
         drawerNav.navigate('Home', { screen: targetRoute });
         return;
       }
 
-      if (BOTTOM_TAB_ROUTES.has(targetRoute)) {
-        drawerNav.navigate('Home', { screen: targetRoute });
-        return;
-      }
-
-      if (targetRoute === 'Settings') {
-        drawerNav.navigate('Settings');
-        return;
-      }
-
-      if (targetRoute === 'Home') {
-        drawerNav.navigate('Home');
+      if (targetRoute === 'Settings' || targetRoute === 'Home') {
+        drawerNav.navigate(targetRoute);
         return;
       }
 
@@ -222,14 +402,8 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <AppHeader
-        title={t('home.headerTitle', {
-          lng: language,
-          defaultValue: isEn ? 'Radha Naam Jap' : 'राधे राधे',
-        })}
-        subtitle={t('home.headerSubtitle', {
-          lng: language,
-          defaultValue: 'Radha Naam Jap Counter',
-        })}
+        title={headerTitleText}
+        subtitle={headerSubtitleText}
         variant="home"
         gradientKey="home"
         showMenuIcon
@@ -259,12 +433,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         />
 
         <SadhanaSummaryCard
-          title={t('home.sadhanaTitle', {
-            lng: language,
-            defaultValue: isEn
-              ? "Today's Sadhana Glimpse"
-              : 'आज की साधना झलक',
-          })}
+          title={sadhanaTitleText}
           todayJapCount={currentJapCount}
           completedMalas={completedMalas}
           streakDays={streakDays}
@@ -277,7 +446,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
             return (
               <TouchableOpacity
-                key={item.id}
+                key={`${item.id}-${baseLang}`}
                 style={[
                   styles.quickActionCard,
                   isBottomPair && styles.quickActionCardBottomPair,

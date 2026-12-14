@@ -37,7 +37,7 @@ const resolveFont = (baseLang: string) => {
 
 const useJapCounterStyles = (palette: AppColors, language: string) => {
   return useMemo(() => {
-    const baseLang = (language || 'hi').split('-')[0];
+    const baseLang = (language || 'hi').split('-')[0].toLowerCase();
     const isIndic = INDIC_LANGUAGES.includes(baseLang);
     const fontFamily = resolveFont(baseLang);
 
@@ -50,15 +50,13 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
       scrollView: {
         flex: 1,
         backgroundColor: palette.white,
-
       },
 
       scrollContent: {
         paddingHorizontal: scale(16),
-        paddingTop: verticalScale(24),
-        paddingBottom: verticalScale(112),
+        paddingTop: verticalScale(12),
+        paddingBottom: verticalScale(96),
         backgroundColor: palette.white,
-
       },
 
       modeSection: {
@@ -71,7 +69,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: verticalScale(6),
+        marginTop: verticalScale(4),
       },
 
       malaCenter: {
@@ -104,6 +102,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         fontSize: moderateScale(20),
         lineHeight: moderateScale(24),
         color: palette.textPrimary,
+        includeFontPadding: false,
       },
 
       ringTouchable: {
@@ -116,7 +115,6 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         height: MALA_RING_SIZE,
         borderRadius: MALA_RING_SIZE / 2,
         backgroundColor: palette.cardBg,
-
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'visible',
@@ -229,6 +227,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
           height: verticalScale(1),
         },
         textShadowRadius: moderateScale(6),
+        includeFontPadding: false,
       },
 
       ringCenter: {
@@ -250,6 +249,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         },
         textShadowRadius: moderateScale(4),
         marginBottom: verticalScale(1),
+        includeFontPadding: false,
       },
 
       countText: {
@@ -257,6 +257,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         fontSize: moderateScale(32),
         lineHeight: moderateScale(38),
         color: palette.textPrimary,
+        includeFontPadding: false,
       },
 
       targetText: {
@@ -265,6 +266,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         lineHeight: moderateScale(isIndic ? 17 : 15),
         color: palette.textSecondary,
         marginTop: verticalScale(1),
+        includeFontPadding: false,
       },
 
       tapHintText: {
@@ -274,6 +276,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         color: palette.textSecondary,
         marginTop: verticalScale(3),
         textAlign: 'center',
+        includeFontPadding: false,
       },
 
       mantraTitle: {
@@ -291,6 +294,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         marginTop: verticalScale(16),
         paddingHorizontal: scale(8),
         textAlign: 'center',
+        includeFontPadding: false,
       },
 
       statsRow: {
@@ -299,7 +303,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         alignItems: 'stretch',
         justifyContent: 'space-between',
         gap: scale(10),
-        marginTop: verticalScale(16),
+        marginTop: verticalScale(12),
       },
 
       statCard: {
@@ -321,6 +325,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         fontSize: moderateScale(16),
         lineHeight: moderateScale(22),
         color: palette.textPrimary,
+        includeFontPadding: false,
       },
 
       statLabel: {
@@ -330,11 +335,12 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         color: palette.textSecondary,
         marginTop: verticalScale(2),
         textAlign: 'center',
+        includeFontPadding: false,
       },
 
       resetButton: {
         width: '100%',
-        marginTop: verticalScale(16),
+        marginTop: verticalScale(12),
       },
 
       resetButtonText: {
@@ -342,6 +348,20 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         fontSize: moderateScale(isIndic ? 15 : 14),
         lineHeight: moderateScale(isIndic ? 21 : 18),
         color: palette.white,
+        includeFontPadding: false,
+      },
+
+      addMantraButton: {
+        width: '100%',
+        marginTop: verticalScale(12),
+      },
+
+      addMantraButtonText: {
+        fontFamily,
+        fontSize: moderateScale(isIndic ? 15 : 14),
+        lineHeight: moderateScale(isIndic ? 21 : 18),
+        color: palette.white,
+        includeFontPadding: false,
       },
 
       actionsRow: {
@@ -350,7 +370,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         alignItems: 'stretch',
         justifyContent: 'space-between',
         gap: scale(10),
-        marginTop: verticalScale(18),
+        marginTop: verticalScale(12),
       },
 
       actionCard: {
@@ -361,7 +381,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         borderWidth: 1,
         borderColor: palette.cardBorder,
         borderRadius: moderateScale(12),
-        paddingVertical: verticalScale(12),
+        paddingVertical: verticalScale(11),
         paddingHorizontal: scale(6),
         alignItems: 'center',
         justifyContent: 'center',
@@ -390,6 +410,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         fontSize: moderateScale(14),
         lineHeight: moderateScale(18),
         color: palette.charcoalDark,
+        includeFontPadding: false,
       },
 
       actionTitle: {
@@ -398,6 +419,7 @@ const useJapCounterStyles = (palette: AppColors, language: string) => {
         lineHeight: moderateScale(isIndic ? 17 : 15),
         color: palette.charcoalDark,
         textAlign: 'center',
+        includeFontPadding: false,
       },
     });
   }, [palette, language]);
