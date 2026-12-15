@@ -1,17 +1,25 @@
 import { AartiDataItem, LocalizedAartiText } from '@/components/AartiLyricsModal/AartiLyricsModal';
 import {
+  AboutStrings,
+  BackupStrings,
   BottomTabIconKey,
   BottomTabParamList,
   DrawerIconKey,
   DrawerMenuOption,
   DrawerParamList,
+  GoalStrings,
   NavConfig,
   PersistedJapState,
+  PolicyStrings,
   QuickActionConfig,
+  ScreenStrings,
   Slide,
+  StoredRudrakshaState,
+  SupportedLang,
   TabMenuItem,
 } from '@/navigation/types';
 import { Aartiyaan, BhaktiDiary, Home, Mantra, Settings } from '@/screens';
+import { SoundVibrationPrefs } from '@/utils/soundVibrationPrefs';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 
@@ -284,13 +292,6 @@ export const VIBRANT_NAAM_COLORS = [
   '#9333EA', // Deep Purple
   '#C026D3', // Fuchsia
 ];
-export interface StoredRudrakshaState {
-  count: number;
-  completedMalas: number;
-  totalJap: number;
-  soundEnabled: boolean;
-  vibrationEnabled: boolean;
-}
 
 export const DEFAULT_RUDRAKSHA_STATE: StoredRudrakshaState = {
   count: 0,
@@ -303,12 +304,7 @@ export const DEFAULT_RUDRAKSHA_STATE: StoredRudrakshaState = {
 export type LangCode = 'hi' | 'en' | 'mr' | 'gu' | 'ta' | 'bn';
 export type LocalizedString = Record<LangCode, string>;
 
-export interface AartiItem {
-  id: string;
-  title: LocalizedString;
-  subtitle: LocalizedString;
-  lyrics: LocalizedString;
-}
+
 
 export const SUPPORTED_AARTI_LANGS: LangCode[] = [
   'hi',
@@ -1598,5 +1594,414 @@ export const UI_TEXT: Record<'headerTitle' | 'close', LocalizedAartiText> = {
     gu: 'બંધ કરો',
     bn: 'বন্ধ করুন',
     ta: 'மூடு',
+  },
+};
+
+export const DEFAULT_PREFS: SoundVibrationPrefs = {
+  ttsEnabled: true,
+  beadVibration: true,
+  malaCompleteVibration: true,
+  morningReminder: true,
+  eveningReminder: true,
+};
+
+export const LOCALIZED_STRINGS: Record<SupportedLang, ScreenStrings> = {
+  hi: {
+    headerTitle: 'ध्वनि और कंपन',
+    ttsTitle: 'टेक्स्ट-टू-स्पीच (TTS) ध्वनि',
+    ttsDesc: 'जप करते समय नाम उच्चारण की ध्वनि',
+    beadTitle: 'दाना कंपन (Bead Vibration)',
+    beadDesc: 'प्रत्येक जप गिनती पर हल्का कंपन',
+    malaTitle: '108 माला पूर्ण कंपन',
+    malaDesc: '108 जप पूरे होने पर विशेष कंपन',
+    morningTitle: 'सुबह जप समय (05:30 AM)',
+    morningDesc: 'प्रातःकालीन नाम जप स्मरण',
+    eveningTitle: 'संध्या जप / आरती (07:00 PM)',
+    eveningDesc: 'शाम की आरती व जप स्मरण',
+    resetDefaults: 'डिफ़ॉल्ट रीसेट करें',
+  },
+  en: {
+    headerTitle: 'Sound & Vibration',
+    ttsTitle: 'Text-to-Speech (TTS) Sound',
+    ttsDesc: 'Voice chanting sound while counting jap',
+    beadTitle: 'Bead Vibration',
+    beadDesc: 'Soft haptic pulse on each jap count',
+    malaTitle: '108 Mala Completion Vibration',
+    malaDesc: 'Special vibration when 108 jap completes',
+    morningTitle: 'Morning Jap Time (05:30 AM)',
+    morningDesc: 'Morning naam jap reminder',
+    eveningTitle: 'Evening Jap / Aarti (07:00 PM)',
+    eveningDesc: 'Evening aarti and jap reminder',
+    resetDefaults: 'Reset to Defaults',
+  },
+  mr: {
+    headerTitle: 'ध्वनी आणि कंपन',
+    ttsTitle: 'टेक्स्ट-टू-स्पीच (TTS) ध्वनी',
+    ttsDesc: 'जप करताना नाम उच्चाराचा ध्वनी',
+    beadTitle: 'मणी कंपन (Bead Vibration)',
+    beadDesc: 'प्रत्येक जप मोजणीवर हलके कंपन',
+    malaTitle: '१०८ माळ पूर्ण कंपन',
+    malaDesc: '१०८ जप पूर्ण झाल्यावर विशेष कंपन',
+    morningTitle: 'सकाळ जप वेळ (05:30 AM)',
+    morningDesc: 'सकाळचे नाम जप स्मरण',
+    eveningTitle: 'संध्याकाळ जप / आरती (07:00 PM)',
+    eveningDesc: 'संध्याकाळची आरती व जप स्मरण',
+    resetDefaults: 'डीफॉल्ट रीसेट करा',
+  },
+  bn: {
+    headerTitle: 'শব্দ ও কম্পন',
+    ttsTitle: 'টেক্সট-টু-স্পিচ (TTS) শব্দ',
+    ttsDesc: 'জপ করার সময় নাম উচ্চারণের শব্দ',
+    beadTitle: 'বীড কম্পন (Bead Vibration)',
+    beadDesc: 'প্রতিটি জপ গণনায় হালকা কম্পন',
+    malaTitle: '১০৮ মালা সম্পূর্ণ কম্পন',
+    malaDesc: '১০৮ জপ শেষ হলে বিশেষ কম্পন',
+    morningTitle: 'সকালের জপ সময় (05:30 AM)',
+    morningDesc: 'সকালের নাম জপ স্মরণ',
+    eveningTitle: 'সন্ধ্যার জপ / আরতি (07:00 PM)',
+    eveningDesc: 'সন্ধ্যার আরতি ও জপ স্মরণ',
+    resetDefaults: 'ডিফল্ট রিসেট করুন',
+  },
+  gu: {
+    headerTitle: 'અવાજ અને કંપન',
+    ttsTitle: 'ટેક્સ્ટ-ટુ-સ્પીચ (TTS) અવાજ',
+    ttsDesc: 'જપ કરતી વખતે નામ ઉચ્ચારણનો અવાજ',
+    beadTitle: 'મણકા કંપન (Bead Vibration)',
+    beadDesc: 'દરેક જપ ગણતરી પર હળવું કંપન',
+    malaTitle: '૧૦૮ માળા પૂર્ણ કંપન',
+    malaDesc: '૧૦૮ જપ પૂર્ણ થતાં ખાસ કંપન',
+    morningTitle: 'સવારનો જપ સમય (05:30 AM)',
+    morningDesc: 'પ્રભાત નામ જપ સ્મરણ',
+    eveningTitle: 'સાંજનો જપ / આરતી (07:00 PM)',
+    eveningDesc: 'સાંજની આરતી અને જપ સ્મરણ',
+    resetDefaults: 'ડિફોલ્ટ રીસેટ કરો',
+  },
+  ta: {
+    headerTitle: 'ஒலி மற்றும் அதிர்வு',
+    ttsTitle: 'டெக்ஸ்ட்-டு-ஸ்பீச் (TTS) ஒலி',
+    ttsDesc: 'ஜெபம் செய்யும்போது நாம உச்சரிப்பு ஒலி',
+    beadTitle: 'மணி அதிர்வு (Bead Vibration)',
+    beadDesc: 'ஒவ்வொரு ஜெப எண்ணிக்கையிலும் மென்மையான அதிர்வு',
+    malaTitle: '108 மாலை நிறைவு அதிர்வு',
+    malaDesc: '108 ஜெபம் முடிந்ததும் சிறப்பு அதிர்வு',
+    morningTitle: 'காலை ஜெப நேரம் (05:30 AM)',
+    morningDesc: 'காலை நாம ஜெப நினைவூட்டல்',
+    eveningTitle: 'மாலை ஜெபம் / ஆரத்தி (07:00 PM)',
+    eveningDesc: 'மாலை ஆரத்தி மற்றும் ஜெப நினைவூட்டல்',
+    resetDefaults: 'இயல்புநிலைக்கு மீட்டமைக்கவும்',
+  },
+};
+
+export const LOCALIZED_POLICY: Record<SupportedLang, PolicyStrings> = {
+  hi: {
+    headerTitle: 'गोपनीयता नीति',
+    heading: 'राधा नाम जप काउंटर — गोपनीयता नीति',
+    point1:
+      '1. स्थानीय डेटा संग्रहण: आपके जप आँकड़े, दैनिक लक्ष्य, भक्ति डायरी और सेटिंग्स आपके डिवाइस में स्थानीय रूप से सहेजे जाते हैं।',
+    point2:
+      '2. ऑडियो व माइक्रोफ़ोन: यह ऐप टेक्स्ट-टू-स्पीच (TTS) सुविधा का उपयोग करती है और किसी भी प्रकार की ऑडियो रिकॉर्डिंग नहीं करती है।',
+    point3:
+      '3. विज्ञापन व सेवाएँ: यदि विज्ञापन या विश्लेषण सेवाएँ सक्रिय हैं, तो वे संबंधित प्लेटफ़ॉर्म की नीतियों के अनुसार कार्य करती हैं।',
+  },
+  en: {
+    headerTitle: 'Privacy Policy',
+    heading: 'Radha Naam Jap Counter — Privacy Policy',
+    point1:
+      '1. Local Data Storage: Your jap stats, daily goals, bhakti diary entries, and settings are stored locally on your device.',
+    point2:
+      '2. Audio & Microphone: This app uses Text-to-Speech (TTS) capabilities and does not record any audio.',
+    point3:
+      '3. Ads & Services: Where advertising or analytics services are enabled, they operate according to their respective platform policies.',
+  },
+  mr: {
+    headerTitle: 'गोपनीयता धोरण',
+    heading: 'राधा नाम जप काउंटर — गोपनीयता धोरण',
+    point1:
+      '1. स्थानिक डेटा संचयन: तुमची जप आकडेवारी, दैनंदिन ध्येय, भक्ती डायरी आणि सेटिंग्ज तुमच्या डिव्हाइसवर स्थानिक पातळीवर जतन केली जातात.',
+    point2:
+      '2. ऑडिओ व मायक्रोफोन: हे ॲप टेक्स्ट-टू-स्पीच (TTS) सुविधेचा वापर करते आणि कोणत्याही प्रकारचे ऑडिओ रेकॉर्डिंग करत नाही.',
+    point3:
+      '3. जाहिराती व सेवा: जाहिरात किंवा विश्लेषणात्मक सेवा सक्रिय असल्यास, त्या संबंधित प्लॅटफॉर्मच्या धोरणांनुसार कार्य करतात.',
+  },
+  bn: {
+    headerTitle: 'গোপনীয়তা নীতি',
+    heading: 'রাধা নাম জপ কাউন্টার — গোপনীয়তা নীতি',
+    point1:
+      '1. স্থানীয় ডেটা সংরক্ষণ: আপনার জপের পরিসংখ্যান, দৈনিক লক্ষ্য, ভক্তি ডায়েরি এবং সেটিংস আপনার ডিভাইসে স্থানীয়ভাবে সংরক্ষিত থাকে।',
+    point2:
+      '2. অডিও ও মাইক্রোফোন: এই অ্যাপটি টেক্সট-টু-স্পিচ (TTS) সুবিধা ব্যবহার করে এবং কোনো ধরনের অডিও রেকর্ড করে না।',
+    point3:
+      '3. বিজ্ঞাপন ও পরিষেবা: বিজ্ঞাপন বা অ্যানালিটিক্স পরিষেবা সক্রিয় থাকলে সেগুলি সংশ্লিষ্ট প্ল্যাটফর্মের নীতি অনুযায়ী কাজ করে।',
+  },
+  gu: {
+    headerTitle: 'ગોપનીયતા નીતિ',
+    heading: 'રાધા નામ જપ કાઉન્ટર — ગોપનીયતા નીતિ',
+    point1:
+      '1. સ્થાનિક ડેટા સંગ્રહ: તમારા જપના આંકડા, દૈનિક લક્ષ્ય, ભક્તિ ડાયરી અને સેટિંગ્સ તમારા ડિવાઇસમાં સ્થાનિક રીતે સાચવવામાં આવે છે.',
+    point2:
+      '2. ઑડિયો અને માઇક્રોફોન: આ એપ ટેક્સ્ટ-ટુ-સ્પીચ (TTS) સુવિધાનો ઉપયોગ કરે છે અને કોઈ પણ પ્રકારનું ઑડિયો રેકોર્ડિંગ કરતી નથી.',
+    point3:
+      '3. જાહેરાતો અને સેવાઓ: જો જાહેરાત અથવા એનાલિટિક્સ સેવાઓ સક્રિય હોય, તો તે સંબંધિત પ્લેટફોર્મની નીતિઓ મુજબ કાર્ય કરે છે.',
+  },
+  ta: {
+    headerTitle: 'தனியுரிமைக் கொள்கை',
+    heading: 'ராதா நாம ஜெப கவுண்டர் — தனியுரிமைக் கொள்கை',
+    point1:
+      '1. உள்ளூர் தரவு சேமிப்பு: உங்கள் ஜெப விவரங்கள், தினசரி இலக்குகள், பக்தி நாட்குறிப்பு மற்றும் அமைப்புகள் உங்கள் சாதனத்திலேயே சேமிக்கப்படுகின்றன.',
+    point2:
+      '2. ஆடியோ மற்றும் மைக்ரோஃபோன்: இந்த செயலி டெக்ஸ்ட்-டு-ஸ்பீச் (TTS) வசதியைப் பயன்படுத்துகிறது மற்றும் எந்த ஆடியோ பதிவையும் செய்வதில்லை.',
+    point3:
+      '3. விளம்பரங்கள் மற்றும் சேவைகள்: விளம்பரம் அல்லது பகுப்பாய்வு சேவைகள் செயலில் இருந்தால், அவை சம்பந்தப்பட்ட தளத்தின் கொள்கைகளின்படி செயல்படும்.',
+  },
+};
+
+
+export const LOCALIZED_BACKUP: Record<SupportedLang, BackupStrings> = {
+  hi: {
+    headerTitle: 'डेटा बैकअप',
+    localDeviceStorage: 'डिवाइस स्टोरेज',
+    backupExplanation:
+      'आपका जप काउंटर, डायरी और प्राथमिकताएँ सीधे आपके डिवाइस में सहेजी जाती हैं।',
+    lastChecked: 'अंतिम जाँच:',
+    checkStorage: 'स्टोरेज स्थिति जाँचें',
+    resetAppData: 'ऐप डेटा रीसेट करें',
+    backupVerifiedTitle: 'स्थानीय डेटा सुरक्षित',
+    backupVerifiedMsgPrefix: 'डिवाइस स्टोरेज में ',
+    backupVerifiedMsgSuffix: ' डेटा कुंजियाँ (keys) सक्रिय मिलीं।',
+    errorTitle: 'त्रुटि',
+    backupError: 'स्टोरेज जाँच नहीं हो सकी।',
+    resetConfirmTitle: 'ऐप डेटा रीसेट करें',
+    resetConfirmMsg:
+      'क्या आप वाकई अपना जप डेटा, माला और सेटिंग्स हटाना चाहते हैं?',
+    cancel: 'रद्द करें',
+    resetAction: 'रीसेट करें',
+    resetDoneTitle: 'रीसेट पूर्ण',
+    resetDoneMsg: 'स्थानीय डेटा साफ़ कर दिया गया है।',
+  },
+  en: {
+    headerTitle: 'Data Backup',
+    localDeviceStorage: 'Device Storage',
+    backupExplanation:
+      'Your jap counter, diary entries, and preferences are saved directly on your device.',
+    lastChecked: 'Last checked:',
+    checkStorage: 'Check Storage Status',
+    resetAppData: 'Reset App Data',
+    backupVerifiedTitle: 'Local Data Safe',
+    backupVerifiedMsgPrefix: 'Found ',
+    backupVerifiedMsgSuffix: ' active data keys in device storage.',
+    errorTitle: 'Error',
+    backupError: 'Could not check storage.',
+    resetConfirmTitle: 'Reset App Data',
+    resetConfirmMsg:
+      'Are you sure you want to delete your jap data, mala count, and settings?',
+    cancel: 'Cancel',
+    resetAction: 'Reset',
+    resetDoneTitle: 'Reset Complete',
+    resetDoneMsg: 'Local data has been cleared.',
+  },
+  mr: {
+    headerTitle: 'डेटा बॅकअप',
+    localDeviceStorage: 'डिव्हाइस स्टोरेज',
+    backupExplanation:
+      'तुमचा जप काउंटर, डायरी आणि प्राधान्ये थेट तुमच्या डिव्हाइसमध्ये जतन केली जातात.',
+    lastChecked: 'शेवटची तपासणी:',
+    checkStorage: 'स्टोरेज स्थिती तपासा',
+    resetAppData: 'ॲप डेटा रीसेट करा',
+    backupVerifiedTitle: 'स्थानिक डेटा सुरक्षित',
+    backupVerifiedMsgPrefix: 'डिव्हाइस स्टोरेजमध्ये ',
+    backupVerifiedMsgSuffix: ' डेटा कीज (keys) सक्रिय आढळल्या.',
+    errorTitle: 'त्रुटी',
+    backupError: 'स्टोरेज तपासता आले नाही.',
+    resetConfirmTitle: 'ॲप डेटा रीसेट करा',
+    resetConfirmMsg:
+      'तुम्हाला खरोखर तुमचा जप डेटा, माळ आणि सेटिंग्ज हटवायच्या आहेत का?',
+    cancel: 'रद्द करा',
+    resetAction: 'रीसेट करा',
+    resetDoneTitle: 'रीसेट पूर्ण',
+    resetDoneMsg: 'स्थानिक डेटा साफ केला आहे.',
+  },
+  bn: {
+    headerTitle: 'ডেটা ব্যাকআপ',
+    localDeviceStorage: 'ডিভাইস স্টোরেজ',
+    backupExplanation:
+      'আপনার জপ কাউন্টার, ডায়েরি এবং পছন্দগুলি সরাসরি আপনার ডিভাইসে সংরক্ষিত থাকে।',
+    lastChecked: 'শেষ পরীক্ষা:',
+    checkStorage: 'স্টোরেজ অবস্থা যাচাই করুন',
+    resetAppData: 'অ্যাপ ডেটা রিসেট করুন',
+    backupVerifiedTitle: 'স্থানীয় ডেটা নিরাপদ',
+    backupVerifiedMsgPrefix: 'ডিভাইস স্টোরেজে ',
+    backupVerifiedMsgSuffix: 'টি ডেটা কি (keys) সক্রিয় পাওয়া গেছে।',
+    errorTitle: 'ত্রুটি',
+    backupError: 'স্টোরেজ যাচাই করা যায়নি।',
+    resetConfirmTitle: 'অ্যাপ ডেটা রিসেট করুন',
+    resetConfirmMsg:
+      'আপনি কি সত্যিই আপনার জপের ডেটা, মালা এবং সেটিংস মুছে ফেলতে চান?',
+    cancel: 'বাতিল করুন',
+    resetAction: 'রিসেট করুন',
+    resetDoneTitle: 'রিসেট সম্পন্ন',
+    resetDoneMsg: 'স্থানীয় ডেটা পরিষ্কার করা হয়েছে।',
+  },
+  gu: {
+    headerTitle: 'ડેટા બેકઅપ',
+    localDeviceStorage: 'ડિવાઇસ સ્ટોરેજ',
+    backupExplanation:
+      'તમારો જપ કાઉન્ટર, ડાયરી અને પસંદગીઓ સીધી તમારા ડિવાઇસમાં સાચવવામાં આવે છે.',
+    lastChecked: 'છેલ્લી તપાસ:',
+    checkStorage: 'સ્ટોરેજ સ્થિતિ તપાસો',
+    resetAppData: 'એપ ડેટા રીસેટ કરો',
+    backupVerifiedTitle: 'સ્થાનિક ડેટા સુરક્ષિત',
+    backupVerifiedMsgPrefix: 'ડિવાઇસ સ્ટોરેજમાં ',
+    backupVerifiedMsgSuffix: ' ડેટા કી (keys) સક્રિય મળી.',
+    errorTitle: 'ભૂલ',
+    backupError: 'સ્ટોરેજ તપાસી શકાયું નથી.',
+    resetConfirmTitle: 'એપ ડેટા રીસેટ કરો',
+    resetConfirmMsg:
+      'શું તમે ખરેખર તમારો જપ ડેટા, માળા અને સેટિંગ્સ કાઢી નાખવા માંગો છો?',
+    cancel: 'રદ કરો',
+    resetAction: 'રીસેટ કરો',
+    resetDoneTitle: 'રીસેટ પૂર્ણ',
+    resetDoneMsg: 'સ્થાનિક ડેટા સાફ કરી દેવામાં આવ્યો છે.',
+  },
+  ta: {
+    headerTitle: 'தரவு காப்புப்பிரதி',
+    localDeviceStorage: 'சாதன சேமிப்பகம்',
+    backupExplanation:
+      'உங்கள் ஜெப கவுண்டர், நாட்குறிப்பு மற்றும் விருப்பத்தேர்வுகள் நேரடியாக உங்கள் சாதனத்தில் சேமிக்கப்படுகின்றன.',
+    lastChecked: 'கடைசியாகச் சரிபார்க்கப்பட்டது:',
+    checkStorage: 'சேமிப்பக நிலையைச் சரிபார்க்கவும்',
+    resetAppData: 'செயலித் தரவை மீட்டமைக்கவும்',
+    backupVerifiedTitle: 'உள்ளூர் தரவு பாதுகாப்பானது',
+    backupVerifiedMsgPrefix: 'சாதன சேமிப்பகத்தில் ',
+    backupVerifiedMsgSuffix: ' தரவு விசைகள் (keys) செயலில் உள்ளன.',
+    errorTitle: 'பிழை',
+    backupError: 'சேமிப்பகத்தைச் சரிபார்க்க முடியவில்லை.',
+    resetConfirmTitle: 'செயலித் தரவை மீட்டமைக்கவும்',
+    resetConfirmMsg:
+      'உங்கள் ஜெபத் தரவு, மாலை எண்ணிக்கை மற்றும் அமைப்புகளை நிச்சயமாக நீக்க விரும்புகிறீர்களா?',
+    cancel: 'ரத்து செய்',
+    resetAction: 'மீட்டமை',
+    resetDoneTitle: 'மீட்டமைப்பு முடிந்தது',
+    resetDoneMsg: 'உள்ளூர் தரவு அழிக்கப்பட்டது.',
+  },
+};
+
+
+export const LOCALIZED_GOAL: Record<SupportedLang, GoalStrings> = {
+  hi: {
+    headerTitle: 'जप लक्ष्य',
+    currentGoal: 'वर्तमान दैनिक लक्ष्य',
+    malaUnit: 'माला',
+    perMalaSuffix: '108 प्रति माला',
+    goalSavedTitle: 'लक्ष्य सहेजा गया',
+    goalSavedPrefix: 'दैनिक जप लक्ष्य ',
+    goalSavedMiddle: ' (',
+    goalSavedSuffix: ' माला) सेट हो गया है।',
+  },
+  en: {
+    headerTitle: 'Jap Goal',
+    currentGoal: 'Current Daily Goal',
+    malaUnit: 'Malas',
+    perMalaSuffix: '108 per mala',
+    goalSavedTitle: 'Goal Saved',
+    goalSavedPrefix: 'Daily jap goal set to ',
+    goalSavedMiddle: ' (',
+    goalSavedSuffix: ' malas).',
+  },
+  mr: {
+    headerTitle: 'जप ध्येय',
+    currentGoal: 'सध्याचे दैनंदिन ध्येय',
+    malaUnit: 'माळ',
+    perMalaSuffix: '१०८ प्रति माळ',
+    goalSavedTitle: 'ध्येय जतन केले',
+    goalSavedPrefix: 'दैनंदिन जप ध्येय ',
+    goalSavedMiddle: ' (',
+    goalSavedSuffix: ' माळ) निश्चित केले आहे.',
+  },
+  bn: {
+    headerTitle: 'জপ লক্ষ্য',
+    currentGoal: 'বর্তমান দৈনিক লক্ষ্য',
+    malaUnit: 'মালা',
+    perMalaSuffix: '১০৮ প্রতি মালা',
+    goalSavedTitle: 'লক্ষ্য সংরক্ষিত',
+    goalSavedPrefix: 'দৈনিক জপ লক্ষ্য ',
+    goalSavedMiddle: ' (',
+    goalSavedSuffix: ' মালা) সেট করা হয়েছে।',
+  },
+  gu: {
+    headerTitle: 'જપ લક્ષ્ય',
+    currentGoal: 'વર્તમાન દૈનિક લક્ષ્ય',
+    malaUnit: 'માળા',
+    perMalaSuffix: '૧૦૮ પ્રતિ માળા',
+    goalSavedTitle: 'લક્ષ્ય સાચવ્યું',
+    goalSavedPrefix: 'દૈનિક જપ લક્ષ્ય ',
+    goalSavedMiddle: ' (',
+    goalSavedSuffix: ' માળા) સેટ થયું છે.',
+  },
+  ta: {
+    headerTitle: 'ஜெப இலக்கு',
+    currentGoal: 'தற்போதைய தினசரி இலக்கு',
+    malaUnit: 'மாலை',
+    perMalaSuffix: 'ஒரு மாலைக்கு 108',
+    goalSavedTitle: 'இலக்கு சேமிக்கப்பட்டது',
+    goalSavedPrefix: 'தினசரி ஜெப இலக்கு ',
+    goalSavedMiddle: ' (',
+    goalSavedSuffix: ' மாலை) என அமைக்கப்பட்டுள்ளது.',
+  },
+};
+
+export const LOCALIZED_ABOUT: Record<SupportedLang, AboutStrings> = {
+  hi: {
+    headerTitle: 'ऐप के बारे में',
+    appName: 'Radha Bhakt',
+    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    description:
+      'दैनिक नाम जप, माला साधना, मंत्र, आरती और भक्ति डायरी के लिए समर्पित ऐप।',
+    shareButton: 'ऐप साझा करें',
+    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+  },
+  en: {
+    headerTitle: 'About App',
+    appName: 'Radha Bhakt',
+    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    description:
+      'A dedicated app for daily naam jap, mala sadhana, mantras, aartis, and bhakti diary.',
+    shareButton: 'Share App',
+    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+  },
+  mr: {
+    headerTitle: 'ॲपबद्दल माहिती',
+    appName: 'Radha Bhakt',
+    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    description:
+      'दैनंदिन नाम जप, माळ साधना, मंत्र, आरती आणि भक्ती डायरीसाठी समर्पित ॲप.',
+    shareButton: 'ॲप शेअर करा',
+    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+  },
+  bn: {
+    headerTitle: 'অ্যাপ সম্পর্কে',
+    appName: 'Radha Bhakt',
+    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    description:
+      'দৈনিক নাম জপ, মালা সাধনা, মন্ত্র, আরতি এবং ভক্তি ডায়েরির জন্য নিবেদিত অ্যাপ।',
+    shareButton: 'অ্যাপ শেয়ার করুন',
+    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+  },
+  gu: {
+    headerTitle: 'એપ વિશે',
+    appName: 'Radha Bhakt',
+    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    description:
+      'દૈનિક નામ જપ, માળા સાધના, મંત્ર, આરતી અને ભક્તિ ડાયરી માટે સમર્પિત એપ.',
+    shareButton: 'એપ શેર કરો',
+    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+  },
+  ta: {
+    headerTitle: 'செயலியைப் பற்றி',
+    appName: 'Radha Bhakt',
+    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    description:
+      'தினசரி நாம ஜெபம், மாலை சாதனை, மந்திரங்கள், ஆரத்திகள் மற்றும் பக்தி நாட்குறிப்புக்கான பிரத்யேக செயலி.',
+    shareButton: 'செயலியைப் பகிரவும்',
+    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
   },
 };

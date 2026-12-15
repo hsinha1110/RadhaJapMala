@@ -9,3 +9,7 @@ export { default as Mantra } from '@/screens/main/Mantra/Mantra';
 export { default as Home } from '@/screens/main/Home/Home';
 export { default as MalaMode } from '@/screens/main/MalaMode/MalaMode';
 export { default as MantraTab } from '@/screens/main/Mantra/Mantra';
+export { default as SoundVibrationSettings } from '@/screens/main/SoundVibrationSettings/SoundVibrationSettings'
+export { default as GoalSettings } from '@/screens/main/GoalSettings/GoalSettings'
+export { default as DataBackup } from '@/screens/main/DataBackup/DataBackup'
+export { default as PrivacyPolicy } from '@/screens/main/PrivacyPolicy/PrivacyPolicy'

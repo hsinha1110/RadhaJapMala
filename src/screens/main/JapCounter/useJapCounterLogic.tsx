@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { AppColors } from '@/styles/colors';
 import { CounterMode, FloatingBurst, PersistedJapState } from '@/navigation/types';
@@ -22,6 +22,16 @@ import {
 } from '@/constants/data';
 
 const AUTO_JAP_INTERVAL_MS = 1200;
+const SOUND_VIBRATION_SETTINGS_KEY = '@radha_naam_jap_sound_vibration_v2';
+
+interface SoundVibrationPrefs {
+    ttsEnabled?: boolean;
+    beadVibration?: boolean;
+    malaCompleteVibration?: boolean;
+    morningPuja?: boolean;
+    aartiTime?: boolean;
+    eveningJap?: boolean;
+}
 
 const isAutomaticMode = (currentMode: CounterMode): boolean =>
     currentMode === 'automatic';
@@ -82,6 +92,48 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         } catch { }
     }, []);
 
+    const syncSoundVibrationFromSettings = useCallback(async () => {
+        try {
+            const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw) as SoundVibrationPrefs;
+            if (typeof parsed.ttsEnabled === 'boolean') {
+                setSoundEnabled(parsed.ttsEnabled);
+                if (!parsed.ttsEnabled) {
+                    try {
+                        ttsRef.current?.stop?.(true);
+                    } catch { }
+                }
+            }
+            if (typeof parsed.beadVibration === 'boolean') {
+                setVibrationEnabled(parsed.beadVibration);
+                if (!parsed.beadVibration) {
+                    stopJapVibration();
+                }
+            }
+        } catch { }
+    }, []);
+
+    const persistSoundVibrationToSettings = useCallback(
+        async (patch: Partial<SoundVibrationPrefs>) => {
+            try {
+                const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+                const current: SoundVibrationPrefs = raw ? JSON.parse(raw) : {};
+                await AsyncStorage.setItem(
+                    SOUND_VIBRATION_SETTINGS_KEY,
+                    JSON.stringify({ ...current, ...patch }),
+                );
+            } catch { }
+        },
+        [],
+    );
+
+    useFocusEffect(
+        useCallback(() => {
+            syncSoundVibrationFromSettings();
+        }, [syncSoundVibrationFromSettings]),
+    );
+
     useEffect(() => {
         let active = true;
         const tts = resolveTts();
@@ -139,12 +191,15 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
             })
             .catch(() => { })
             .finally(() => {
-                if (mounted) setIsHydrated(true);
+                if (mounted) {
+                    setIsHydrated(true);
+                    syncSoundVibrationFromSettings();
+                }
             });
         return () => {
             mounted = false;
         };
-    }, [effectiveTarget]);
+    }, [effectiveTarget, syncSoundVibrationFromSettings]);
 
     useEffect(() => {
         if (!isHydrated) return;
@@ -310,17 +365,19 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
                     ttsRef.current?.stop?.(true);
                 } catch { }
             }
+            persistSoundVibrationToSettings({ ttsEnabled: next });
             return next;
         });
-    }, []);
+    }, [persistSoundVibrationToSettings]);
 
     const handleToggleVibration = useCallback(() => {
         setVibrationEnabled(prev => {
             const next = !prev;
             if (!next) stopJapVibration();
+            persistSoundVibrationToSettings({ beadVibration: next });
             return next;
         });
-    }, []);
+    }, [persistSoundVibrationToSettings]);
 
     const animatedTranslateY = useMemo(
         () =>

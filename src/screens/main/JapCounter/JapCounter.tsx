@@ -1,6 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -12,7 +11,6 @@ import JapStatsRow from '@/components/JapStatsRow/JapStatsRow';
 import CircularStepButton from '@/components/CircularStepButton/CircularStepButton';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import {
-    BottomTabParamList,
     CounterMode,
     JapModeTabKey,
     MalaRingProps,
@@ -52,7 +50,6 @@ const pickByLang = (baseLang: string, map: LocalizedMap): string => {
 
 const JapCounter: React.FC = () => {
     const { t, i18n } = useTranslation();
-    const navigation = useNavigation();
     const colorScheme = useColorScheme();
     const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
     const palette: AppColors = Colors[theme] ?? Colors.light;
@@ -147,24 +144,6 @@ const JapCounter: React.FC = () => {
             resumeAutoJap();
         }
     }, [isAutoRunning, pauseAutoJap, resumeAutoJap]);
-
-    const handleNavigateToMantra = useCallback(() => {
-        if (isAutoRunning) {
-            pauseAutoJap();
-        }
-        const nav = navigation as {
-            navigate: (routeName: keyof BottomTabParamList) => void;
-            getParent?: () =>
-                | { navigate: (routeName: keyof BottomTabParamList) => void }
-                | undefined;
-        };
-        const parentNav = nav.getParent?.();
-        if (parentNav) {
-            parentNav.navigate('Mantra');
-        } else {
-            nav.navigate('Mantra');
-        }
-    }, [navigation, isAutoRunning, pauseAutoJap]);
 
     const tabs = useMemo<ReadonlyArray<ModeTabItem>>(
         () => [

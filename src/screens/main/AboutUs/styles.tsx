@@ -1,68 +1,69 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Colors } from '@/styles/colors';
-import { scale, moderateScale, verticalScale } from '@/styles/scaling';
+import { AppColors } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+import {
+  moderateScale,
+  scale,
+  verticalScale,
+} from '@/styles/scaling';
 
-const useHomeStyles = (language: string) => {
+const resolveFont = (language: string) => {
+  const baseLang = (language || 'hi').toLowerCase().split('-')[0];
+
+  switch (baseLang) {
+    case 'hi':
+    case 'mr':
+      return {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+        isIndic: true,
+      };
+
+    case 'gu':
+      return {
+        regular: FontFamily.NotoSansGujaratiRegular,
+        semiBold: FontFamily.NotoSansGujaratiSemiBold,
+        isIndic: true,
+      };
+
+    case 'ta':
+      return {
+        regular: FontFamily.NotoSansTamilRegular,
+        semiBold: FontFamily.NotoSansTamilSemiBold,
+        isIndic: true,
+      };
+
+    case 'bn':
+      return {
+        regular: FontFamily.NotoSansBengaliRegular,
+        semiBold: FontFamily.NotoSansBengaliSemiBold,
+        isIndic: true,
+      };
+
+    case 'en':
+    default:
+      return {
+        regular: FontFamily.InterRegular,
+        semiBold: FontFamily.InterSemiBold,
+        isIndic: false,
+      };
+  }
+};
+
+export const useAboutUsStyles = (
+  palette: AppColors,
+  language: string,
+) => {
   return useMemo(() => {
-    const palette = Colors.light;
-    const baseLang = (language || 'hi').split('-')[0];
-    const isIndic = INDIC_LANGUAGES.includes(baseLang);
-
-    const regularFont = (() => {
-      switch (baseLang) {
-        case 'hi':
-        case 'mr':
-          return FontFamily.NotoSansDevanagariRegular;
-        case 'ta':
-          return FontFamily.NotoSansTamilRegular;
-        case 'gu':
-          return FontFamily.NotoSansGujaratiRegular;
-        case 'bn':
-          return FontFamily.NotoSansBengaliRegular;
-        case 'en':
-        default:
-          return FontFamily.InterRegular;
-      }
-    })();
-
-    const mediumFont = (() => {
-      switch (baseLang) {
-        case 'hi':
-        case 'mr':
-          return FontFamily.NotoSansDevanagariMedium;
-        case 'ta':
-          return FontFamily.NotoSansTamilMedium;
-        case 'gu':
-          return FontFamily.NotoSansGujaratiMedium;
-        case 'bn':
-          return FontFamily.NotoSansBengaliMedium;
-        case 'en':
-        default:
-          return FontFamily.InterMedium;
-      }
-    })();
-
-    const semiBoldFont = (() => {
-      switch (baseLang) {
-        case 'hi':
-        case 'mr':
-          return FontFamily.NotoSansDevanagariSemiBold;
-        case 'ta':
-          return FontFamily.NotoSansTamilSemiBold;
-        case 'gu':
-          return FontFamily.NotoSansGujaratiSemiBold;
-        case 'bn':
-          return FontFamily.NotoSansBengaliSemiBold;
-        case 'en':
-        default:
-          return FontFamily.InterSemiBold;
-      }
-    })();
+    const {
+      regular,
+      semiBold,
+      isIndic,
+    } = resolveFont(language);
 
     return StyleSheet.create({
       container: {
@@ -73,160 +74,66 @@ const useHomeStyles = (language: string) => {
       content: {
         flex: 1,
         paddingHorizontal: scale(16),
-        backgroundColor: palette.background,
-      },
-
-      scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: scale(16),
-        paddingTop: verticalScale(8),
+        paddingTop: verticalScale(16),
         paddingBottom: verticalScale(24),
       },
 
-      welcomeText: {
-        fontFamily: mediumFont,
-        fontSize: moderateScale(18),
-        color: palette.primary,
-      },
-
-      dateRow: {
-        paddingTop: moderateScale(12),
-        paddingBottom: moderateScale(6),
-        flexDirection: 'row',
+      card: {
+        backgroundColor: palette.surface,
+        borderRadius: moderateScale(20),
+        borderWidth: 1.4,
+        borderColor: palette.inputBorder,
+        paddingHorizontal: scale(24),
+        paddingVertical: verticalScale(24),
         alignItems: 'center',
-        justifyContent: 'space-between',
+        gap: verticalScale(8),
       },
 
-      dateText: {
-        fontFamily: mediumFont,
-        fontSize: moderateScale(isIndic ? 15 : 14),
-        color: palette.charcoalDark,
-        letterSpacing: isIndic ? 0 : 0.2,
-        lineHeight: moderateScale(isIndic ? 22 : 20),
-      },
-
-      quickActionsGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        marginTop: verticalScale(14),
-        rowGap: moderateScale(10),
-        columnGap: moderateScale(8),
-      },
-
-      quickActionCard: {
-        width: '31.5%',
-        backgroundColor: palette.gray50,
-        borderWidth: 1.2,
+      logo: {
+        width: moderateScale(100),
+        height: moderateScale(100),
+        borderRadius: moderateScale(50),
+        borderWidth: 1.5,
         borderColor: palette.secondary,
-        borderRadius: moderateScale(14),
-        paddingVertical: verticalScale(14),
-        paddingHorizontal: scale(6),
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: palette.charcoalDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.06,
-        shadowRadius: 5,
-        elevation: 2,
+        overflow: 'hidden',
+        marginBottom: verticalScale(4),
       },
 
-      quickActionCardFull: {
-        width: '100%',
-        flexDirection: 'row',
-        paddingVertical: verticalScale(13),
-        paddingHorizontal: scale(16),
-        justifyContent: 'center',
-        alignItems: 'center',
-      },
-
-      quickActionIconBox: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: verticalScale(5),
-      },
-
-      quickActionIconBoxFull: {
-        marginBottom: 0,
-        marginRight: scale(8),
-      },
-
-      quickActionLabel: {
-        fontFamily: semiBoldFont,
-        fontSize: moderateScale(isIndic ? 13 : 12.5),
-        lineHeight: moderateScale(isIndic ? 18 : 17),
-        color: palette.charcoalDark,
+      title: {
+        fontFamily: FontFamily.InterBold,
+        fontSize: moderateScale(24),
+        lineHeight: moderateScale(32),
+        color: palette.secondary,
         textAlign: 'center',
       },
 
-      quickActionLabelFull: {
+      subtitle: {
+        fontFamily: semiBold,
+        fontSize: moderateScale(isIndic ? 13.5 : 13),
+        lineHeight: moderateScale(isIndic ? 21 : 19),
+        color: palette.primary,
+        textAlign: 'center',
+      },
+
+      description: {
+        fontFamily: regular,
         fontSize: moderateScale(isIndic ? 14 : 13.5),
-        lineHeight: moderateScale(isIndic ? 20 : 19),
-      },
-
-      summaryCard: {
-        marginTop: verticalScale(14),
-        backgroundColor: palette.gray50,
-        borderWidth: 1.2,
-        borderColor: palette.secondary,
-        borderRadius: moderateScale(16),
-        paddingVertical: verticalScale(14),
-        paddingHorizontal: scale(14),
-        shadowColor: palette.charcoalDark,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 5,
-        elevation: 2,
-      },
-
-      summaryTitle: {
-        fontFamily: semiBoldFont,
-        fontSize: moderateScale(isIndic ? 14 : 13),
-        lineHeight: moderateScale(isIndic ? 20 : 18),
-        color: palette.charcoalDark,
-        marginBottom: verticalScale(10),
-      },
-
-      summaryRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-      },
-
-      summaryItem: {
-        flex: 1,
-        alignItems: 'center',
-      },
-
-      summaryValue: {
-        fontFamily: semiBoldFont,
-        fontSize: moderateScale(17),
-        lineHeight: moderateScale(22),
-        color: palette.headerBadgeIcon,
-      },
-
-      summaryLabel: {
-        fontFamily: regularFont,
-        fontSize: moderateScale(isIndic ? 12.5 : 12),
-        lineHeight: moderateScale(isIndic ? 17 : 16),
-        color: palette.gray600,
-        marginTop: verticalScale(2),
-      },
-
-      summaryDivider: {
-        width: 1,
-        height: verticalScale(28),
-        backgroundColor: palette.secondary,
-      },
-
-      bodyText: {
-        fontFamily: regularFont,
-        fontSize: moderateScale(isIndic ? 14 : 13),
-        lineHeight: moderateScale(isIndic ? 20 : 18),
+        lineHeight: moderateScale(isIndic ? 22 : 20),
         color: palette.textSecondary,
+        textAlign: 'center',
+        marginVertical: verticalScale(8),
+      },
+
+      shareButton: {
+        width: '100%',
+        marginTop: verticalScale(6),
+        borderRadius: moderateScale(14),
+        borderWidth: 1,
+        borderColor: palette.inputBorder,
+        overflow: 'hidden',
       },
     });
-  }, [language]);
+  }, [palette, language]);
 };
 
-export default useHomeStyles;
+export default useAboutUsStyles;

@@ -13,6 +13,7 @@ import {
 
 import { QuickActionIconKey } from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
 import { AppColors, ThemeType } from '@/styles/colors';
+import { LocalizedString } from '@/constants/data';
 
 // ---------------------------------------------------------------------------
 // Drawer Navigation Types & Config
@@ -108,8 +109,12 @@ export type MainStackParamList = {
   MainStack: NavigatorScreenParams<DrawerParamList> | undefined;
   JapCounter: undefined;
   MalaMode: undefined;
+  SoundVibrationSettings: undefined;
+  GoalSettings: undefined;
+  DataBackup: undefined;
+  PrivacyPolicy: undefined;
+  AboutUs: undefined;
 };
-
 export type Props = NativeStackScreenProps<MainStackParamList, 'Onboarding'>;
 export type SplashNavigationProp = NativeStackNavigationProp<
   MainStackParamList,
@@ -332,4 +337,84 @@ export interface AppSvgIconProps {
   name: AppIconName;
   color?: string;
   size?: number;
+}
+
+export type SupportedLang = 'hi' | 'en' | 'mr' | 'bn' | 'gu' | 'ta';
+
+export interface ScreenStrings {
+  headerTitle: string;
+  ttsTitle: string;
+  ttsDesc: string;
+  beadTitle: string;
+  beadDesc: string;
+  malaTitle: string;
+  malaDesc: string;
+  morningTitle: string;
+  morningDesc: string;
+  eveningTitle: string;
+  eveningDesc: string;
+  resetDefaults: string;
+}
+
+export interface BackupStrings {
+  headerTitle: string;
+  localDeviceStorage: string;
+  backupExplanation: string;
+  lastChecked: string;
+  checkStorage: string;
+  resetAppData: string;
+  backupVerifiedTitle: string;
+  backupVerifiedMsgPrefix: string;
+  backupVerifiedMsgSuffix: string;
+  errorTitle: string;
+  backupError: string;
+  resetConfirmTitle: string;
+  resetConfirmMsg: string;
+  cancel: string;
+  resetAction: string;
+  resetDoneTitle: string;
+  resetDoneMsg: string;
+}
+
+export interface AboutStrings {
+  headerTitle: string;
+  appName: string;
+  taglineVersion: string;
+  description: string;
+  shareButton: string;
+  shareTitle: string;
+}
+
+export interface GoalStrings {
+  headerTitle: string;
+  currentGoal: string;
+  malaUnit: string;
+  perMalaSuffix: string;
+  goalSavedTitle: string;
+  goalSavedPrefix: string;
+  goalSavedMiddle: string;
+  goalSavedSuffix: string;
+}
+
+export interface PolicyStrings {
+  headerTitle: string;
+  heading: string;
+  point1: string;
+  point2: string;
+  point3: string;
+}
+
+export interface StoredRudrakshaState {
+  count: number;
+  completedMalas: number;
+  totalJap: number;
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+}
+
+export interface AartiItem {
+  id: string;
+  title: LocalizedString;
+  subtitle: LocalizedString;
+  lyrics: LocalizedString;
 }

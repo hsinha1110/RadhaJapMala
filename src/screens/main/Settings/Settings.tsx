@@ -1,5 +1,12 @@
 import React, { memo, useMemo, useCallback, useState } from 'react';
-import { View, ScrollView, useColorScheme, Share } from 'react-native';
+import {
+    View,
+    ScrollView,
+    useColorScheme,
+    Share,
+    Linking,
+    Alert,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -12,6 +19,11 @@ import LanguageSelectModal, {
     LanguageOptionItem,
 } from '@/models/LanguageSelectModal/LanguageSelectModal';
 import { setAppLanguage } from '@/utils/languageStorage';
+
+const PLAY_STORE_URL =
+    'https://play.google.com/store/apps/details?id=com.radhanaamjap.counter';
+const PRIVACY_POLICY_URL =
+    'https://sites.google.com/view/radha-naam-jap-privacy';
 
 const LANGUAGE_OPTIONS: ReadonlyArray<LanguageOptionItem> = [
     { code: 'hi', label: 'हिंदी', subtitle: 'Hindi' },
@@ -47,11 +59,147 @@ const SettingsScreen: React.FC<
         const handleSelectLanguage = useCallback(
             async (langCode: string) => {
                 setIsLangModalVisible(false);
-                await setAppLanguage(langCode);
-                onChangeLanguage?.(langCode);
+                try {
+                    await setAppLanguage(langCode);
+                    if (i18n.language !== langCode) {
+                        await i18n.changeLanguage(langCode);
+                    }
+                    onChangeLanguage?.(langCode);
+                } catch {
+                    Alert.alert(
+                        t('common.error', { defaultValue: 'त्रुटि' }),
+                        t('settings.languageError', {
+                            defaultValue: 'भाषा बदलने में समस्या आई।',
+                        }),
+                    );
+                }
             },
-            [onChangeLanguage],
+            [i18n, onChangeLanguage, t],
         );
+
+        const navigateOrAlert = useCallback(
+            (
+                routeName: string,
+                fallbackTitle: string,
+                fallbackMessage: string,
+            ) => {
+                if (navigation?.navigate) {
+                    try {
+                        navigation.navigate(routeName);
+                        return;
+                    } catch (err) {
+                        if (__DEV__) {
+                            console.warn(`[SettingsScreen] Failed to navigate to "${routeName}":`, err);
+                        }
+                    }
+                }
+
+                Alert.alert(fallbackTitle, fallbackMessage);
+            },
+            [navigation],
+        );
+
+        const handleSoundPress = useCallback(() => {
+            if (onPressSound) {
+                onPressSound();
+                return;
+            }
+            navigateOrAlert(
+                'SoundVibrationSettings',
+                t('settings.sound', { defaultValue: 'ध्वनि' }),
+                t('settings.soundInfo', {
+                    defaultValue: 'जप ध्वनि और TTS सेटिंग्स जल्द उपलब्ध होंगी।',
+                }),
+            );
+        }, [navigateOrAlert, onPressSound, t]);
+
+        const handleVibrationPress = useCallback(() => {
+            if (onPressVibration) {
+                onPressVibration();
+                return;
+            }
+            navigateOrAlert(
+                'SoundVibrationSettings',
+                t('settings.japVibration', { defaultValue: 'जप और वाइब्रेशन' }),
+                t('settings.vibrationInfo', {
+                    defaultValue: 'माला वाइब्रेशन सेटिंग्स जल्द उपलब्ध होंगी।',
+                }),
+            );
+        }, [navigateOrAlert, onPressVibration, t]);
+
+        const handleGoalPress = useCallback(() => {
+            if (onPressGoal) {
+                onPressGoal();
+                return;
+            }
+            navigateOrAlert(
+                'GoalSettings',
+                t('settings.japGoal', { defaultValue: 'जप लक्ष्य' }),
+                t('settings.goalInfo', {
+                    defaultValue: 'दैनिक जप लक्ष्य सेटिंग्स जल्द उपलब्ध होंगी।',
+                }),
+            );
+        }, [navigateOrAlert, onPressGoal, t]);
+
+        const handleBackupPress = useCallback(() => {
+            if (onPressBackup) {
+                onPressBackup();
+                return;
+            }
+            navigateOrAlert(
+                'DataBackup',
+                t('settings.dataBackup', { defaultValue: 'डेटा बैकअप' }),
+                t('settings.backupInfo', {
+                    defaultValue:
+                        'आपका जप डेटा डिवाइस स्टोरेज में सुरक्षित रूप से सहेजा जा रहा है।',
+                }),
+            );
+        }, [navigateOrAlert, onPressBackup, t]);
+
+        const handlePrivacyPress = useCallback(async () => {
+            if (onPressPrivacy) {
+                onPressPrivacy();
+                return;
+            }
+
+            if (navigation?.navigate) {
+                try {
+                    navigation.navigate('PrivacyPolicy');
+                    return;
+                } catch {
+                    // URL / Alert fallback below
+                }
+            }
+
+            try {
+                const supported = await Linking.canOpenURL(PRIVACY_POLICY_URL);
+                if (supported) {
+                    await Linking.openURL(PRIVACY_POLICY_URL);
+                    return;
+                }
+            } catch {
+                // Fallback alert below
+            }
+
+            Alert.alert(
+                t('settings.privacyPolicy', { defaultValue: 'गोपनीयता नीति' }),
+                t('settings.privacyInfo', {
+                    defaultValue:
+                        'यह ऐप आपका व्यक्तिगत डेटा सर्वर पर नहीं भेजता। सभी जप रिकॉर्ड आपके डिवाइस में रहते हैं।',
+                }),
+            );
+        }, [navigation, onPressPrivacy, t]);
+
+        const handleAboutPress = useCallback(() => {
+            navigateOrAlert(
+                'AboutUs',
+                t('settings.aboutUs', { defaultValue: 'ऐप हमारा' }),
+                t('settings.aboutInfo', {
+                    defaultValue:
+                        'राधा नाम जप काउंटर — रोज़ाना नाम जप और साधना के लिए सरल ऐप।',
+                }),
+            );
+        }, [navigateOrAlert, t]);
 
         const handleShareApp = useCallback(async () => {
             if (onPressShare) {
@@ -59,11 +207,12 @@ const SettingsScreen: React.FC<
                 return;
             }
             try {
+                const baseMessage = t('settings.shareMessage', {
+                    defaultValue:
+                        'राधा नाम जप काउंटर — रोज़ाना नाम जप, मंत्र और आरती के लिए भक्ति ऐप।',
+                });
                 await Share.share({
-                    message: t('settings.shareMessage', {
-                        defaultValue:
-                            'राधा नाम जप काउंटर — रोज़ाना नाम जप, मंत्र और आरती के लिए भक्ति ऐप।',
-                    }),
+                    message: `${baseMessage}\n${PLAY_STORE_URL}`,
                 });
             } catch {
                 // Share dismissed or unavailable
@@ -89,37 +238,33 @@ const SettingsScreen: React.FC<
                     value: currentLangLabel,
                     onPress: () => setIsLangModalVisible(true),
                 },
-                {
-                    key: 'sound',
-                    title: t('settings.sound', { defaultValue: 'ध्वनि' }),
-                    onPress: () => onPressSound?.(),
-                },
+
                 {
                     key: 'vibration',
                     title: t('settings.japVibration', {
                         defaultValue: 'जप और वाइब्रेशन',
                     }),
-                    onPress: () => onPressVibration?.(),
+                    onPress: handleVibrationPress,
                 },
                 {
                     key: 'goal',
                     title: t('settings.japGoal', { defaultValue: 'जप लक्ष्य' }),
-                    onPress: () => onPressGoal?.(),
+                    onPress: handleGoalPress,
                 },
                 {
                     key: 'backup',
                     title: t('settings.dataBackup', { defaultValue: 'डेटा बैकअप' }),
-                    onPress: () => onPressBackup?.(),
+                    onPress: handleBackupPress,
                 },
                 {
                     key: 'privacy',
                     title: t('settings.privacyPolicy', { defaultValue: 'गोपनीयता नीति' }),
-                    onPress: () => onPressPrivacy?.(),
+                    onPress: handlePrivacyPress,
                 },
                 {
                     key: 'about',
                     title: t('settings.aboutUs', { defaultValue: 'ऐप हमारा' }),
-                    onPress: () => navigation?.navigate?.('AboutUs'),
+                    onPress: handleAboutPress,
                 },
                 {
                     key: 'share',
@@ -130,12 +275,12 @@ const SettingsScreen: React.FC<
             [
                 t,
                 currentLangLabel,
-                navigation,
-                onPressSound,
-                onPressVibration,
-                onPressGoal,
-                onPressBackup,
-                onPressPrivacy,
+                handleSoundPress,
+                handleVibrationPress,
+                handleGoalPress,
+                handleBackupPress,
+                handlePrivacyPress,
+                handleAboutPress,
                 handleShareApp,
             ],
         );

@@ -1,3 +1,4 @@
+
 {
   "splash": {
     "title": "Radha Bhakti",
@@ -6,7 +7,17 @@
   "common": {
     "next": "Next",
     "continue": "Continue",
-    "loading": "Please wait..."
+    "loading": "Please wait...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "done": "Done",
+    "ok": "OK",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "empty": "No data available"
   },
   "onboarding": {
     "title1": "Find Peace Through Jaap",
@@ -21,13 +32,19 @@
     "headerSubtitle": "Radha Naam Jap Counter",
     "welcome": "Radhe Radhe 🙏",
     "todaySankalp": "Today's Sankalp",
+    "sankalpTarget": "{{count}} times",
     "timesUnit": "Times",
     "radhaNaamJap": "Radha Naam Jap",
     "sadhanaTitle": "Today's Sadhana Glimpse",
     "todaySadhanaSummary": "Today's Sadhana Glimpse",
     "todayJap": "Today's Jap",
     "completedMalas": "Completed Malas",
-    "streakDays": "Streak Days"
+    "streakDays": "Streak Days",
+    "japCounter": "Jap Counter",
+    "malaMode": "Mala Mode",
+    "mantra": "Mantras",
+    "aarti": "Aartis",
+    "bhaktiDiary": "Bhakti Diary"
   },
   "japCounter": {
     "title": "Jap Counter",
@@ -45,6 +62,8 @@
     "rounds": "Malas",
     "totalMalas": "Total Malas",
     "reset": "Reset",
+    "resetConfirmTitle": "Reset Counter?",
+    "resetConfirmMessage": "Are you sure you want to reset the current jap count?",
     "settings": "Settings",
     "sound": "Sound",
     "vibration": "Vibration"
@@ -82,12 +101,45 @@
     "language": "Language",
     "sound": "Sound",
     "japVibration": "Jap & Vibration",
+    "soundVibration": "Sound & Vibration",
     "japGoal": "Jap Goal",
     "dataBackup": "Data Backup",
     "privacyPolicy": "Privacy Policy",
     "aboutUs": "About Us",
     "shareApp": "Share App",
-    "shareMessage": "Radha Naam Jap Counter — Devotional app for daily naam jap, mantras, and aartis."
+    "shareMessage": "Radha Naam Jap Counter — Devotional app for daily naam jap, mantras, and aartis.",
+    "resetDefaults": "Reset to Defaults",
+    "ttsSound": "Naam Speech (TTS)",
+    "ttsDesc": "Speak the name while counting",
+    "beadVibration": "Bead Vibration",
+    "beadVibDesc": "Gentle vibration on every tap",
+    "malaVibration": "Mala Completion Vibration",
+    "malaVibDesc": "Vibrate when 108 counts are complete",
+    "morningReminder": "Morning Reminder",
+    "morningDesc": "Reminder for morning jap",
+    "eveningReminder": "Evening Reminder",
+    "eveningDesc": "Reminder for evening jap",
+    "currentGoal": "Current Daily Goal",
+    "malaUnit": "Malas",
+    "perMalaSuffix": "108 per mala",
+    "saveGoal": "Save Goal",
+    "goalSavedTitle": "Goal Saved",
+    "goalSavedPrefix": "Daily goal set to ",
+    "goalSavedMiddle": " jap (≈ ",
+    "goalSavedSuffix": " malas).",
+    "localDeviceStorage": "Local Device Storage",
+    "backupExplanation": "Your jap count, goals, and diary entries are securely stored on this device.",
+    "lastChecked": "Last checked:",
+    "checkStorage": "Check Storage",
+    "resetAppData": "Reset App Data",
+    "backupVerifiedTitle": "Storage Verified",
+    "backupVerifiedMsg": "{{count}} app storage entries found.",
+    "backupError": "An error occurred while checking storage data. Please try again.",
+    "resetConfirmTitle": "Reset App Data?",
+    "resetConfirmMsg": "All jap counts, goals, diary entries, and settings stored in the app will be deleted. This action cannot be undone. Do you want to continue?",
+    "resetAction": "Delete All Data",
+    "resetDoneTitle": "Data Reset Complete",
+    "resetDoneMsg": "App data has been successfully deleted."
   },
   "malaMode": {
     "title": "Mala Mode",
@@ -98,5 +150,70 @@
     "vibrationLabel": "Vibration",
     "reset": "Reset",
     "addMantra": "Add Mantra"
+  },
+  "mantras": {
+    "title": "Sacred Mantras",
+    "subtitle": "Mantras for daily chanting and meditation",
+    "selectMantra": "Select Mantra",
+    "chantNow": "Chant Now",
+    "meaning": "Meaning",
+    "benefits": "Benefits",
+    "customMantraPlaceholder": "Enter your mantra...",
+    "addCustomMantra": "Add Custom Mantra",
+    "mantraAdded": "Mantra added",
+    "emptyTitle": "No mantras found"
+  },
+  "aartis": {
+    "title": "Aartis",
+    "subtitle": "Morning & evening prayers",
+    "readLyrics": "Read Aarti",
+    "lyrics": "Aarti Lyrics",
+    "summary": "Summary",
+    "closeModal": "Close",
+    "noLyrics": "No aarti available."
+  },
+  "bhaktiDiary": {
+    "title": "Bhakti Diary",
+    "subtitle": "Write your spiritual thoughts and reflections",
+    "newEntry": "New Entry",
+    "entryTitlePlaceholder": "Enter title...",
+    "entryBodyPlaceholder": "Write today's reflection or thought...",
+    "saveEntry": "Save Entry",
+    "savedEntries": "Saved Entries",
+    "noEntries": "No entries yet. Write today's thought.",
+    "deleteConfirmTitle": "Delete Entry?",
+    "deleteConfirmMessage": "Are you sure you want to delete this diary entry?"
+  },
+  "dataBackup": {
+    "title": "Data Backup",
+    "subtitle": "Keep your jap and diary data safe",
+    "localStorageInfo": "Your jap, goal, and diary data stays safely on your device.",
+    "lastBackup": "Last Backup",
+    "neverBackedUp": "Not backed up yet",
+    "exportBackup": "Export Backup",
+    "importBackup": "Import Backup",
+    "backupSuccessTitle": "Backup Successful",
+    "backupSuccessMessage": "Data has been saved successfully.",
+    "restoreSuccessTitle": "Data Restored",
+    "restoreSuccessMessage": "Backup data has been loaded successfully."
+  },
+  "privacyPolicy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: December 2026",
+    "intro": "Radha Naam Jap Counter respects your privacy. Your jap history, goals, and diary notes remain stored on your device.",
+    "dataCollectionTitle": "Data Collection",
+    "dataCollectionDesc": "We do not collect unnecessary personal information. App settings and jap progress stay in local storage.",
+    "permissionsTitle": "Permissions",
+    "permissionsDesc": "Vibration, sound, and reminders (if enabled) are used solely to enhance your jap experience.",
+    "contactTitle": "Contact Us",
+    "contactDesc": "Reach out through app support for any privacy-related questions."
+  },
+  "about": {
+    "headerTitle": "About App",
+    "appName": "Radha Bhakti",
+    "taglineVersion": "Radha Naam Jap: Digital Mala • v1.0.0",
+    "description": "An app dedicated to daily naam jap, mala sadhana, mantras, aartis, and bhakti diary.",
+    "shareButton": "Share App",
+    "shareTitle": "Radha Bhakti — Radha Naam Jap: Digital Mala"
   }
 }

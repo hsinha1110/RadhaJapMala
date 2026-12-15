@@ -1,3 +1,4 @@
+
 {
   "splash": {
     "title": "राधा भक्ती",
@@ -6,7 +7,17 @@
   "common": {
     "next": "पुढे जा",
     "continue": "पुढे चालू ठेवा",
-    "loading": "कृपया प्रतीक्षा करा..."
+    "loading": "कृपया प्रतीक्षा करा...",
+    "save": "जतन करा",
+    "cancel": "रद्द करा",
+    "delete": "हटवा",
+    "edit": "संपादित करा",
+    "close": "बंद करा",
+    "done": "पूर्ण",
+    "ok": "ठीक आहे",
+    "error": "काहीतरी चुकले",
+    "retry": "पुन्हा प्रयत्न करा",
+    "empty": "कोणताही डेटा उपलब्ध नाही"
   },
   "onboarding": {
     "title1": "जपातून मिळवा\nमनःशांती",
@@ -28,7 +39,12 @@
     "todaySadhanaSummary": "आजची साधना झलक",
     "todayJap": "आजचा जप",
     "completedMalas": "पूर्ण माळ",
-    "streakDays": "सलग दिवस"
+    "streakDays": "सलग दिवस",
+    "japCounter": "जप काउंटर",
+    "malaMode": "माळ मोड",
+    "mantra": "मंत्र",
+    "aarti": "आरत्या",
+    "bhaktiDiary": "भक्ती डायरी"
   },
   "japCounter": {
     "title": "जप काउंटर",
@@ -46,6 +62,8 @@
     "rounds": "माळ",
     "totalMalas": "एकूण माळ",
     "reset": "रीसेट",
+    "resetConfirmTitle": "काउंटर रीसेट करायचे आहे?",
+    "resetConfirmMessage": "तुम्हाला सध्याची जप मोजणी रीसेट करायची आहे का?",
     "settings": "सेटिंग्ज",
     "sound": "आवाज",
     "vibration": "व्हायब्रेशन"
@@ -83,12 +101,45 @@
     "language": "भाषा",
     "sound": "आवाज",
     "japVibration": "जप आणि व्हायब्रेशन",
+    "soundVibration": "आवाज आणि कंपन",
     "japGoal": "जप उद्दिष्ट",
     "dataBackup": "डेटा बॅकअप",
     "privacyPolicy": "गोपनीयता धोरण",
     "aboutUs": "आमच्याबद्दल",
     "shareApp": "अॅप शेअर करा",
-    "shareMessage": "राधा नाम जप काउंटर — दररोज नाम जप, मंत्र आणि आरतीसाठी भक्ती अॅप."
+    "shareMessage": "राधा नाम जप काउंटर — दररोज नाम जप, मंत्र आणि आरतीसाठी भक्ती अॅप.",
+    "resetDefaults": "डिफॉल्ट रीसेट करा",
+    "ttsSound": "नाम उच्चारण (TTS)",
+    "ttsDesc": "मोजणी करताना नाव ऐकवा",
+    "beadVibration": "मणी कंपन",
+    "beadVibDesc": "प्रत्येक जपावर हलके कंपन",
+    "malaVibration": "माळ पूर्ण कंपन",
+    "malaVibDesc": "१०८ जप पूर्ण झाल्यावर कंपन",
+    "morningReminder": "प्रातः स्मरण",
+    "morningDesc": "सकाळच्या जपासाठी स्मरणपत्र",
+    "eveningReminder": "संध्या स्मरण",
+    "eveningDesc": "संध्याकाळच्या जपासाठी स्मरणपत्र",
+    "currentGoal": "सध्याचे दैनंदिन उद्दिष्ट",
+    "malaUnit": "माळ",
+    "perMalaSuffix": "प्रती माळ १०८",
+    "saveGoal": "उद्दिष्ट जतन करा",
+    "goalSavedTitle": "उद्दिष्ट जतन झाले",
+    "goalSavedPrefix": "दैनंदिन उद्दिष्ट ",
+    "goalSavedMiddle": " जप (≈ ",
+    "goalSavedSuffix": " माळ) निश्चित केले आहे.",
+    "localDeviceStorage": "डिव्हाइसवरील स्थानिक स्टोरेज",
+    "backupExplanation": "तुमची जप संख्या, उद्दिष्टे आणि डायरी नोंदी या डिव्हाइसवर सुरक्षितपणे साठवल्या जातात.",
+    "lastChecked": "शेवटचे तपासले:",
+    "checkStorage": "स्टोरेज तपासा",
+    "resetAppData": "ॲप डेटा रीसेट करा",
+    "backupVerifiedTitle": "स्टोरेज तपासले",
+    "backupVerifiedMsg": "ॲपच्या {{count}} स्टोरेज नोंदी आढळल्या.",
+    "backupError": "स्टोरेज डेटा तपासताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.",
+    "resetConfirmTitle": "ॲप डेटा रीसेट करायचा आहे?",
+    "resetConfirmMsg": "ॲपमध्ये साठवलेला सर्व जप, उद्दिष्टे, डायरी आणि सेटिंग्जचा डेटा हटवला जाईल. ही क्रिया पूर्ववत करता येणार नाही. पुढे जायचे आहे का?",
+    "resetAction": "सर्व डेटा हटवा",
+    "resetDoneTitle": "डेटा रीसेट झाला",
+    "resetDoneMsg": "ॲप डेटा यशस्वीरित्या हटवला गेला."
   },
   "malaMode": {
     "title": "माळ मोड",
@@ -99,5 +150,70 @@
     "vibrationLabel": "व्हायब्रेशन",
     "reset": "रीसेट",
     "addMantra": "मंत्र जोडा"
+  },
+  "mantras": {
+    "title": "पवित्र मंत्र",
+    "subtitle": "दैनंदिन जप आणि ध्यानासाठी मंत्र",
+    "selectMantra": "मंत्र निवडा",
+    "chantNow": "जप करा",
+    "meaning": "अर्थ",
+    "benefits": "फायदे",
+    "customMantraPlaceholder": "तुमचा मंत्र लिहा...",
+    "addCustomMantra": "नवीन मंत्र जोडा",
+    "mantraAdded": "मंत्र जोडला",
+    "emptyTitle": "कोणताही मंत्र आढळला नाही"
+  },
+  "aartis": {
+    "title": "आरत्या",
+    "subtitle": "सकाळ आणि संध्याकाळची प्रार्थना",
+    "readLyrics": "आरती वाचा",
+    "lyrics": "आरती शब्द",
+    "summary": "सारांश",
+    "closeModal": "बंद करा",
+    "noLyrics": "आरती उपलब्ध नाही."
+  },
+  "bhaktiDiary": {
+    "title": "भक्ती डायरी",
+    "subtitle": "तुमचे आध्यात्मिक विचार आणि अनुभव लिहा",
+    "newEntry": "नवीन नोंद",
+    "entryTitlePlaceholder": "शीर्षक लिहा...",
+    "entryBodyPlaceholder": "आजचा अनुभव किंवा विचार लिहा...",
+    "saveEntry": "नोंद जतन करा",
+    "savedEntries": "जतन केलेल्या नोंदी",
+    "noEntries": "अद्याप कोणतीही नोंद नाही. आजचा विचार लिहा.",
+    "deleteConfirmTitle": "नोंद हटवायची आहे?",
+    "deleteConfirmMessage": "तुम्हाला ही डायरी नोंद हटवायची आहे का?"
+  },
+  "dataBackup": {
+    "title": "डेटा बॅकअप",
+    "subtitle": "तुमचा जप आणि डायरी डेटा सुरक्षित ठेवा",
+    "localStorageInfo": "तुमचा जप, उद्दिष्ट आणि डायरी डेटा डिव्हाइसवरच सुरक्षित राहतो.",
+    "lastBackup": "शेवटचा बॅकअप",
+    "neverBackedUp": "अद्याप बॅकअप घेतलेला नाही",
+    "exportBackup": "बॅकअप निर्यात करा",
+    "importBackup": "बॅकअप आयात करा",
+    "backupSuccessTitle": "बॅकअप यशस्वी",
+    "backupSuccessMessage": "डेटा यशस्वीपणे जतन झाला आहे.",
+    "restoreSuccessTitle": "डेटा पुनर्संचयित झाला",
+    "restoreSuccessMessage": "बॅकअप डेटा यशस्वीपणे लोड झाला आहे."
+  },
+  "privacyPolicy": {
+    "title": "गोपनीयता धोरण",
+    "lastUpdated": "अंतिम अद्यतन: डिसेंबर २०२६",
+    "intro": "Radha Naam Jap Counter तुमच्या गोपनीयतेचा आदर करतो. तुमचा जप इतिहास, उद्दिष्टे आणि डायरी नोंदी तुमच्या डिव्हाइसवरच साठवले जातात.",
+    "dataCollectionTitle": "डेटा संकलन",
+    "dataCollectionDesc": "आम्ही अनावश्यक वैयक्तिक माहिती संकलित करत नाही. ॲप सेटिंग्ज आणि जप प्रगती लोकल स्टोरेजमध्ये सुरक्षित राहते.",
+    "permissionsTitle": "परवानग्या",
+    "permissionsDesc": "कंपन, आवाज आणि स्मरणपत्रे (सक्षम असल्यास) केवळ चांगल्या जप अनुभवासाठी वापरली जातात.",
+    "contactTitle": "संपर्क साधा",
+    "contactDesc": "गोपनीयतेसंबंधित कोणत्याही प्रश्नासाठी ॲप समर्थनाद्वारे संपर्क साधा."
+  },
+  "about": {
+    "headerTitle": "ॲपबद्दल माहिती",
+    "appName": "Radha Bhakt",
+    "taglineVersion": "Radha Naam Jap: Digital Mala • v1.0.0",
+    "description": "दैनंदिन नाम जप, माळ साधना, मंत्र, आरती आणि भक्ती डायरीसाठी समर्पित ॲप.",
+    "shareButton": "ॲप शेअर करा",
+    "shareTitle": "Radha Bhakt — Radha Naam Jap: Digital Mala"
   }
 }

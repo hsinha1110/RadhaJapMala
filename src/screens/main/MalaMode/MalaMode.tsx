@@ -7,6 +7,7 @@ import React, {
     useState,
 } from 'react';
 import { Animated, Text, View, useColorScheme } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
@@ -35,6 +36,14 @@ import {
     MantraItem,
     saveMantraProgress,
 } from '@/utils/mantraStorage';
+
+const SOUND_VIBRATION_SETTINGS_KEY = '@radha_naam_jap_sound_vibration_v2';
+
+interface SoundVibrationPrefs {
+    ttsEnabled?: boolean;
+    beadVibration?: boolean;
+    malaCompleteVibration?: boolean;
+}
 
 const ADD_MANTRA_LABELS: Record<string, string> = {
     hi: 'मंत्र जोड़ें',
@@ -113,6 +122,7 @@ const MalaMode: React.FC = () => {
     );
     const [burstKey, setBurstKey] = useState<number>(0);
 
+    const malaCompleteVibrationRef = useRef<boolean>(true);
     const animOpacity = useRef(new Animated.Value(0)).current;
     const animTranslateY = useRef(new Animated.Value(0)).current;
     const animScale = useRef(new Animated.Value(0.85)).current;
@@ -120,7 +130,44 @@ const MalaMode: React.FC = () => {
         null,
     );
 
-    const { speakNaam, stopSpeaking } = useMalaTts(currentLang);
+    const { speakNaam, stopSpeaking, refreshTtsPref } = useMalaTts(currentLang);
+
+    const syncSoundVibrationFromSettings = useCallback(async () => {
+        try {
+            const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw) as SoundVibrationPrefs;
+            if (typeof parsed.ttsEnabled === 'boolean') {
+                setSoundEnabled(parsed.ttsEnabled);
+                if (!parsed.ttsEnabled) {
+                    stopSpeaking();
+                }
+            }
+            if (typeof parsed.beadVibration === 'boolean') {
+                setVibrationEnabled(parsed.beadVibration);
+                if (!parsed.beadVibration) {
+                    stopJapVibration();
+                }
+            }
+            if (typeof parsed.malaCompleteVibration === 'boolean') {
+                malaCompleteVibrationRef.current = parsed.malaCompleteVibration;
+            }
+        } catch { }
+    }, [stopSpeaking]);
+
+    const persistSoundVibrationPatch = useCallback(
+        async (patch: SoundVibrationPrefs) => {
+            try {
+                const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+                const current: SoundVibrationPrefs = raw ? JSON.parse(raw) : {};
+                await AsyncStorage.setItem(
+                    SOUND_VIBRATION_SETTINGS_KEY,
+                    JSON.stringify({ ...current, ...patch }),
+                );
+            } catch { }
+        },
+        [],
+    );
 
     const localizedDefaultLabel = useMemo(() => {
         const fallback =
@@ -188,6 +235,8 @@ const MalaMode: React.FC = () => {
             let isMounted = true;
             (async () => {
                 await syncMantraAndProgress();
+                await syncSoundVibrationFromSettings();
+                await refreshTtsPref();
                 if (!isMounted) return;
             })();
 
@@ -198,7 +247,7 @@ const MalaMode: React.FC = () => {
                     latestProgressRef.current,
                 );
             };
-        }, [syncMantraAndProgress]),
+        }, [syncMantraAndProgress, syncSoundVibrationFromSettings, refreshTtsPref]),
     );
 
     useEffect(() => {
@@ -251,10 +300,14 @@ const MalaMode: React.FC = () => {
         };
     }, [animOpacity, animScale, animTranslateY]);
 
-    const handleHydrate = useCallback((saved: StoredRudrakshaState) => {
-        setSoundEnabled(saved.soundEnabled);
-        setVibrationEnabled(saved.vibrationEnabled);
-    }, []);
+    const handleHydrate = useCallback(
+        (saved: StoredRudrakshaState) => {
+            setSoundEnabled(saved.soundEnabled);
+            setVibrationEnabled(saved.vibrationEnabled);
+            void syncSoundVibrationFromSettings();
+        },
+        [syncSoundVibrationFromSettings],
+    );
 
     useRudrakshaProgress({
         count,
@@ -383,7 +436,7 @@ const MalaMode: React.FC = () => {
 
         if (isMalaCompleted) {
             setCompletedMalas(m => m + 1);
-            if (vibrationEnabled) {
+            if (vibrationEnabled && malaCompleteVibrationRef.current) {
                 startJapVibration();
                 if (completionTimeoutRef.current) {
                     clearTimeout(completionTimeoutRef.current);
@@ -433,9 +486,10 @@ const MalaMode: React.FC = () => {
             if (!next) {
                 stopSpeaking();
             }
+            void persistSoundVibrationPatch({ ttsEnabled: next });
             return next;
         });
-    }, [stopSpeaking]);
+    }, [stopSpeaking, persistSoundVibrationPatch]);
 
     const handleToggleVibration = useCallback(() => {
         setVibrationEnabled(prev => {
@@ -443,9 +497,10 @@ const MalaMode: React.FC = () => {
             if (!next) {
                 stopJapVibration();
             }
+            void persistSoundVibrationPatch({ beadVibration: next });
             return next;
         });
-    }, []);
+    }, [persistSoundVibrationPatch]);
 
     const isResetDisabled = count === 0 && completedMalas === 0 && totalJap === 0;
 

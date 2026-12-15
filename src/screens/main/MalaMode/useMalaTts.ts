@@ -1,8 +1,45 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 import { getTtsLocale, resolveTts, TtsModule } from '@/utils/japFeedback';
+
+const SOUND_VIBRATION_SETTINGS_KEY = '@radha_naam_jap_sound_vibration_v2';
+
+interface SoundVibrationPrefs {
+  ttsEnabled?: boolean;
+}
 
 export const useMalaTts = (language: string) => {
   const ttsRef = useRef<TtsModule | null>(null);
+  const ttsEnabledRef = useRef<boolean>(true);
+  const [isTtsEnabled, setIsTtsEnabled] = useState<boolean>(true);
+
+  const syncTtsPref = useCallback(async () => {
+    try {
+      const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as SoundVibrationPrefs;
+      if (typeof parsed.ttsEnabled === 'boolean') {
+        ttsEnabledRef.current = parsed.ttsEnabled;
+        setIsTtsEnabled(parsed.ttsEnabled);
+        if (!parsed.ttsEnabled) {
+          try {
+            ttsRef.current?.stop?.(true);
+          } catch { }
+        }
+      }
+    } catch { }
+  }, []);
+
+  useEffect(() => {
+    syncTtsPref();
+  }, [syncTtsPref]);
+
+  useFocusEffect(
+    useCallback(() => {
+      syncTtsPref();
+    }, [syncTtsPref]),
+  );
 
   useEffect(() => {
     let active = true;
@@ -39,9 +76,9 @@ export const useMalaTts = (language: string) => {
               tts.setDefaultVoice?.(match.id);
             }
           })
-          .catch(() => {});
+          .catch(() => { });
       }
-    } catch {}
+    } catch { }
 
     return () => {
       active = false;
@@ -52,25 +89,28 @@ export const useMalaTts = (language: string) => {
     return () => {
       try {
         ttsRef.current?.stop?.(true);
-      } catch {}
+      } catch { }
     };
   }, []);
 
   const speakNaam = useCallback((text: string) => {
+    if (!ttsEnabledRef.current) return;
     try {
       ttsRef.current?.speak?.(text);
-    } catch {}
+    } catch { }
   }, []);
 
   const stopSpeaking = useCallback(() => {
     try {
       ttsRef.current?.stop?.(true);
-    } catch {}
+    } catch { }
   }, []);
 
   return {
     speakNaam,
     stopSpeaking,
+    isTtsEnabled,
+    refreshTtsPref: syncTtsPref,
   };
 };
 

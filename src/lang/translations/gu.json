@@ -1,3 +1,4 @@
+
 {
   "splash": {
     "title": "રાધા ભક્તિ",
@@ -6,7 +7,17 @@
   "common": {
     "next": "આગળ વધો",
     "continue": "ચાલુ રાખો",
-    "loading": "કૃપા કરીને રાહ જુઓ..."
+    "loading": "કૃપા કરીને રાહ જુઓ...",
+    "save": "સાચવો",
+    "cancel": "રદ કરો",
+    "delete": "કાઢી નાખો",
+    "edit": "સંપાદિત કરો",
+    "close": "બંધ કરો",
+    "done": "પૂર્ણ",
+    "ok": "બરાબર",
+    "error": "કંઈક ખોટું થયું",
+    "retry": "ફરી પ્રયાસ કરો",
+    "empty": "કોઈ ડેટા ઉપલબ્ધ નથી"
   },
   "onboarding": {
     "title1": "જાપથી મેળવો\nમનની શાંતિ",
@@ -28,7 +39,12 @@
     "todaySadhanaSummary": "આજની સાધના ઝલક",
     "todayJap": "આજનો જપ",
     "completedMalas": "પૂર્ણ માળા",
-    "streakDays": "સતત દિવસો"
+    "streakDays": "સતત દિવસો",
+    "japCounter": "જપ કાઉન્ટર",
+    "malaMode": "માળા મોડ",
+    "mantra": "મંત્ર",
+    "aarti": "આરતીઓ",
+    "bhaktiDiary": "ભક્તિ ડાયરી"
   },
   "japCounter": {
     "title": "જપ કાઉન્ટર",
@@ -46,6 +62,8 @@
     "rounds": "માળા",
     "totalMalas": "કુલ માળા",
     "reset": "રીસેટ",
+    "resetConfirmTitle": "કાઉન્ટર રીસેટ કરવું છે?",
+    "resetConfirmMessage": "શું તમે વર્તમાન જપ ગણતરી રીસેટ કરવા માંગો છો?",
     "settings": "સેટિંગ્સ",
     "sound": "અવાજ",
     "vibration": "વાઇબ્રેશન"
@@ -83,12 +101,45 @@
     "language": "ભાષા",
     "sound": "અવાજ",
     "japVibration": "જાપ અને વાઇબ્રેશન",
+    "soundVibration": "અવાજ અને કંપન",
     "japGoal": "જાપ લક્ષ્ય",
     "dataBackup": "ડેટા બેકઅપ",
     "privacyPolicy": "ગોપનીયતા નીતિ",
     "aboutUs": "અમારા વિશે",
     "shareApp": "એપ શેર કરો",
-    "shareMessage": "રાધા નામ જપ કાઉન્ટર — રોજિંદા નામ જપ, મંત્ર અને આરતી માટે ભક્તિ એપ."
+    "shareMessage": "રાધા નામ જપ કાઉન્ટર — રોજિંદા નામ જપ, મંત્ર અને આરતી માટે ભક્તિ એપ.",
+    "resetDefaults": "ડિફોલ્ટ રીસેટ કરો",
+    "ttsSound": "નામ ઉચ્ચારણ (TTS)",
+    "ttsDesc": "ગણતરી કરતી વખતે નામ સંભળાવો",
+    "beadVibration": "માળા મણકા કંપન",
+    "beadVibDesc": "દરેક જપ પર હળવું કંપન",
+    "malaVibration": "માળા પૂર્ણ કંપન",
+    "malaVibDesc": "૧૦૮ જપ પૂરા થાય ત્યારે કંપન",
+    "morningReminder": "પ્રભાત સ્મરણ",
+    "morningDesc": "સવારના જપ માટે રિમાઇન્ડર",
+    "eveningReminder": "સંધ્યા સ્મરણ",
+    "eveningDesc": "સાંજના જપ માટે રિમાઇન્ડર",
+    "currentGoal": "વર્તમાન દૈનિક લક્ષ્ય",
+    "malaUnit": "માળા",
+    "perMalaSuffix": "દરેક માળામાં ૧૦૮",
+    "saveGoal": "લક્ષ્ય સાચવો",
+    "goalSavedTitle": "લક્ષ્ય સાચવ્યું",
+    "goalSavedPrefix": "દૈનિક લક્ષ્ય ",
+    "goalSavedMiddle": " જપ (≈ ",
+    "goalSavedSuffix": " માળા) નક્કી કર્યું.",
+    "localDeviceStorage": "ડિવાઇસનું લોકલ સ્ટોરેજ",
+    "backupExplanation": "તમારી જપ સંખ્યા, લક્ષ્યો અને ડાયરી નોંધો આ ડિવાઇસમાં સુરક્ષિત રીતે સંગ્રહિત રહે છે.",
+    "lastChecked": "છેલ્લે તપાસ્યું:",
+    "checkStorage": "સ્ટોરેજ તપાસો",
+    "resetAppData": "એપનો ડેટા રીસેટ કરો",
+    "backupVerifiedTitle": "સ્ટોરેજ તપાસ પૂર્ણ થઈ",
+    "backupVerifiedMsg": "એપની {{count}} સ્ટોરેજ એન્ટ્રીઓ મળી.",
+    "backupError": "સ્ટોરેજ ડેટા તપાસતી વખતે ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+    "resetConfirmTitle": "એપનો ડેટા રીસેટ કરવો છે?",
+    "resetConfirmMsg": "એપમાં સંગ્રહિત તમામ જપ, લક્ષ્યો, ડાયરી અને સેટિંગ્સનો ડેટા કાઢી નાખવામાં આવશે. આ ક્રિયા પાછી ફેરવી શકાશે નહીં. શું તમે આગળ વધવા માંગો છો?",
+    "resetAction": "બધો ડેટા કાઢી નાખો",
+    "resetDoneTitle": "ડેટા રીસેટ થયો",
+    "resetDoneMsg": "એપનો ડેટા સફળતાપૂર્વક કાઢી નાખવામાં આવ્યો છે."
   },
   "malaMode": {
     "title": "માળા મોડ",
@@ -99,5 +150,70 @@
     "vibrationLabel": "વાઇબ્રેશન",
     "reset": "રીસેટ",
     "addMantra": "મંત્ર ઉમેરો"
+  },
+  "mantras": {
+    "title": "પવિત્ર મંત્રો",
+    "subtitle": "દૈનિક જાપ અને ધ્યાન માટે મંત્રો",
+    "selectMantra": "મંત્ર પસંદ કરો",
+    "chantNow": "જાપ કરો",
+    "meaning": "અર્થ",
+    "benefits": "લાભ",
+    "customMantraPlaceholder": "તમારો મંત્ર લખો...",
+    "addCustomMantra": "નવો મંત્ર ઉમેરો",
+    "mantraAdded": "મંત્ર ઉમેર્યો",
+    "emptyTitle": "કોઈ મંત્ર મળ્યો નથી"
+  },
+  "aartis": {
+    "title": "આરતીઓ",
+    "subtitle": "સવાર અને સાંજની પ્રાર્થના",
+    "readLyrics": "આરતી વાંચો",
+    "lyrics": "આરતી શબ્દો",
+    "summary": "સારાંશ",
+    "closeModal": "બંધ કરો",
+    "noLyrics": "આરતી ઉપલબ્ધ નથી."
+  },
+  "bhaktiDiary": {
+    "title": "ભક્તિ ડાયરી",
+    "subtitle": "તમારા આધ્યાત્મિક વિચારો અને અનુભવો લખો",
+    "newEntry": "નવી નોંધ",
+    "entryTitlePlaceholder": "શીર્ષક લખો...",
+    "entryBodyPlaceholder": "આજનો અનુભવ અથવા વિચાર લખો...",
+    "saveEntry": "નોંધ સાચવો",
+    "savedEntries": "સાચવેલી નોંધો",
+    "noEntries": "હજુ સુધી કોઈ નોંધ નથી. આજનો વિચાર લખો.",
+    "deleteConfirmTitle": "નોંધ કાઢી નાખવી છે?",
+    "deleteConfirmMessage": "શું તમે આ ડાયરી નોંધ કાઢી નાખવા માંગો છો?"
+  },
+  "dataBackup": {
+    "title": "ડેટા બેકઅપ",
+    "subtitle": "તમારો જપ અને ડાયરી ડેટા સુરક્ષિત રાખો",
+    "localStorageInfo": "તમારો જપ, લક્ષ્ય અને ડાયરી ડેટા તમારા ડિવાઇસમાં સુરક્ષિત રહે છે.",
+    "lastBackup": "છેલ્લો બેકઅપ",
+    "neverBackedUp": "હજુ સુધી બેકઅપ લીધો નથી",
+    "exportBackup": "બેકઅપ નિકાસ કરો",
+    "importBackup": "બેકઅપ આયાત કરો",
+    "backupSuccessTitle": "બેકઅપ સફળ",
+    "backupSuccessMessage": "ડેટા સફળતાપૂર્વક સાચવ્યો છે.",
+    "restoreSuccessTitle": "ડેટા પુનઃસ્થાપિત થયો",
+    "restoreSuccessMessage": "બેકઅપ ડેટા સફળતાપૂર્વક લોડ થયો છે."
+  },
+  "privacyPolicy": {
+    "title": "ગોપનીયતા નીતિ",
+    "lastUpdated": "છેલ્લું અપડેટ: ડિસેમ્બર ૨૦૨૬",
+    "intro": "Radha Naam Jap Counter તમારી ગોપનીયતાનો આદર કરે છે. તમારો જપ ઇતિહાસ, લક્ષ્યો અને ડાયરી નોંધો તમારા ડિવાઇસમાં જ સંગ્રહિત રહે છે.",
+    "dataCollectionTitle": "ડેટા સંગ્રહ",
+    "dataCollectionDesc": "અમે બિનજરૂરી વ્યક્તિગત માહિતી એકત્રિત કરતા નથી. એપ સેટિંગ્સ અને જપ પ્રગતિ લોકલ સ્ટોરેજમાં સુરક્ષિત રહે છે.",
+    "permissionsTitle": "પરવાનગીઓ",
+    "permissionsDesc": "કંપન, અવાજ અને રિમાઇન્ડર્સ (જો સક્રિય હોય તો) ફક્ત વધુ સારા જપ અનુભવ માટે ઉપયોગમાં લેવાય છે.",
+    "contactTitle": "સંપર્ક કરો",
+    "contactDesc": "ગોપનીયતા સંબંધિત કોઈપણ પ્રશ્ન માટે એપ સપોર્ટ દ્વારા સંપર્ક કરો."
+  },
+  "about": {
+    "headerTitle": "એપ વિશે",
+    "appName": "Radha Bhakti",
+    "taglineVersion": "Radha Naam Jap: Digital Mala • v1.0.0",
+    "description": "દૈનિક નામ જપ, માળા સાધના, મંત્રો, આરતી અને ભક્તિ ડાયરી માટે સમર્પિત એપ.",
+    "shareButton": "એપ શેર કરો",
+    "shareTitle": "Radha Bhakti — Radha Naam Jap: Digital Mala"
   }
 }
