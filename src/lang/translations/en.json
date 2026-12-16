@@ -1,7 +1,6 @@
-
 {
   "splash": {
-    "title": "Radha Bhakti",
+    "title": "Radha Naam Jap",
     "subtitle": "Radha Naam Jap Counter"
   },
   "common": {
@@ -50,7 +49,6 @@
     "title": "Jap Counter",
     "malaModeTitle": "Mala Mode",
     "manual": "Manual",
-    "malaMode": "Mala Mode",
     "defaultMantra": "Radhe Radhe",
     "radhaAccent": "Radha",
     "floatingNaam": "Radha",
@@ -93,6 +91,8 @@
     "aartis": "Aartis",
     "settings": "Settings",
     "about": "About App",
+    "yourProgress": "Your Progress",
+    "jaapStreak": "Jaap Streak",
     "blessing": "Radhe Radhe 🙏"
   },
   "settings": {
@@ -183,6 +183,39 @@
     "noEntries": "No entries yet. Write today's thought.",
     "deleteConfirmTitle": "Delete Entry?",
     "deleteConfirmMessage": "Are you sure you want to delete this diary entry?"
+  },
+  "bhaktiYatra": {
+    "headerTitle": "Divya Bhakti Yatra",
+    "currentStreak": "Current Streak",
+    "bestStreak": "Best Streak",
+    "daysUnit": "Days",
+    "weeklyTitle": "This Week Sadhana",
+    "repairBannerTitle": "Add to Streak (+1 Day)",
+    "repairBannerSub": "Watch a rewarded video to add +1 day to your streak",
+    "repairCta": "Add",
+    "repairingText": "Loading ad...",
+    "repairSuccessMsg": "+1 day has been added to your streak!",
+    "repairLimitMsg": "Weekly streak restore limit reached.",
+    "milestonesTitle": "Sadhna Milestones",
+    "weekDays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "milestones": {
+      "aarambhakTitle": "Aarambhak",
+      "aarambhakSub": "3 consecutive days of jap",
+      "sadhakTitle": "Sadhak",
+      "sadhakSub": "7-day weekly sadhana streak",
+      "bhaktTitle": "Bhakt",
+      "bhaktSub": "21 days of steady devotion",
+      "mahayogiTitle": "Mahayogi",
+      "mahayogiSub": "108 days divine sadhana milestone"
+    }
   },
   "dataBackup": {
     "title": "Data Backup",

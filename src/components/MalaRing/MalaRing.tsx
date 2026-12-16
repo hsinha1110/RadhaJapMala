@@ -19,13 +19,30 @@ import useMalaRingStyles from '@/components/MalaRing/styles';
 
 const DISPLAY_BEADS = 108;
 
+const resolveHintFont = (baseLang: string): string => {
+    const fallback = FontFamily.InterRegular || 'System';
+    switch (baseLang) {
+        case 'hi':
+        case 'mr':
+            return FontFamily.NotoSansDevanagariRegular || fallback;
+        case 'ta':
+            return FontFamily.NotoSansTamilRegular || fallback;
+        case 'gu':
+            return FontFamily.NotoSansGujaratiRegular || fallback;
+        case 'bn':
+            return FontFamily.NotoSansBengaliRegular || fallback;
+        case 'en':
+        default:
+            return fallback;
+    }
+};
+
 const MalaRing: React.FC<MalaRingProps> = ({
     palette,
     language,
     count,
     targetCount = 108,
     isMalaTapEnabled = true,
-    radhaAccentText = 'राधे राधे',
     hintText,
     floatingText = 'राधा',
     burst = 0,
@@ -35,21 +52,89 @@ const MalaRing: React.FC<MalaRingProps> = ({
     onPressRing,
 }) => {
     const styles = useMalaRingStyles();
-    const baseLang = (language || 'hi').split('-')[0];
-    const isIndic = ['hi', 'mr', 'gu', 'ta', 'bn'].includes(baseLang);
+    const baseLang = (language || 'hi').split('-')[0].trim().toLowerCase();
 
     const ringSize = Math.round(moderateScale(224));
     const center = ringSize / 2;
     const beadRadius = moderateScale(2.5);
     const sumeruRadius = moderateScale(4.2);
     const trackRadius = center - sumeruRadius - moderateScale(4);
+    const innerCircleRadius = trackRadius - sumeruRadius - moderateScale(4);
 
     const safeTarget = targetCount > 0 ? targetCount : 108;
     const clampedCount = Math.max(0, Math.min(count, safeTarget));
-    const progressRatio = clampedCount / safeTarget;
-    const filledVisualBeads = Math.round(progressRatio * DISPLAY_BEADS);
+
+    const filledVisualBeads = useMemo(() => {
+        if (clampedCount <= 0) {
+            return 0;
+        }
+        // Har 108 counts ke baad ring ka visual chakra fresh 1st bead se start ho
+        return ((clampedCount - 1) % DISPLAY_BEADS) + 1;
+    }, [clampedCount]);
 
     const burstCount = typeof burst === 'number' ? burst : burst ? 1 : 0;
+
+    const ringContainerStyle = useMemo(
+        () => [
+            styles.ringContainer,
+            { width: ringSize, height: ringSize },
+        ],
+        [styles.ringContainer, ringSize],
+    );
+
+    const countTextStyle = useMemo(
+        () => [
+            styles.countNumber,
+            {
+                color: palette.charcoalDark,
+                fontFamily: FontFamily.InterBold || 'System',
+            },
+        ],
+        [styles.countNumber, palette.charcoalDark],
+    );
+
+    const targetLabelStyle = useMemo(
+        () => [
+            styles.targetText,
+            {
+                color: palette.gray600,
+                fontFamily: FontFamily.InterMedium || FontFamily.InterRegular || 'System',
+            },
+        ],
+        [styles.targetText, palette.gray600],
+    );
+
+    const hintLabelStyle = useMemo(
+        () => [
+            styles.hintText,
+            {
+                color: palette.gray600,
+                fontFamily: resolveHintFont(baseLang),
+            },
+        ],
+        [styles.hintText, palette.gray600, baseLang],
+    );
+
+    const floatingNaamStyle = useMemo(
+        () => [
+            styles.floatingNaam,
+            {
+                color: palette.buttonPrimary,
+                opacity: animatedOpacity,
+                transform: [
+                    ...(animatedTranslateY ? [{ translateY: animatedTranslateY }] : []),
+                    ...(animatedScale ? [{ scale: animatedScale }] : []),
+                ],
+            },
+        ],
+        [
+            styles.floatingNaam,
+            palette.buttonPrimary,
+            animatedOpacity,
+            animatedTranslateY,
+            animatedScale,
+        ],
+    );
 
     const beads = useMemo(() => {
         return Array.from({ length: DISPLAY_BEADS }, (_, index) => {
@@ -76,16 +161,13 @@ const MalaRing: React.FC<MalaRingProps> = ({
                 activeOpacity={0.85}
                 disabled={!isMalaTapEnabled && !onPressRing}
                 onPress={onPressRing}
-                style={[
-                    styles.ringContainer,
-                    { width: ringSize, height: ringSize },
-                ]}
+                style={ringContainerStyle}
             >
                 <Svg
                     width={ringSize}
                     height={ringSize}
                     viewBox={`0 0 ${ringSize} ${ringSize}`}
-                    style={{ overflow: 'visible' }}
+                    style={styles.svgOverflow}
                 >
                     <Defs>
                         <RadialGradient
@@ -135,7 +217,7 @@ const MalaRing: React.FC<MalaRingProps> = ({
                     <Circle
                         cx={center}
                         cy={center}
-                        r={trackRadius - sumeruRadius - moderateScale(4)}
+                        r={innerCircleRadius}
                         fill={palette.accent ?? '#FDF6EC'}
                         stroke={palette.secondary}
                         strokeWidth={1}
@@ -164,42 +246,19 @@ const MalaRing: React.FC<MalaRingProps> = ({
                 </Svg>
 
                 <View style={styles.centerContent} pointerEvents="none">
-                    <Text
-                        style={[
-                            styles.countNumber,
-                            {
-                                color: palette.charcoalDark,
-                                fontFamily: FontFamily.InterBold,
-                            },
-                        ]}
-                    >
+                    <Text style={countTextStyle} allowFontScaling={false}>
                         {count}
                     </Text>
 
-                    <Text
-                        style={[
-                            styles.targetText,
-                            {
-                                color: palette.gray600,
-                                fontFamily: FontFamily.InterMedium,
-                            },
-                        ]}
-                    >
+                    <Text style={targetLabelStyle} allowFontScaling={false}>
                         / {safeTarget}
                     </Text>
 
                     {!!hintText && (
                         <Text
-                            style={[
-                                styles.hintText,
-                                {
-                                    color: palette.gray600,
-                                    fontFamily: isIndic
-                                        ? FontFamily.NotoSansDevanagariRegular
-                                        : FontFamily.InterRegular,
-                                },
-                            ]}
+                            style={hintLabelStyle}
                             numberOfLines={1}
+                            allowFontScaling={false}
                         >
                             {hintText}
                         </Text>
@@ -207,26 +266,14 @@ const MalaRing: React.FC<MalaRingProps> = ({
 
                     {burstCount > 0 && animatedOpacity && animatedTranslateY && (
                         <Animated.Text
-                            style={[
-                                styles.floatingNaam,
-                                {
-                                    color: palette.buttonPrimary,
-                                    opacity: animatedOpacity,
-                                    transform: [
-                                        { translateY: animatedTranslateY },
-                                        ...(animatedScale
-                                            ? [{ scale: animatedScale }]
-                                            : []),
-                                    ],
-                                },
-                            ]}
+                            style={floatingNaamStyle}
+                            allowFontScaling={false}
                         >
                             {floatingText}
                         </Animated.Text>
                     )}
                 </View>
             </TouchableOpacity>
-
         </View>
     );
 };

@@ -394,13 +394,14 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     navigateToRoute('JapCounter');
   }, [navigateToRoute]);
 
+  const handleOpenStreak = useCallback(() => {
+    navigateToRoute('DivyaBhaktiYatra');
+  }, [navigateToRoute]);
+
   const handleOpenDrawer = useCallback(() => {
     navigation.openDrawer();
   }, [navigation]);
 
-  const handleOpenSettings = useCallback(() => {
-    navigation.navigate('Settings');
-  }, [navigation]);
 
   const handleQuickActionPress = useCallback(
     (routeName: QuickActionRoute) => {
@@ -418,9 +419,10 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         gradientKey="home"
         showMenuIcon
         onMenuPress={handleOpenDrawer}
-        onSettingsPress={handleOpenSettings}
+        streakCount={streakDays}
+        showStreakBadge={true}
+        onStreakPress={handleOpenStreak}
       />
-
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}

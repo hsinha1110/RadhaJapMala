@@ -281,14 +281,26 @@ export const getActiveMantra = async (): Promise<MantraItem | null> => {
     }
 };
 
+let progressMapCache: Record<string, MantraProgress> | null = null;
+let progressWriteQueue: Promise<void> = Promise.resolve();
+
 const getProgressMap = async (): Promise<Record<string, MantraProgress>> => {
+    if (progressMapCache) {
+        return progressMapCache;
+    }
     try {
         const raw = await AsyncStorage.getItem(MANTRA_PROGRESS_MAP_KEY);
-        if (!raw) return {};
+        if (!raw) {
+            progressMapCache = {};
+            return progressMapCache;
+        }
         const parsed = JSON.parse(raw) as Record<string, MantraProgress>;
-        return parsed && typeof parsed === 'object' ? parsed : {};
+        progressMapCache =
+            parsed && typeof parsed === 'object' ? parsed : {};
+        return progressMapCache;
     } catch {
-        return {};
+        progressMapCache = {};
+        return progressMapCache;
     }
 };
 
@@ -312,11 +324,24 @@ export const saveMantraProgress = async (
     progress: MantraProgress,
 ): Promise<void> => {
     if (!mantraKey) return;
-    const map = await getProgressMap();
-    map[mantraKey] = {
-        count: progress.count,
-        completedMalas: progress.completedMalas,
-        totalJap: progress.totalJap,
+
+    const cleanProgress: MantraProgress = {
+        count: Math.max(0, Number(progress.count) || 0),
+        completedMalas: Math.max(0, Number(progress.completedMalas) || 0),
+        totalJap: Math.max(0, Number(progress.totalJap) || 0),
     };
-    await AsyncStorage.setItem(MANTRA_PROGRESS_MAP_KEY, JSON.stringify(map));
+
+    progressWriteQueue = progressWriteQueue
+        .catch(() => undefined)
+        .then(async () => {
+            const map = await getProgressMap();
+            map[mantraKey] = cleanProgress;
+            progressMapCache = map;
+            await AsyncStorage.setItem(
+                MANTRA_PROGRESS_MAP_KEY,
+                JSON.stringify(map),
+            );
+        });
+
+    return progressWriteQueue;
 };

@@ -8,6 +8,7 @@ import {
   DrawerMenuOption,
   DrawerParamList,
   GoalStrings,
+  MilestoneConfig,
   NavConfig,
   PersistedJapState,
   PolicyStrings,
@@ -130,6 +131,12 @@ export const DRAWER_ICON_PATHS: Record<DrawerIconKey, string[]> = {
   aartis: [
     'M19.952 1.651a.75.75 0 0 1 .298.599V16.303a3 3 0 0 1-2.176 2.884l-1.32.377a2.553 2.553 0 1 1-1.403-4.909l2.3-.657a.75.75 0 0 0 .55-.721V6.968l-8.25 2.357v9.128a3 3 0 0 1-2.176 2.884l-1.32.377a2.553 2.553 0 1 1-1.402-4.909l2.3-.657a.75.75 0 0 0 .55-.721V5.25a.75.75 0 0 1 .548-.721l9.75-2.786a.75.75 0 0 1 .451-.092Z',
   ],
+  yourProgress: [
+    'M3 13.5a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75v6.75a.75.75 0 0 1-.75.75h-2.5A.75.75 0 0 1 3 20.25v-6.75Zm7.5-4.5a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75v11.25a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1-.75-.75V9Zm7.5-6a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75v17.25a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1-.75-.75V3Z',
+  ],
+  jaapStreak: [
+    'M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.177 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a.75.75 0 0 0 .884-.567l.657-2.628a.75.75 0 0 1 1.258-.303 5.23 5.23 0 0 1 1.718 3.67Z',
+  ],
   settings: [
     'M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.498 7.498 0 0 0-.897.518c-.166.107-.33.1-.445.038l-.994-.535a1.875 1.875 0 0 0-2.282.422l-.815.968a1.875 1.875 0 0 0-.227 2.292l.582.966c.06.1.064.263-.014.43a7.534 7.534 0 0 0-.318 1.003c-.043.186-.162.307-.28.343l-1.08.327A1.875 1.875 0 0 0 1.5 13.53v1.266c0 .89.622 1.66 1.493 1.832l1.097.216c.12.024.248.133.306.313.112.351.25.69.413 1.015.083.165.087.326.028.426l-.565.976a1.875 1.875 0 0 0 .255 2.288l.832.953a1.875 1.875 0 0 0 2.287.397l.98-.56c.113-.065.276-.058.445.046.298.184.613.347.94.487.177.076.278.212.302.332l.203 1.099c.165.893.944 1.539 1.854 1.539h1.27c.91 0 1.689-.646 1.854-1.539l.203-1.099c.024-.12.125-.256.302-.332.327-.14.642-.303.94-.487.169-.104.332-.111.445-.046l.98.56a1.875 1.875 0 0 0 2.287-.397l.832-.953a1.875 1.875 0 0 0 .255-2.288l-.565-.976c-.059-.1-.055-.261.028-.426.163-.325.301-.664.413-1.015.058-.18.186-.289.306-.313l1.097-.216A1.875 1.875 0 0 0 22.5 14.796V13.53a1.875 1.875 0 0 0-1.397-1.812l-1.08-.327c-.118-.036-.237-.157-.28-.343a7.534 7.534 0 0 0-.318-1.003c-.078-.167-.074-.33-.014-.43l.582-.966a1.875 1.875 0 0 0-.227-2.292l-.815-.968a1.875 1.875 0 0 0-2.282-.422l-.994.535c-.115.062-.279.069-.445-.038a7.498 7.498 0 0 0-.897-.518c-.182-.088-.277-.228-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.266ZM12 15.75a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z',
   ],
@@ -162,6 +169,18 @@ export const DRAWER_MENU_OPTIONS: ReadonlyArray<DrawerMenuOption> = [
     routeName: 'Settings',
     labelKey: 'drawer.settings',
     fallbackLabel: 'सेटिंग्स',
+  },
+  {
+    key: 'yourProgress',
+    routeName: 'YourProgress',
+    labelKey: 'drawer.yourProgress',
+    fallbackLabel: 'आपकी प्रगति',
+  },
+  {
+    key: 'jaapStreak',
+    routeName: 'DivyaBhaktiYatra',
+    labelKey: 'drawer.DivyaBhaktiYatra',
+    fallbackLabel: 'जप स्ट्रीक',
   },
   {
     key: 'about',
@@ -2005,3 +2024,43 @@ export const LOCALIZED_ABOUT: Record<SupportedLang, AboutStrings> = {
     shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
   },
 };
+
+export const MAX_RESTORES_PER_WEEK = 2;
+export const MAX_BOOST_GAP_DAYS = 4;
+
+export const WEEK_DAY_KEYS = [
+  'bhaktiYatra.weekDays.mon',
+  'bhaktiYatra.weekDays.tue',
+  'bhaktiYatra.weekDays.wed',
+  'bhaktiYatra.weekDays.thu',
+  'bhaktiYatra.weekDays.fri',
+  'bhaktiYatra.weekDays.sat',
+  'bhaktiYatra.weekDays.sun',
+] as const;
+
+export const MILESTONES: MilestoneConfig[] = [
+  {
+    id: 'aarambhak',
+    daysRequired: 3,
+    titleKey: 'bhaktiYatra.milestones.aarambhakTitle',
+    subtitleKey: 'bhaktiYatra.milestones.aarambhakSub',
+  },
+  {
+    id: 'sadhak',
+    daysRequired: 7,
+    titleKey: 'bhaktiYatra.milestones.sadhakTitle',
+    subtitleKey: 'bhaktiYatra.milestones.sadhakSub',
+  },
+  {
+    id: 'bhakt',
+    daysRequired: 21,
+    titleKey: 'bhaktiYatra.milestones.bhaktTitle',
+    subtitleKey: 'bhaktiYatra.milestones.bhaktSub',
+  },
+  {
+    id: 'mahayogi',
+    daysRequired: 108,
+    titleKey: 'bhaktiYatra.milestones.mahayogiTitle',
+    subtitleKey: 'bhaktiYatra.milestones.mahayogiSub',
+  },
+];

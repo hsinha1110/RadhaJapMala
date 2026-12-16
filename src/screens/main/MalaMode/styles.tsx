@@ -8,46 +8,73 @@ import { moderateScale, scale, verticalScale } from '@/styles/scaling';
 const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
 const ACTIVE_BADGE_SIZE = moderateScale(36);
 
-const resolveSemiBoldFont = (baseLang: string) => {
+const resolveBoldFont = (baseLang: string): string => {
+    const fallback =
+        FontFamily.InterBold || FontFamily.InterSemiBold || 'System';
     switch (baseLang) {
         case 'hi':
         case 'mr':
-            return FontFamily.NotoSansDevanagariSemiBold;
+            return FontFamily.NotoSansDevanagariBold || fallback;
         case 'ta':
-            return FontFamily.NotoSansTamilSemiBold;
+            return FontFamily.NotoSansTamilBold || fallback;
         case 'gu':
-            return FontFamily.NotoSansGujaratiSemiBold;
+            return FontFamily.NotoSansGujaratiBold || fallback;
         case 'bn':
-            return FontFamily.NotoSansBengaliSemiBold;
+            return FontFamily.NotoSansBengaliBold || fallback;
         case 'en':
         default:
-            return FontFamily.InterSemiBold;
+            return fallback;
     }
 };
 
-const resolveRegularFont = (baseLang: string) => {
+const resolveSemiBoldFont = (baseLang: string): string => {
+    const fallback =
+        FontFamily.InterSemiBold || FontFamily.InterRegular || 'System';
     switch (baseLang) {
         case 'hi':
         case 'mr':
-            return FontFamily.NotoSansDevanagariRegular;
+            return FontFamily.NotoSansDevanagariSemiBold || fallback;
         case 'ta':
-            return FontFamily.NotoSansTamilRegular;
+            return FontFamily.NotoSansTamilSemiBold || fallback;
         case 'gu':
-            return FontFamily.NotoSansGujaratiRegular;
+            return FontFamily.NotoSansGujaratiSemiBold || fallback;
         case 'bn':
-            return FontFamily.NotoSansBengaliRegular;
+            return FontFamily.NotoSansBengaliSemiBold || fallback;
         case 'en':
         default:
-            return FontFamily.InterRegular;
+            return fallback;
+    }
+};
+
+const resolveRegularFont = (baseLang: string): string => {
+    const fallback = FontFamily.InterRegular || 'System';
+    switch (baseLang) {
+        case 'hi':
+        case 'mr':
+            return FontFamily.NotoSansDevanagariRegular || fallback;
+        case 'ta':
+            return FontFamily.NotoSansTamilRegular || fallback;
+        case 'gu':
+            return FontFamily.NotoSansGujaratiRegular || fallback;
+        case 'bn':
+            return FontFamily.NotoSansBengaliRegular || fallback;
+        case 'en':
+        default:
+            return fallback;
     }
 };
 
 export const useMalaModeStyles = (palette: AppColors, language: string) => {
     return useMemo(() => {
-        const baseLang = (language || 'hi').split('-')[0];
+        const baseLang = (language || 'hi').split('-')[0].toLowerCase();
         const isIndic = INDIC_LANGUAGES.includes(baseLang);
+        const boldFont = resolveBoldFont(baseLang);
         const semiBoldFont = resolveSemiBoldFont(baseLang);
         const regularFont = resolveRegularFont(baseLang);
+        const boldNumFont =
+            FontFamily.InterBold || FontFamily.InterRegular || semiBoldFont;
+        const mediumNumFont =
+            FontFamily.InterMedium || FontFamily.InterRegular || regularFont;
 
         return StyleSheet.create({
             container: {
@@ -64,9 +91,42 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 paddingBottom: verticalScale(96),
                 alignItems: 'center',
             },
+            ringWrapper: {
+                position: 'relative',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '100%',
+                overflow: 'visible',
+            },
+            floatingBurstContainer: {
+                position: 'absolute',
+                top: verticalScale(24),
+                left: 0,
+                right: 0,
+                minHeight: verticalScale(36),
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingHorizontal: scale(16),
+                paddingVertical: verticalScale(6),
+                overflow: 'visible',
+                zIndex: 20,
+            },
+            floatingBurstText: {
+                fontFamily: boldFont,
+                fontSize: moderateScale(isIndic ? 19 : 18),
+                lineHeight: moderateScale(isIndic ? 28 : 24),
+                paddingHorizontal: scale(6),
+                paddingVertical: verticalScale(2),
+                textAlign: 'center',
+                includeFontPadding: false,
+                textShadowColor: palette.blackOpacity60,
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 3,
+            },
             ringSection: {
                 alignItems: 'center',
                 justifyContent: 'center',
+                overflow: 'visible',
             },
             ringButton: {
                 alignItems: 'center',
@@ -78,45 +138,63 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
             },
             centerOverlay: {
                 position: 'absolute',
+                width: scale(152),
                 alignItems: 'center',
                 justifyContent: 'center',
+                overflow: 'visible',
             },
             countText: {
-                fontFamily: FontFamily.InterBold,
+                fontFamily: boldNumFont,
                 fontSize: moderateScale(40),
                 lineHeight: moderateScale(46),
+                textAlign: 'center',
                 color: palette.charcoalDark,
                 includeFontPadding: false,
             },
             targetText: {
-                fontFamily: FontFamily.InterMedium,
+                fontFamily: mediumNumFont,
                 fontSize: moderateScale(15),
                 lineHeight: moderateScale(20),
+                textAlign: 'center',
                 color: palette.gray600,
                 marginTop: verticalScale(2),
+                includeFontPadding: false,
             },
             hintText: {
                 fontFamily: regularFont,
                 fontSize: moderateScale(isIndic ? 11.5 : 11),
                 lineHeight: moderateScale(isIndic ? 16 : 15),
+                paddingHorizontal: scale(8),
+                textAlign: 'center',
                 color: palette.gray600,
                 marginTop: verticalScale(4),
                 opacity: 0.85,
+                includeFontPadding: false,
             },
             floatingNaam: {
                 position: 'absolute',
-                top: -moderateScale(26),
-                fontFamily: FontFamily.NotoSansDevanagariBold,
-                fontSize: moderateScale(16),
+                top: -moderateScale(28),
+                minWidth: scale(120),
+                paddingHorizontal: scale(8),
+                paddingVertical: verticalScale(3),
+                fontFamily: boldFont,
+                fontSize: moderateScale(isIndic ? 16 : 15),
+                lineHeight: moderateScale(isIndic ? 24 : 20),
+                textAlign: 'center',
                 color: palette.buttonPrimary,
+                includeFontPadding: false,
             },
             belowLabel: {
+                width: '100%',
                 fontFamily: semiBoldFont,
                 fontSize: moderateScale(isIndic ? 18 : 17),
-                lineHeight: moderateScale(isIndic ? 25 : 23),
+                lineHeight: moderateScale(isIndic ? 26 : 24),
+                paddingHorizontal: scale(12),
+                paddingVertical: verticalScale(2),
                 color: palette.secondary,
                 marginTop: verticalScale(10),
                 textAlign: 'center',
+                includeFontPadding: false,
             },
             statsRow: {
                 width: '100%',
@@ -136,7 +214,7 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 justifyContent: 'center',
             },
             statValue: {
-                fontFamily: FontFamily.InterBold,
+                fontFamily: boldNumFont,
                 fontSize: moderateScale(22),
                 lineHeight: moderateScale(28),
                 color: palette.charcoalDark,
@@ -152,6 +230,7 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 marginTop: verticalScale(2),
                 textAlign: 'center',
                 alignSelf: 'stretch',
+                includeFontPadding: false,
             },
             togglesRow: {
                 width: '100%',
@@ -196,10 +275,11 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 overflow: 'hidden',
             },
             toggleIconText: {
-                fontFamily: FontFamily.InterBold,
+                fontFamily: boldNumFont,
                 fontSize: moderateScale(16),
                 lineHeight: moderateScale(20),
                 color: palette.charcoalDark,
+                includeFontPadding: false,
             },
             toggleIconTextActive: {
                 color: palette.primary,
@@ -210,17 +290,23 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 lineHeight: moderateScale(isIndic ? 18 : 17),
                 color: palette.charcoalDark,
                 textAlign: 'center',
+                includeFontPadding: false,
             },
             resetButton: {
                 width: '100%',
+                minHeight: verticalScale(48),
+                alignItems: 'center',
+                justifyContent: 'center',
                 marginTop: verticalScale(16),
             },
-
             resetButtonText: {
                 fontFamily: semiBoldFont,
                 fontSize: moderateScale(isIndic ? 15 : 14),
-                lineHeight: moderateScale(isIndic ? 21 : 18),
+                lineHeight: moderateScale(isIndic ? 22 : 19),
+                paddingHorizontal: scale(4),
                 color: palette.white,
+                textAlign: 'center',
+                includeFontPadding: false,
             },
         });
     }, [palette, language]);

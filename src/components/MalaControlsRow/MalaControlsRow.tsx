@@ -1,7 +1,23 @@
 import React, { memo } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import {
+    StyleProp,
+    Text,
+    TextStyle,
+    TouchableOpacity,
+    View,
+    ViewStyle,
+} from 'react-native';
 import MalaActionIcon from '@/components/MalaActionIcon/MalaActionIcon';
 import { AppColors } from '@/styles/colors';
+
+type MalaControlStyleMap = {
+    togglesRow?: StyleProp<ViewStyle>;
+    toggleCard?: StyleProp<ViewStyle>;
+    toggleCardActive?: StyleProp<ViewStyle>;
+    toggleIconBadge?: StyleProp<ViewStyle>;
+    toggleIconBadgeActive?: StyleProp<ViewStyle>;
+    toggleText?: StyleProp<TextStyle>;
+};
 
 interface MalaControlsRowProps {
     soundEnabled: boolean;
@@ -11,7 +27,7 @@ interface MalaControlsRowProps {
     vibrationLabel: string;
     resetLabel: string;
     palette: AppColors;
-    styles: Record<string, any>;
+    styles: MalaControlStyleMap;
     onToggleSound: () => void;
     onToggleVibration: () => void;
     onReset: () => void;
@@ -34,6 +50,8 @@ const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
         <View style={styles.togglesRow}>
             <TouchableOpacity
                 activeOpacity={0.82}
+                accessibilityRole="button"
+                accessibilityState={{ selected: soundEnabled }}
                 onPress={onToggleSound}
                 style={[styles.toggleCard, soundEnabled && styles.toggleCardActive]}
             >
@@ -56,6 +74,8 @@ const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
 
             <TouchableOpacity
                 activeOpacity={0.82}
+                accessibilityRole="button"
+                accessibilityState={{ selected: vibrationEnabled }}
                 onPress={onToggleVibration}
                 style={[
                     styles.toggleCard,
@@ -81,6 +101,8 @@ const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
 
             <TouchableOpacity
                 activeOpacity={0.82}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: isResetDisabled }}
                 onPress={onReset}
                 disabled={isResetDisabled}
                 style={styles.toggleCard}

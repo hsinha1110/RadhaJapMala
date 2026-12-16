@@ -1,31 +1,27 @@
-
 import { useMemo } from 'react';
-import { StyleSheet, Dimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Colors, ThemeType } from '@/styles/colors';
+import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import {
   moderateScale,
   scale,
   verticalScale,
 } from '@/styles/scaling';
-
 import FontFamily from '@/styles/fontFamily';
-
-const { width } = Dimensions.get('window');
-
-const PURPLE = '#790078';
-const GOLD = '#E9B94F';
-const CREAM = '#FFF9ED';
-const LIGHT_PURPLE = '#F8EAF7';
-const DARK_TEXT = '#302622';
 
 const useOnboardingStyles = (
   isRTL: boolean,
-  theme: ThemeType,
-  language: string,
+  theme: ThemeType = 'lightPurple',
+  language: string = 'hi',
 ) => {
+  const { width } = useWindowDimensions();
+
   return useMemo(() => {
-    const palette = Colors[theme];
+    const activeTheme: ThemeType =
+      theme && theme in Colors ? theme : 'lightPurple';
+    const palette: AppColors = Colors[activeTheme] ?? Colors.lightPurple;
+    const isDarkLike = activeTheme === 'dark' || activeTheme === 'purple';
+    const baseLang = (language || 'hi').split('-')[0].toLowerCase();
 
     const radioSize = moderateScale(24);
     const languageRowHeight = verticalScale(52);
@@ -33,7 +29,7 @@ const useOnboardingStyles = (
     type FontWeight = 'Regular' | 'Medium' | 'SemiBold' | 'Bold';
 
     const getFont = (weight: FontWeight): string => {
-      switch (language) {
+      switch (baseLang) {
         case 'hi':
         case 'mr':
           return {
@@ -41,6 +37,14 @@ const useOnboardingStyles = (
             Medium: FontFamily.NotoSansDevanagariMedium,
             SemiBold: FontFamily.NotoSansDevanagariSemiBold,
             Bold: FontFamily.NotoSansDevanagariBold,
+          }[weight];
+
+        case 'bn':
+          return {
+            Regular: FontFamily.NotoSansBengaliRegular,
+            Medium: FontFamily.NotoSansBengaliMedium,
+            SemiBold: FontFamily.NotoSansBengaliSemiBold,
+            Bold: FontFamily.NotoSansBengaliBold,
           }[weight];
 
         case 'ta':
@@ -75,12 +79,10 @@ const useOnboardingStyles = (
     const semiBoldFont = getFont('SemiBold');
     const boldFont = getFont('Bold');
 
-    const isIndicLanguage = ['hi', 'mr', 'gu'].includes(language);
-    const isTamil = language === 'ta';
+    const isIndicLanguage = ['hi', 'mr', 'gu', 'bn'].includes(baseLang);
+    const isTamil = baseLang === 'ta';
 
-    const headingFontSize = moderateScale(
-      isIndicLanguage || isTamil ? 28 : 28,
-    );
+    const headingFontSize = moderateScale(28);
 
     const headingLineHeight = moderateScale(
       isIndicLanguage ? 42 : isTamil ? 38 : 36,
@@ -90,11 +92,21 @@ const useOnboardingStyles = (
       isIndicLanguage ? 28 : isTamil ? 26 : 24,
     );
 
+    const selectedItemBg =
+      activeTheme === 'purple'
+        ? palette.darkPurpleElevated
+        : activeTheme === 'dark'
+          ? palette.charcoalDark
+          : palette.accent;
+
+    const selectedItemBorder = isDarkLike ? palette.secondary : palette.primary;
+    const selectedTextColor = isDarkLike ? palette.white : palette.text;
+
     return StyleSheet.create({
       // Main Container
       container: {
         flex: 1,
-        backgroundColor: palette.white,
+        backgroundColor: palette.background,
       },
 
       // Onboarding Slide
@@ -168,7 +180,7 @@ const useOnboardingStyles = (
         width: scale(8),
         height: scale(8),
         borderRadius: scale(4),
-        backgroundColor: GOLD,
+        backgroundColor: palette.secondary,
         opacity: 0.65,
       },
 
@@ -176,7 +188,7 @@ const useOnboardingStyles = (
         width: scale(22),
         height: scale(8),
         borderRadius: scale(5),
-        backgroundColor: PURPLE,
+        backgroundColor: isDarkLike ? palette.secondary : palette.primary,
         opacity: 1,
       },
 
@@ -208,7 +220,7 @@ const useOnboardingStyles = (
       languageHeading: {
         fontFamily: boldFont,
         fontSize: moderateScale(25),
-        color: PURPLE,
+        color: isDarkLike ? palette.secondary : palette.primary,
         textAlign: 'center',
         marginBottom: verticalScale(6),
         includeFontPadding: true,
@@ -238,30 +250,33 @@ const useOnboardingStyles = (
       languageItem: {
         minHeight: languageRowHeight,
         marginBottom: verticalScale(10),
-
         flexDirection: isRTL ? 'row-reverse' : 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-
-        backgroundColor: CREAM,
+        backgroundColor: palette.surface,
         borderWidth: 1,
-        borderColor: GOLD,
+        borderColor: palette.gray200 ?? palette.secondary,
         borderRadius: moderateScale(14),
         paddingHorizontal: scale(18),
       },
 
       selectedLanguage: {
-        borderColor: PURPLE,
+        borderColor: selectedItemBorder,
         borderWidth: 1.8,
-        backgroundColor: LIGHT_PURPLE,
+        backgroundColor: selectedItemBg,
       },
 
       languageName: {
         flex: 1,
         fontFamily: mediumFont,
         fontSize: moderateScale(16),
-        color: DARK_TEXT,
+        color: palette.text,
         includeFontPadding: true,
+      },
+
+      selectedLanguageName: {
+        color: selectedTextColor,
+        fontFamily: semiBoldFont,
       },
 
       // Checkbox
@@ -272,7 +287,7 @@ const useOnboardingStyles = (
         minHeight: radioSize,
         borderRadius: radioSize / 2,
         borderWidth: 1.5,
-        borderColor: GOLD,
+        borderColor: palette.secondary,
         backgroundColor: palette.white,
         alignItems: 'center',
         justifyContent: 'center',
@@ -280,8 +295,8 @@ const useOnboardingStyles = (
       },
 
       radioSelected: {
-        backgroundColor: PURPLE,
-        borderColor: GOLD,
+        backgroundColor: isDarkLike ? palette.secondary : palette.primary,
+        borderColor: palette.secondary,
         borderWidth: 2,
       },
 
@@ -296,7 +311,7 @@ const useOnboardingStyles = (
         position: 'absolute',
         width: moderateScale(4),
         height: moderateScale(2),
-        backgroundColor: '#FFFFFF',
+        backgroundColor: palette.white,
         borderRadius: 2,
         left: moderateScale(1),
         top: moderateScale(5),
@@ -307,7 +322,7 @@ const useOnboardingStyles = (
         position: 'absolute',
         width: moderateScale(8),
         height: moderateScale(2),
-        backgroundColor: '#FFFFFF',
+        backgroundColor: palette.white,
         borderRadius: 2,
         left: moderateScale(4),
         top: moderateScale(4),
@@ -320,7 +335,7 @@ const useOnboardingStyles = (
         paddingBottom: verticalScale(8),
       },
     });
-  }, [isRTL, theme, language]);
+  }, [isRTL, theme, language, width]);
 };
 
 export default useOnboardingStyles;

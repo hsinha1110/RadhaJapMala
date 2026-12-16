@@ -17,7 +17,6 @@ import useMalaModeStyles from '@/screens/main/MalaMode/styles';
 import {
     DEFAULT_RUDRAKSHA_STATE,
     MALA_BEADS_COUNT,
-    StoredRudrakshaState,
 } from '@/constants/data';
 import useMalaTts from './useMalaTts';
 import useRudrakshaProgress from '@/hooks/useRudrakshaProgress';
@@ -36,14 +35,28 @@ import {
     MantraItem,
     saveMantraProgress,
 } from '@/utils/mantraStorage';
+import {
+    loadMalaProgress,
+    MalaProgressData,
+    saveMalaProgress,
+} from '@/utils/malaStorage';
 
 const SOUND_VIBRATION_SETTINGS_KEY = '@radha_naam_jap_sound_vibration_v2';
+const GOAL_STORAGE_KEY = '@radha_naam_jap_daily_goal_v1';
 
 interface SoundVibrationPrefs {
     ttsEnabled?: boolean;
     beadVibration?: boolean;
     malaCompleteVibration?: boolean;
 }
+
+type StreakAwareProgress = MalaProgressData & {
+    completedMalas?: number;
+    totalJap?: number;
+    streakDays?: number;
+    bestStreakDays?: number;
+    lastJapDate?: string;
+};
 
 const ADD_MANTRA_LABELS: Record<string, string> = {
     hi: 'मंत्र जोड़ें',
@@ -63,6 +76,80 @@ const DEFAULT_RADHE_LABELS: Record<string, string> = {
     ta: 'ராதே ராதே',
 };
 
+const getTodayDateKey = (date = new Date()): string => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+};
+
+const loadSavedDailyGoal = async (): Promise<number> => {
+    try {
+        const raw = await AsyncStorage.getItem(GOAL_STORAGE_KEY);
+        if (!raw) {
+            return MALA_BEADS_COUNT;
+        }
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) && parsed > 0
+            ? Math.floor(parsed)
+            : MALA_BEADS_COUNT;
+    } catch {
+        return MALA_BEADS_COUNT;
+    }
+};
+
+const syncMalaStreakWithActivity = async (
+    nextCount: number,
+    nextCompletedMalas: number,
+    nextTotalJap: number,
+    hasActivity: boolean,
+    dailyGoal?: number,
+): Promise<void> => {
+    try {
+        const stored = (await loadMalaProgress()) as StreakAwareProgress;
+        const resolvedGoal =
+            typeof dailyGoal === 'number' && dailyGoal > 0
+                ? dailyGoal
+                : stored.targetCount > 0
+                    ? stored.targetCount
+                    : MALA_BEADS_COUNT;
+
+        const todayKey = getTodayDateKey();
+        const prevStreak = stored.streakDays ?? 0;
+        const prevBest = stored.bestStreakDays ?? prevStreak;
+
+        let nextStreak = prevStreak;
+        let nextLastDate = stored.lastJapDate ?? todayKey;
+
+        if (hasActivity) {
+            if (stored.lastJapDate === todayKey) {
+                nextStreak = Math.max(prevStreak, 1);
+            } else {
+                nextStreak = prevStreak + 1;
+                nextLastDate = todayKey;
+            }
+        }
+
+        const nextBest = Math.max(prevBest, nextStreak);
+        const updated: StreakAwareProgress = {
+            ...stored,
+            count: nextCount,
+            targetCount: resolvedGoal,
+            completedMalas: nextCompletedMalas,
+            totalMalas: nextCompletedMalas,
+            totalJap: nextTotalJap,
+            streakDays: nextStreak,
+            bestStreakDays: nextBest,
+            lastJapDate: nextLastDate,
+            updatedAt: Date.now(),
+        };
+
+        await saveMalaProgress(updated);
+    } catch {
+        // Ignore streak persistence errors
+    }
+};
+
 const MalaMode: React.FC = () => {
     const { t, i18n } = useTranslation();
     const navigation = useNavigation();
@@ -75,6 +162,7 @@ const MalaMode: React.FC = () => {
     );
     const [activeMantra, setActiveMantra] = useState<MantraItem | null>(null);
     const [isMantraReady, setIsMantraReady] = useState<boolean>(false);
+    const [dailyGoal, setDailyGoal] = useState<number>(MALA_BEADS_COUNT);
 
     useEffect(() => {
         const syncLang = (lng?: string) => {
@@ -91,21 +179,7 @@ const MalaMode: React.FC = () => {
 
     const baseLang = (currentLang || 'hi').split('-')[0].toLowerCase();
     const isEn = baseLang === 'en';
-    const baseStyles = useMalaModeStyles(palette, currentLang);
-
-    const styles = useMemo(
-        () => ({
-            ...baseStyles,
-            belowLabel: {
-                ...baseStyles.belowLabel,
-                width: '100%' as const,
-                flexShrink: 1,
-                paddingHorizontal: 10,
-                overflow: 'visible' as const,
-            },
-        }),
-        [baseStyles],
-    );
+    const styles = useMalaModeStyles(palette, currentLang);
 
     const [count, setCount] = useState<number>(DEFAULT_RUDRAKSHA_STATE.count);
     const [completedMalas, setCompletedMalas] = useState<number>(
@@ -125,17 +199,24 @@ const MalaMode: React.FC = () => {
     const malaCompleteVibrationRef = useRef<boolean>(true);
     const animOpacity = useRef(new Animated.Value(0)).current;
     const animTranslateY = useRef(new Animated.Value(0)).current;
-    const animScale = useRef(new Animated.Value(0.85)).current;
+    const animScale = useRef(new Animated.Value(0.9)).current;
     const completionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
         null,
     );
 
     const { speakNaam, stopSpeaking, refreshTtsPref } = useMalaTts(currentLang);
 
+    const syncDailyGoal = useCallback(async () => {
+        const goal = await loadSavedDailyGoal();
+        setDailyGoal(goal);
+    }, []);
+
     const syncSoundVibrationFromSettings = useCallback(async () => {
         try {
             const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
-            if (!raw) return;
+            if (!raw) {
+                return;
+            }
             const parsed = JSON.parse(raw) as SoundVibrationPrefs;
             if (typeof parsed.ttsEnabled === 'boolean') {
                 setSoundEnabled(parsed.ttsEnabled);
@@ -152,7 +233,9 @@ const MalaMode: React.FC = () => {
             if (typeof parsed.malaCompleteVibration === 'boolean') {
                 malaCompleteVibrationRef.current = parsed.malaCompleteVibration;
             }
-        } catch { }
+        } catch {
+            // Ignore sound/vibration preference read errors
+        }
     }, [stopSpeaking]);
 
     const persistSoundVibrationPatch = useCallback(
@@ -164,7 +247,9 @@ const MalaMode: React.FC = () => {
                     SOUND_VIBRATION_SETTINGS_KEY,
                     JSON.stringify({ ...current, ...patch }),
                 );
-            } catch { }
+            } catch {
+                // Ignore sound/vibration preference write errors
+            }
         },
         [],
     );
@@ -234,10 +319,15 @@ const MalaMode: React.FC = () => {
         useCallback(() => {
             let isMounted = true;
             (async () => {
-                await syncMantraAndProgress();
-                await syncSoundVibrationFromSettings();
-                await refreshTtsPref();
-                if (!isMounted) return;
+                await Promise.all([
+                    syncMantraAndProgress(),
+                    syncSoundVibrationFromSettings(),
+                    syncDailyGoal(),
+                    refreshTtsPref(),
+                ]);
+                if (!isMounted) {
+                    return;
+                }
             })();
 
             return () => {
@@ -247,11 +337,18 @@ const MalaMode: React.FC = () => {
                     latestProgressRef.current,
                 );
             };
-        }, [syncMantraAndProgress, syncSoundVibrationFromSettings, refreshTtsPref]),
+        }, [
+            syncMantraAndProgress,
+            syncSoundVibrationFromSettings,
+            syncDailyGoal,
+            refreshTtsPref,
+        ]),
     );
 
     useEffect(() => {
-        if (!isMantraReady || !activeMantraKey) return;
+        if (!isMantraReady || !activeMantraKey) {
+            return;
+        }
         void saveMantraProgress(activeMantraKey, {
             count,
             completedMalas,
@@ -266,17 +363,17 @@ const MalaMode: React.FC = () => {
 
         animOpacity.setValue(1);
         animTranslateY.setValue(0);
-        animScale.setValue(0.88);
+        animScale.setValue(0.92);
         setBurstKey(k => k + 1);
 
         Animated.parallel([
             Animated.timing(animTranslateY, {
-                toValue: -46,
+                toValue: -34,
                 duration: 650,
                 useNativeDriver: true,
             }),
             Animated.timing(animScale, {
-                toValue: 1.14,
+                toValue: 1.08,
                 duration: 650,
                 useNativeDriver: true,
             }),
@@ -300,22 +397,10 @@ const MalaMode: React.FC = () => {
         };
     }, [animOpacity, animScale, animTranslateY]);
 
-    const handleHydrate = useCallback(
-        (saved: StoredRudrakshaState) => {
-            setSoundEnabled(saved.soundEnabled);
-            setVibrationEnabled(saved.vibrationEnabled);
-            void syncSoundVibrationFromSettings();
-        },
-        [syncSoundVibrationFromSettings],
-    );
-
     useRudrakshaProgress({
+        mantraId: activeMantraKey,
+        initialBeads: MALA_BEADS_COUNT,
         count,
-        completedMalas,
-        totalJap,
-        soundEnabled,
-        vibrationEnabled,
-        onHydrate: handleHydrate,
     });
 
     const spokenNaam = resolvedMantraName;
@@ -386,56 +471,55 @@ const MalaMode: React.FC = () => {
         isEn,
     ]);
 
-    const floatingColor = useMemo(
-        () => activeMantra?.themeColor || palette.primary,
-        [activeMantra?.themeColor, palette.primary],
-    );
+    const floatingColor = activeMantra?.themeColor || palette.primary;
 
-    const ringWrapperStyle = useMemo(
-        () => ({
-            position: 'relative' as const,
-            alignItems: 'center' as const,
-            width: '100%' as const,
-        }),
-        [],
-    );
-
-    const floatingContainerStyle = useMemo(
-        () => ({
-            position: 'absolute' as const,
-            top: 24,
-            alignSelf: 'center' as const,
-            opacity: animOpacity,
-            transform: [
-                { translateY: animTranslateY },
-                { scale: animScale },
-            ],
-        }),
-        [animOpacity, animTranslateY, animScale],
+    const floatingAnimatedStyle = useMemo(
+        () => [
+            styles.floatingBurstContainer,
+            {
+                opacity: animOpacity,
+                transform: [
+                    { translateY: animTranslateY },
+                    { scale: animScale },
+                ],
+            },
+        ],
+        [styles.floatingBurstContainer, animOpacity, animTranslateY, animScale],
     );
 
     const floatingTextStyle = useMemo(
-        () => ({
-            fontSize: 22,
-            fontWeight: '700' as const,
-            color: floatingColor,
-            textShadowColor: 'rgba(0, 0, 0, 0.14)',
-            textShadowOffset: { width: 0, height: 1 },
-            textShadowRadius: 3,
-        }),
-        [floatingColor],
+        () => [
+            styles.floatingBurstText,
+            {
+                color: floatingColor,
+            },
+        ],
+        [styles.floatingBurstText, floatingColor],
     );
 
     const handleRudrakshaTap = useCallback(() => {
         const isMalaCompleted = count + 1 >= MALA_BEADS_COUNT;
         const nextCount = isMalaCompleted ? 0 : count + 1;
+        const nextCompletedMalas = isMalaCompleted
+            ? completedMalas + 1
+            : completedMalas;
+        const nextTotalJap = totalJap + 1;
 
         setCount(nextCount);
-        setTotalJap(prev => prev + 1);
+        setTotalJap(nextTotalJap);
+        if (isMalaCompleted) {
+            setCompletedMalas(nextCompletedMalas);
+        }
         triggerRadhaAnimation();
+        void syncMalaStreakWithActivity(
+            nextCount,
+            nextCompletedMalas,
+            nextTotalJap,
+            true,
+            dailyGoal,
+        );
 
         if (isMalaCompleted) {
-            setCompletedMalas(m => m + 1);
             if (vibrationEnabled && malaCompleteVibrationRef.current) {
                 startJapVibration();
                 if (completionTimeoutRef.current) {
@@ -454,6 +538,9 @@ const MalaMode: React.FC = () => {
         }
     }, [
         count,
+        completedMalas,
+        totalJap,
+        dailyGoal,
         vibrationEnabled,
         soundEnabled,
         spokenNaam,
@@ -466,9 +553,10 @@ const MalaMode: React.FC = () => {
         setCompletedMalas(DEFAULT_MANTRA_PROGRESS.completedMalas);
         setTotalJap(DEFAULT_MANTRA_PROGRESS.totalJap);
         void saveMantraProgress(activeMantraKey, DEFAULT_MANTRA_PROGRESS);
+        void syncMalaStreakWithActivity(0, 0, 0, false, dailyGoal);
         stopSpeaking();
         stopJapVibration();
-    }, [activeMantraKey, stopSpeaking]);
+    }, [activeMantraKey, dailyGoal, stopSpeaking]);
 
     const handleBackPress = useCallback(() => {
         stopSpeaking();
@@ -525,7 +613,7 @@ const MalaMode: React.FC = () => {
             />
 
             <View style={styles.scrollContent}>
-                <View style={ringWrapperStyle}>
+                <View style={styles.ringWrapper}>
                     <RudrakshaRing
                         count={count}
                         tapHint={screenStrings.tapHint}
@@ -538,7 +626,7 @@ const MalaMode: React.FC = () => {
                     <Animated.View
                         key={burstKey}
                         pointerEvents="none"
-                        style={floatingContainerStyle}
+                        style={floatingAnimatedStyle}
                     >
                         <Text style={floatingTextStyle}>{floatingNaam}</Text>
                     </Animated.View>

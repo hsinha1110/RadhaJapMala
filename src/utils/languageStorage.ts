@@ -1,25 +1,53 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n from '@/lang/i18n';
 
-const LANGUAGE_STORAGE_KEY = '@radha_jap_mala:selected_language';
+export const LANGUAGE_STORAGE_KEY = '@radha_jap_mala:selected_language';
+const LEGACY_LANGUAGE_KEYS = [
+    '@radha_naam_jap_app_language_v1',
+    'APP_LANGUAGE',
+];
+
+const normalizeLang = (langCode?: string | null): string =>
+    (langCode || '').split('-')[0].trim().toLowerCase();
 
 export const getSavedLanguage = async (): Promise<string | null> => {
     try {
-        return await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
+        const primary = normalizeLang(
+            await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY),
+        );
+        if (primary) {
+            return primary;
+        }
+
+        for (const legacyKey of LEGACY_LANGUAGE_KEYS) {
+            const legacyValue = normalizeLang(await AsyncStorage.getItem(legacyKey));
+            if (legacyValue) {
+                await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, legacyValue);
+                return legacyValue;
+            }
+        }
+
+        return null;
     } catch {
         return null;
     }
 };
 
 export const setAppLanguage = async (langCode: string): Promise<void> => {
-    const normalized = (langCode || 'hi').split('-')[0];
+    const normalized = normalizeLang(langCode) || 'hi';
+
     try {
-        await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
+        await Promise.all([
+            AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, normalized),
+            ...LEGACY_LANGUAGE_KEYS.map(key =>
+                AsyncStorage.setItem(key, normalized),
+            ),
+        ]);
     } catch {
         // Storage write error ignored safely
     }
 
-    if (i18n.language !== normalized) {
+    if (normalizeLang(i18n.language) !== normalized) {
         await i18n.changeLanguage(normalized);
     }
 };

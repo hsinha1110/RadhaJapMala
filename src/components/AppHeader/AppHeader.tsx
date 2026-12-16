@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -7,25 +7,50 @@ import {
     StatusBar,
     useWindowDimensions,
     useColorScheme,
-    StyleSheet,
 } from 'react-native';
 import { Bars3Icon, ChevronLeftIcon } from 'react-native-heroicons/outline';
-import { Cog6ToothIcon as Cog6ToothSolidIcon } from 'react-native-heroicons/solid';
+import {
+    Cog6ToothIcon as Cog6ToothSolidIcon,
+    FireIcon as FireSolidIcon,
+} from 'react-native-heroicons/solid';
 import { useTranslation } from 'react-i18next';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExtendedAppHeaderProps } from '@/navigation/types';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import CurvedHeaderArt from '@/components/CustomHeaderArt/CustomHeaderArt';
 import { verticalScale, moderateScale } from '@/styles/scaling';
+import {
+    loadMalaProgress,
+    MalaProgressData,
+    subscribeMalaProgress,
+} from '@/utils/malaStorage';
 import useAppHeaderStyles from './styles';
 import { ICONS } from '@/assets/icons';
 
 const ONBOARDING_IMAGE = ICONS.onboarding;
 
+type StreakProgress = MalaProgressData & {
+    streakDays?: number;
+};
+
 export type AppHeaderComponentProps = ExtendedAppHeaderProps & {
     theme?: ThemeType;
     language?: string;
+    streakCount?: number;
+    showStreakBadge?: boolean;
+    onStreakPress?: () => void;
+};
+
+const extractStreakFromProgress = (data?: StreakProgress | null): number => {
+    if (!data) {
+        return 0;
+    }
+    if (typeof data.streakDays === 'number' && data.streakDays >= 0) {
+        return data.streakDays;
+    }
+    return data.totalMalas > 0 || data.count > 0 ? 1 : 0;
 };
 
 const AppHeader: React.FC<AppHeaderComponentProps> = ({
@@ -38,6 +63,9 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
     showMenuIcon = true,
     showBadge,
     showSettingsIcon,
+    streakCount,
+    showStreakBadge,
+    onStreakPress,
     gradientKey,
     theme: controlledTheme,
     language: controlledLanguage,
@@ -51,10 +79,46 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
         controlledTheme ?? (colorScheme === 'dark' ? 'dark' : 'light');
     const palette = (Colors[activeTheme] ?? Colors.light) as AppColors;
 
+    const [liveStreak, setLiveStreak] = useState<number>(0);
+
+    const syncLiveStreak = useCallback(async () => {
+        try {
+            const stored = (await loadMalaProgress()) as StreakProgress;
+            setLiveStreak(extractStreakFromProgress(stored));
+        } catch {
+            // Ignore storage read errors in header
+        }
+    }, []);
+
+    useEffect(() => {
+        void syncLiveStreak();
+        const unsubscribe = subscribeMalaProgress(next => {
+            setLiveStreak(extractStreakFromProgress(next as StreakProgress));
+        });
+        return () => {
+            unsubscribe?.();
+        };
+    }, [syncLiveStreak]);
+
+    useFocusEffect(
+        useCallback(() => {
+            void syncLiveStreak();
+        }, [syncLiveStreak]),
+    );
+
+    const resolvedStreakCount =
+        typeof streakCount === 'number'
+            ? Math.max(streakCount, liveStreak)
+            : liveStreak;
+
     const isBackVariant = variant === 'back';
     const shouldShowBadge = showBadge ?? !isBackVariant;
     const shouldShowSettings = showSettingsIcon ?? !isBackVariant;
     const shouldShowMenu = !isBackVariant && showMenuIcon && Boolean(onMenuPress);
+    const shouldShowStreak =
+        !isBackVariant &&
+        Boolean(onStreakPress) &&
+        (showStreakBadge ?? resolvedStreakCount > 0);
     const displaySubtitle = isBackVariant ? undefined : subtitle;
 
     const selectedLanguage =
@@ -62,6 +126,7 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
     const curveHeight = verticalScale(18);
     const contentHeight = insets.top + verticalScale(64);
     const artSuffix = gradientKey ? `_${gradientKey}` : '';
+    const flameColor = palette.warning ?? palette.secondary ?? palette.headerGoldTrim;
 
     const styles = useAppHeaderStyles(
         false,
@@ -72,23 +137,57 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
     );
 
     const renderRightAction = () => {
-        if (shouldShowSettings && onSettingsPress) {
-            return (
-                <TouchableOpacity
-                    style={styles.iconButton}
-                    onPress={onSettingsPress}
-                    activeOpacity={0.7}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                >
-                    <Cog6ToothSolidIcon
-                        size={moderateScale(24)}
-                        color={palette.headerGoldTrim}
-                    />
-                </TouchableOpacity>
-            );
+        const hasSettings = shouldShowSettings && Boolean(onSettingsPress);
+
+        if (!shouldShowStreak && !hasSettings) {
+            return <View style={styles.actionSpacer} />;
         }
 
-        return <View style={localStyles.actionSpacer} />;
+        return (
+            <View style={[styles.rightActionsGroup, { flexShrink: 0 }]}>
+                {shouldShowStreak && onStreakPress && (
+                    <TouchableOpacity
+                        style={[
+                            styles.streakPill,
+                            {
+                                borderColor: palette.headerGoldTrim,
+                            },
+                        ]}
+                        onPress={onStreakPress}
+                        activeOpacity={0.75}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                        <FireSolidIcon
+                            size={moderateScale(15)}
+                            color={flameColor}
+                        />
+                        <Text
+                            style={[
+                                styles.streakCountText,
+                                { color: palette.headerGoldTrim },
+                            ]}
+                            numberOfLines={1}
+                        >
+                            {resolvedStreakCount}
+                        </Text>
+                    </TouchableOpacity>
+                )}
+
+                {hasSettings && onSettingsPress && (
+                    <TouchableOpacity
+                        style={styles.iconButton}
+                        onPress={onSettingsPress}
+                        activeOpacity={0.7}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                        <Cog6ToothSolidIcon
+                            size={moderateScale(24)}
+                            color={palette.headerGoldTrim}
+                        />
+                    </TouchableOpacity>
+                )}
+            </View>
+        );
     };
 
     return (
@@ -119,9 +218,9 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
                             />
                         </TouchableOpacity>
 
-                        <View style={localStyles.centeredTitleBlock}>
+                        <View style={styles.centeredTitleBlock}>
                             <Text
-                                style={[styles.title, localStyles.centeredTitleText]}
+                                style={[styles.title, styles.centeredTitleText]}
                                 numberOfLines={1}
                             >
                                 {title}
@@ -176,20 +275,5 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
         </View>
     );
 };
-
-const localStyles = StyleSheet.create({
-    centeredTitleBlock: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: moderateScale(8),
-    },
-    centeredTitleText: {
-        textAlign: 'center',
-    },
-    actionSpacer: {
-        width: moderateScale(40),
-    },
-});
 
 export default memo(AppHeader);

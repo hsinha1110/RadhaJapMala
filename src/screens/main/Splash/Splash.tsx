@@ -1,5 +1,4 @@
-
-import React, { memo, useEffect, useRef } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -23,9 +22,21 @@ import { ThemeType } from '@/styles/colors';
 import useRTLStyles from './styles';
 
 const SPLASH_DURATION = 4000;
+const SUPPORTED_LANGS = ['hi', 'en', 'bn', 'gu', 'mr', 'ta'] as const;
+type SupportedLang = (typeof SUPPORTED_LANGS)[number];
+
+// Apni app mein jo key language save karne ke liye use hoti hai, usko yahan rakho
+const LANGUAGE_STORAGE_KEY = 'APP_LANGUAGE';
 
 export const ICONS = {
   logo: require('@/assets/icons/logo.png'),
+};
+
+const normalizeLanguage = (lang?: string | null): SupportedLang => {
+  const base = (lang || 'hi').split('-')[0].toLowerCase();
+  return (SUPPORTED_LANGS as readonly string[]).includes(base)
+    ? (base as SupportedLang)
+    : 'hi';
 };
 
 const Splash: React.FC<SplashProps> = ({ onFinish }) => {
@@ -37,10 +48,16 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
 
   const isRTL = I18nManager.isRTL;
 
-  const language =
-    i18n.resolvedLanguage || i18n.language || 'hi';
+  const [activeLanguage, setActiveLanguage] = useState<string>(
+    normalizeLanguage(i18n.resolvedLanguage || i18n.language),
+  );
 
-  const styles = useRTLStyles(isRTL, theme, language);
+  useEffect(() => {
+    const current = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
+    setActiveLanguage(current);
+  }, [i18n.language, i18n.resolvedLanguage]);
+
+  const styles = useRTLStyles(isRTL, theme, activeLanguage);
 
   const navigation = useNavigation<SplashNavigationProp>();
 
@@ -65,7 +82,7 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
     };
   }, [translateX]);
 
-  // Onboarding Navigation
+  // Language sync + Onboarding Navigation
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let isMounted = true;
@@ -85,14 +102,26 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
       navigation.replace(target);
     };
 
-    const checkOnboarding = async () => {
+    const initSplash = async () => {
       try {
-        const onboardingCompleted =
-          await AsyncStorage.getItem('ONBOARDING_COMPLETED');
+        const [savedLang, onboardingCompleted] = await Promise.all([
+          AsyncStorage.getItem(LANGUAGE_STORAGE_KEY),
+          AsyncStorage.getItem('ONBOARDING_COMPLETED'),
+        ]);
+
+        const resolvedLang = normalizeLanguage(
+          savedLang || i18n.resolvedLanguage || i18n.language,
+        );
+
+        if (i18n.language !== resolvedLang) {
+          await i18n.changeLanguage(resolvedLang);
+        }
 
         if (!isMounted) {
           return;
         }
+
+        setActiveLanguage(resolvedLang);
 
         timer = setTimeout(() => {
           if (onboardingCompleted === 'true') {
@@ -103,12 +132,11 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
         }, SPLASH_DURATION);
       } catch (error) {
         console.log('Splash navigation error:', error);
-
         navigateNext('Onboarding');
       }
     };
 
-    checkOnboarding();
+    initSplash();
 
     return () => {
       isMounted = false;
@@ -117,7 +145,7 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
         clearTimeout(timer);
       }
     };
-  }, [navigation, onFinish]);
+  }, [i18n, navigation, onFinish]);
 
   return (
     <View style={styles.container}>

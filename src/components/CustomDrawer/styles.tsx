@@ -25,16 +25,16 @@ const useDrawerStyles = (palette: AppColors) => {
                 headerBox: {
                     flexDirection: 'row',
                     alignItems: 'center',
-                    paddingHorizontal: scale(14),
-                    paddingTop: verticalScale(16),
-                    paddingBottom: verticalScale(18),
+                    paddingHorizontal: scale(12),
+                    paddingTop: verticalScale(10),
+                    paddingBottom: verticalScale(12),
                     backgroundColor: palette.purple,
                 },
 
                 logoRing: {
-                    width: scale(64),
-                    height: scale(64),
-                    borderRadius: scale(32),
+                    width: scale(52),
+                    height: scale(52),
+                    borderRadius: scale(26),
                     borderWidth: 2,
                     borderColor: palette.secondary,
                     backgroundColor: palette.white,
@@ -44,15 +44,15 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 logoImage: {
-                    width: scale(58),
-                    height: scale(58),
+                    width: scale(46),
+                    height: scale(46),
                 },
 
                 headerDivider: {
                     width: 1,
-                    height: verticalScale(54),
+                    height: verticalScale(44),
                     backgroundColor: palette.whiteOpacity60,
-                    marginHorizontal: scale(12),
+                    marginHorizontal: scale(10),
                 },
 
                 headerTextCol: {
@@ -60,14 +60,14 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 headerTitle: {
-                    fontSize: moderateScale(20),
+                    fontSize: moderateScale(18),
                     fontWeight: '700',
                     color: palette.white,
                 },
 
                 headerSubtitle: {
-                    marginTop: verticalScale(2),
-                    fontSize: moderateScale(11.5),
+                    marginTop: verticalScale(1),
+                    fontSize: moderateScale(11),
                     fontWeight: '500',
                     color: palette.accent,
                 },
@@ -75,7 +75,7 @@ const useDrawerStyles = (palette: AppColors) => {
                 mottoRow: {
                     flexDirection: 'row',
                     alignItems: 'center',
-                    marginTop: verticalScale(7),
+                    marginTop: verticalScale(4),
                 },
 
                 mottoLine: {
@@ -86,37 +86,37 @@ const useDrawerStyles = (palette: AppColors) => {
 
                 mottoText: {
                     marginHorizontal: scale(6),
-                    fontSize: moderateScale(11),
+                    fontSize: moderateScale(10.5),
                     fontWeight: '600',
                     color: palette.secondary,
                 },
 
                 headerGoldTrim: {
-                    height: verticalScale(4),
+                    height: verticalScale(3),
                     backgroundColor: palette.secondary,
                 },
 
                 // Menu Scroll
                 scrollContent: {
                     flexGrow: 1,
-                    paddingTop: verticalScale(16),
-                    paddingHorizontal: scale(14),
-                    paddingBottom: verticalScale(12),
-                    backgroundColor: palette.white
+                    paddingTop: verticalScale(8),
+                    paddingHorizontal: scale(12),
+                    paddingBottom: verticalScale(6),
+                    backgroundColor: palette.white,
                 },
 
                 sectionHeaderRow: {
                     flexDirection: 'row',
                     alignItems: 'center',
-                    marginBottom: verticalScale(12),
+                    marginBottom: verticalScale(6),
                     paddingHorizontal: scale(4),
                 },
 
                 sectionTitle: {
-                    fontSize: moderateScale(15),
+                    fontSize: moderateScale(14),
                     fontWeight: '700',
                     color: palette.primary,
-                    marginRight: scale(10),
+                    marginRight: scale(8),
                 },
 
                 sectionLine: {
@@ -127,12 +127,12 @@ const useDrawerStyles = (palette: AppColors) => {
 
                 // Nav Items
                 navItem: {
-                    minHeight: verticalScale(48),
+                    minHeight: verticalScale(28),
                     flexDirection: 'row',
                     alignItems: 'center',
-                    paddingHorizontal: scale(14),
-                    paddingVertical: verticalScale(10),
-                    borderRadius: moderateScale(12),
+                    paddingVertical: verticalScale(2),
+                    paddingHorizontal: scale(10),
+                    borderRadius: moderateScale(8),
                     backgroundColor: palette.transparent,
                     overflow: 'hidden',
                 },
@@ -142,11 +142,11 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 navIcon: {
-                    width: scale(26),
-                    fontSize: moderateScale(19),
+                    width: scale(20),
+                    fontSize: moderateScale(16),
                     color: palette.primary,
                     textAlign: 'center',
-                    marginRight: scale(14),
+                    marginRight: scale(10),
                 },
 
                 navIconActive: {
@@ -155,7 +155,7 @@ const useDrawerStyles = (palette: AppColors) => {
 
                 navLabel: {
                     flex: 1,
-                    fontSize: moderateScale(16),
+                    fontSize: moderateScale(14),
                     fontWeight: '600',
                     color: palette.text,
                 },
@@ -168,9 +168,9 @@ const useDrawerStyles = (palette: AppColors) => {
                 activeRightBar: {
                     position: 'absolute',
                     right: 0,
-                    top: verticalScale(8),
-                    bottom: verticalScale(8),
-                    width: scale(4),
+                    top: verticalScale(4),
+                    bottom: verticalScale(4),
+                    width: scale(3),
                     borderRadius: scale(4),
                     backgroundColor: palette.primary,
                 },
@@ -179,14 +179,14 @@ const useDrawerStyles = (palette: AppColors) => {
                     height: 1,
                     backgroundColor: palette.gray200,
                     marginHorizontal: scale(6),
-                    marginVertical: verticalScale(4),
+                    marginVertical: 0,
                 },
 
                 // Footer
                 footerBox: {
-                    paddingHorizontal: scale(20),
-                    paddingTop: verticalScale(6),
-                    paddingBottom: verticalScale(18),
+                    paddingHorizontal: scale(16),
+                    paddingTop: verticalScale(4),
+                    paddingBottom: verticalScale(10),
                     alignItems: 'center',
                     backgroundColor: palette.background,
                 },
@@ -195,18 +195,18 @@ const useDrawerStyles = (palette: AppColors) => {
                     width: '82%',
                     height: 1,
                     backgroundColor: palette.gray200,
-                    marginBottom: verticalScale(12),
+                    marginBottom: verticalScale(8),
                 },
 
                 footerBlessing: {
-                    fontSize: moderateScale(16),
+                    fontSize: moderateScale(14.5),
                     fontWeight: '700',
                     color: palette.primary,
                 },
 
                 footerVersion: {
-                    marginTop: verticalScale(4),
-                    fontSize: moderateScale(12),
+                    marginTop: verticalScale(2),
+                    fontSize: moderateScale(11),
                     fontWeight: '500',
                     color: palette.textSecondary,
                 },
@@ -217,7 +217,7 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 drawerStyle: {
-                    width: scale(295),
+                    width: scale(290),
                     backgroundColor: palette.white,
                 },
             }),

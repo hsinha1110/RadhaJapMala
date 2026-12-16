@@ -1,6 +1,6 @@
 {
   "splash": {
-    "title": "রাধা ভক্তি",
+    "title": "রাধা নাম জপ",
     "subtitle": "রাধা নাম জপ কাউন্টার"
   },
   "common": {
@@ -92,6 +92,8 @@
     "aartis": "আরতি",
     "settings": "সেটিংস",
     "about": "অ্যাপ সম্পর্কে",
+    "yourProgress": "আপনার অগ্রগতি",
+    "jaapStreak": "জপ ধারা",
     "blessing": "রাধে রাধে 🙏"
   },
   "settings": {

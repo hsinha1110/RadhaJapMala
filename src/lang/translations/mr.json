@@ -1,7 +1,6 @@
-
 {
   "splash": {
-    "title": "राधा भक्ती",
+    "title": "राधा नाम जप",
     "subtitle": "राधा नाम जप काउंटर"
   },
   "common": {
@@ -50,7 +49,6 @@
     "title": "जप काउंटर",
     "malaModeTitle": "माळ मोड",
     "manual": "मॅन्युअल",
-    "malaMode": "माळ मोड",
     "defaultMantra": "राधा",
     "radhaAccent": "राधा",
     "floatingNaam": "राधा",
@@ -93,6 +91,8 @@
     "aartis": "आरत्या",
     "settings": "सेटिंग्ज",
     "about": "ॲपबद्दल",
+    "yourProgress": "तुमची प्रगती",
+    "jaapStreak": "जप स्ट्रीक",
     "blessing": "राधे राधे 🙏"
   },
   "settings": {
@@ -168,7 +168,7 @@
     "subtitle": "सकाळ आणि संध्याकाळची प्रार्थना",
     "readLyrics": "आरती वाचा",
     "lyrics": "आरती शब्द",
-    "summary": "सारांश",
+    "summary": "સારાંશ",
     "closeModal": "बंद करा",
     "noLyrics": "आरती उपलब्ध नाही."
   },
@@ -183,6 +183,39 @@
     "noEntries": "अद्याप कोणतीही नोंद नाही. आजचा विचार लिहा.",
     "deleteConfirmTitle": "नोंद हटवायची आहे?",
     "deleteConfirmMessage": "तुम्हाला ही डायरी नोंद हटवायची आहे का?"
+  },
+  "bhaktiYatra": {
+    "headerTitle": "दिव्य भक्ती यात्रा",
+    "currentStreak": "सध्याची स्ट्रीक",
+    "bestStreak": "सर्वोत्तम स्ट्रीक",
+    "daysUnit": "दिवस",
+    "weeklyTitle": "या आठवड्याची साधना",
+    "repairBannerTitle": "स्ट्रीक जोडा (+१ दिवस)",
+    "repairBannerSub": "रिवॉर्डेड व्हिडिओ पाहून तुमच्या स्ट्रीकमध्ये +१ दिवस जोडा",
+    "repairCta": "जोडा",
+    "repairingText": "लोड होत आहे...",
+    "repairSuccessMsg": "तुमच्या स्ट्रीकमध्ये +१ दिवस जोडला गेला आहे!",
+    "repairLimitMsg": "या आठवड्यात स्ट्रीक जोडण्याची मर्यादा पूर्ण झाली आहे.",
+    "milestonesTitle": "भक्ती टप्पे",
+    "weekDays": {
+      "mon": "सोम",
+      "tue": "मंगळ",
+      "wed": "बुध",
+      "thu": "गुरु",
+      "fri": "शुक्र",
+      "sat": "शनि",
+      "sun": "रवि"
+    },
+    "milestones": {
+      "aarambhakTitle": "आरंभक",
+      "aarambhakSub": "सलग ३ दिवस नाम जप",
+      "sadhakTitle": "साधक",
+      "sadhakSub": "७ दिवसांची साप्ताहिक साधना",
+      "bhaktTitle": "भक्त",
+      "bhaktSub": "२१ दिवस स्थिर भक्ती",
+      "mahayogiTitle": "महायोगी",
+      "mahayogiSub": "१०८ दिवस दिव्य साधना शिखर"
+    }
   },
   "dataBackup": {
     "title": "डेटा बॅकअप",
@@ -199,7 +232,7 @@
   },
   "privacyPolicy": {
     "title": "गोपनीयता धोरण",
-    "lastUpdated": "अंतिम अद्यतन: डिसेंबर २०२६",
+    "lastUpdated": "अंतिम अद्यतन: डिसेंबर २०२૬",
     "intro": "Radha Naam Jap Counter तुमच्या गोपनीयतेचा आदर करतो. तुमचा जप इतिहास, उद्दिष्टे आणि डायरी नोंदी तुमच्या डिव्हाइसवरच साठवले जातात.",
     "dataCollectionTitle": "डेटा संकलन",
     "dataCollectionDesc": "आम्ही अनावश्यक वैयक्तिक माहिती संकलित करत नाही. ॲप सेटिंग्ज आणि जप प्रगती लोकल स्टोरेजमध्ये सुरक्षित राहते.",
@@ -213,7 +246,7 @@
     "appName": "Radha Bhakt",
     "taglineVersion": "Radha Naam Jap: Digital Mala • v1.0.0",
     "description": "दैनंदिन नाम जप, माळ साधना, मंत्र, आरती आणि भक्ती डायरीसाठी समर्पित ॲप.",
-    "shareButton": "ॲप शेअर करा",
+    "shareButton": "अॅप शेअर करा",
     "shareTitle": "Radha Bhakt — Radha Naam Jap: Digital Mala"
   }
 }

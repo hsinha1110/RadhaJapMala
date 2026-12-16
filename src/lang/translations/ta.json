@@ -1,8 +1,7 @@
-
 {
   "splash": {
-    "title": "ராதா பக்தி",
-    "subtitle": "ராதா நாம ஜபம் டிஜிட்டல் மாலை"
+    "title": "ராதா நாம ஜபம்",
+    "subtitle": "ராதா நாம ஜப கவுண்டர்"
   },
   "common": {
     "next": "அடுத்து",
@@ -49,7 +48,6 @@
     "title": "ஜப கவுண்டர்",
     "malaModeTitle": "மாலை பயன்முறை",
     "manual": "மேனுவல்",
-    "malaMode": "மாலை பயன்முறை",
     "defaultMantra": "ராதே ராதே",
     "radhaAccent": "ராதா",
     "floatingNaam": "ராதா",
@@ -92,6 +90,8 @@
     "aartis": "ஆரத்திகள்",
     "settings": "அமைப்புகள்",
     "about": "செயலி பற்றி",
+    "yourProgress": "உங்கள் முன்னேற்றம்",
+    "jaapStreak": "ஜப தொடர்ச்சி",
     "blessing": "ராதே ராதே 🙏"
   },
   "settings": {
@@ -182,6 +182,39 @@
     "noEntries": "இன்னும் பதிவுகள் எதுவும் இல்லை. இன்றைய எண்ணத்தை எழுதுங்கள்.",
     "deleteConfirmTitle": "பதிவை நீக்கவா?",
     "deleteConfirmMessage": "இந்த டைரி பதிவை நீக்க விரும்புகிறீர்களா?"
+  },
+  "bhaktiYatra": {
+    "headerTitle": "திவ்ய பக்தி யாத்திரை",
+    "currentStreak": "தற்போதைய ஸ்ட்ரீக்",
+    "bestStreak": "சிறந்த ஸ்ட்ரீக்",
+    "daysUnit": "நாட்கள்",
+    "weeklyTitle": "இந்த வார சாதனை",
+    "repairBannerTitle": "ஸ்ட்ரீக் சேர்க்கவும் (+1 நாள்)",
+    "repairBannerSub": "ரிவார்டட் வீடியோ பார்த்து ஸ்ட்ரீக்கில் +1 நாள் சேர்க்கவும்",
+    "repairCta": "சேர்",
+    "repairingText": "ஏற்றப்படுகிறது...",
+    "repairSuccessMsg": "உங்கள் ஸ்ட்ரீக்கில் +1 நாள் சேர்க்கப்பட்டது!",
+    "repairLimitMsg": "இந்த வாரத்திற்கான ஸ்ட்ரீக் சேர்ப்பு வரம்பு முடிந்தது.",
+    "milestonesTitle": "பக்தி மைல்கற்கள்",
+    "weekDays": {
+      "mon": "திங்",
+      "tue": "செவ்",
+      "wed": "புத",
+      "thu": "வியா",
+      "fri": "வெள்",
+      "sat": "சனி",
+      "sun": "ஞாயி"
+    },
+    "milestones": {
+      "aarambhakTitle": "ஆரம்பகர்",
+      "aarambhakSub": "தொடர்ச்சியாக 3 நாள் நாம ஜெபம்",
+      "sadhakTitle": "சாதகர்",
+      "sadhakSub": "7 நாள் வாராந்திர சாதனை",
+      "bhaktTitle": "பக்தர்",
+      "bhaktSub": "21 நாள் நிலையான பக்தி",
+      "mahayogiTitle": "மகாயோகி",
+      "mahayogiSub": "108 நாள் திவ்ய சாதனை"
+    }
   },
   "dataBackup": {
     "title": "தரவு காப்புப்பிரதி",

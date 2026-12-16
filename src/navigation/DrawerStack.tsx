@@ -7,7 +7,12 @@ import {
     createDrawerNavigator,
 } from '@react-navigation/drawer';
 import { useTranslation } from 'react-i18next';
-import { AboutUs, Settings } from '@/screens';
+import {
+    AboutUs,
+    DivyaBhaktiYatra,
+    Settings,
+    YourProgress,
+} from '@/screens';
 import { Colors, ThemeType } from '@/styles/colors';
 import { verticalScale } from '@/styles/scaling';
 import DrawerHeaderBanner from '@/components/DrawerHeaderBanner/DrawerHeaderBanner';
@@ -17,6 +22,7 @@ import BottomStack from '@/navigation/BottomStack';
 import useDrawerStyles from '@/navigation/styles';
 import { DRAWER_MENU_OPTIONS, TAB_SHORTCUT_MAP } from '@/constants/data';
 import { DrawerParamList } from './types';
+
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
 const CustomDrawerContent: React.FC<
@@ -30,19 +36,17 @@ const CustomDrawerContent: React.FC<
     const activeRouteName = state.routes[state.index]?.name;
 
     const handleSelectRoute = useCallback(
-        (routeName: string) => {
+        (routeName: keyof DrawerParamList | string) => {
             navigation.closeDrawer();
 
             const targetTab = TAB_SHORTCUT_MAP[routeName];
             if (targetTab) {
-                navigation.navigate('Home', { screen: targetTab });
+                navigation.navigate('Home', { screen: targetTab } as never);
                 return;
             }
 
-            if (state.routeNames.includes(routeName)) {
-                (navigation as { navigate: (name: string) => void }).navigate(
-                    routeName,
-                );
+            if ((state.routeNames as string[]).includes(routeName)) {
+                navigation.navigate(routeName as never);
                 return;
             }
 
@@ -168,6 +172,8 @@ const DrawerStack: React.FC = () => {
                 component={BottomStack}
                 options={{ headerShown: false }}
             />
+            <Drawer.Screen name="YourProgress" component={YourProgress} />
+            <Drawer.Screen name="DivyaBhaktiYatra" component={DivyaBhaktiYatra} />
             <Drawer.Screen name="Settings" component={Settings} />
             <Drawer.Screen name="AboutUs" component={AboutUs} />
         </Drawer.Navigator>

@@ -12,9 +12,18 @@ import {
     DrawerContentScrollView,
     DrawerContentComponentProps,
 } from '@react-navigation/drawer';
+import { useTranslation } from 'react-i18next';
 
-import { Home, Settings } from '@/screens';
-import { CustomDrawerContentProps, DrawerParamList, NavConfig } from '@/navigation/types';
+import {
+    AboutUs,
+    DivyaBhaktiYatra,
+    Home,
+    Settings,
+    YourProgress,
+} from '@/screens';
+import DrawerMenuIcon from '@/components/DrawerMenuIcon/DrawerMenuIcon';
+import { DRAWER_MENU_OPTIONS, TAB_SHORTCUT_MAP } from '@/constants/data';
+import { CustomDrawerContentProps, DrawerParamList } from '@/navigation/types';
 import { Colors, ThemeType } from '@/styles/colors';
 import { ICONS } from '@/assets/icons';
 import useDrawerStyles from './styles';
@@ -22,24 +31,10 @@ import useDrawerStyles from './styles';
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
 const SAFE_AREA_EDGES = ['top', 'left', 'bottom'] as const;
-export const NAV_ITEMS: ReadonlyArray<NavConfig> = [
-    {
-        routeName: 'Home',
-        label: 'होम',
-        labelKey: 'drawer.home',
-        fallbackLabel: 'होम',
-        icon: 'home',
-    },
-    {
-        routeName: 'Settings',
-        label: 'सेटिंग्स',
-        labelKey: 'drawer.settings',
-        fallbackLabel: 'सेटिंग्स',
-        icon: 'settings',
-    },
-];
+
 const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props => {
     const { navigation, state, theme } = props;
+    const { t } = useTranslation();
 
     const palette = useMemo(
         () => Colors[theme] ?? Colors.light,
@@ -54,21 +49,36 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
     );
 
     const handlePress = useCallback(
-        (routeName: keyof DrawerParamList) => {
-            navigation.navigate(routeName);
+        (routeName: keyof DrawerParamList | string) => {
             navigation.closeDrawer();
+
+            const targetTab = TAB_SHORTCUT_MAP[routeName];
+            if (targetTab) {
+                navigation.navigate('Home', { screen: targetTab } as never);
+                return;
+            }
+
+            if ((state.routeNames as string[]).includes(routeName)) {
+                navigation.navigate(routeName as never);
+                return;
+            }
+
+            const parentNav = navigation.getParent() as
+                | { navigate?: (name: string) => void }
+                | undefined;
+            parentNav?.navigate?.(routeName);
         },
-        [navigation],
+        [navigation, state.routeNames],
     );
 
     const renderedNavItems = useMemo(
         () =>
-            NAV_ITEMS.map((item, index) => {
+            DRAWER_MENU_OPTIONS.map((item, index) => {
                 const isActive = activeRouteName === item.routeName;
-                const showDivider = index < NAV_ITEMS.length - 1 && !isActive;
+                const showDivider = index < DRAWER_MENU_OPTIONS.length - 1 && !isActive;
 
                 return (
-                    <React.Fragment key={item.routeName}>
+                    <React.Fragment key={item.key}>
                         <TouchableOpacity
                             style={[
                                 styles.navItem,
@@ -77,14 +87,12 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
                             onPress={() => handlePress(item.routeName)}
                             activeOpacity={0.78}
                         >
-                            <Text
-                                style={[
-                                    styles.navIcon,
-                                    isActive && styles.navIconActive,
-                                ]}
-                            >
-                                {item.icon}
-                            </Text>
+                            <View style={styles.navIcon}>
+                                <DrawerMenuIcon
+                                    name={item.key}
+                                    color={isActive ? palette.primary : palette.text}
+                                />
+                            </View>
 
                             <Text
                                 style={[
@@ -93,7 +101,7 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
                                 ]}
                                 numberOfLines={1}
                             >
-                                {item.label}
+                                {t(item.labelKey, { defaultValue: item.fallbackLabel })}
                             </Text>
 
                             {isActive && <View style={styles.activeRightBar} />}
@@ -103,7 +111,7 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
                     </React.Fragment>
                 );
             }),
-        [activeRouteName, styles, handlePress],
+        [activeRouteName, styles, handlePress, palette.primary, palette.text, t],
     );
 
     return (
@@ -123,14 +131,16 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
 
                     <View style={styles.headerTextCol}>
                         <Text style={styles.headerTitle} numberOfLines={1}>
-                            राधा नाम जप
+                            {t('drawer.title', { defaultValue: 'राधा नाम जप' })}
                         </Text>
                         <Text style={styles.headerSubtitle} numberOfLines={1}>
-                            Radha Naam Jap Counter
+                            {t('drawer.subtitle', { defaultValue: 'Radha Naam Jap Counter' })}
                         </Text>
                         <View style={styles.mottoRow}>
                             <View style={styles.mottoLine} />
-                            <Text style={styles.mottoText}>|| राधे राधे ||</Text>
+                            <Text style={styles.mottoText}>
+                                {t('drawer.motto', { defaultValue: '|| राधे राधे ||' })}
+                            </Text>
                             <View style={styles.mottoLine} />
                         </View>
                     </View>
@@ -145,7 +155,9 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
                 contentContainerStyle={styles.scrollContent}
             >
                 <View style={styles.sectionHeaderRow}>
-                    <Text style={styles.sectionTitle}>मेनू</Text>
+                    <Text style={styles.sectionTitle}>
+                        {t('drawer.menu', { defaultValue: 'मेनू' })}
+                    </Text>
                     <View style={styles.sectionLine} />
                 </View>
 
@@ -155,7 +167,9 @@ const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props
             {/* Clean Footer */}
             <View style={styles.footerBox}>
                 <View style={styles.footerTopRule} />
-                <Text style={styles.footerBlessing}>राधे राधे 🙏</Text>
+                <Text style={styles.footerBlessing}>
+                    {t('drawer.blessing', { defaultValue: 'राधे राधे 🙏' })}
+                </Text>
                 <Text style={styles.footerVersion}>Version 1.0.0</Text>
             </View>
         </SafeAreaView>
@@ -203,7 +217,10 @@ const DrawerStack: React.FC = () => {
             screenOptions={screenOptions}
         >
             <Drawer.Screen name="Home" component={Home} />
+            <Drawer.Screen name="YourProgress" component={YourProgress} />
+            <Drawer.Screen name="DivyaBhaktiYatra" component={DivyaBhaktiYatra} />
             <Drawer.Screen name="Settings" component={Settings} />
+            <Drawer.Screen name="AboutUs" component={AboutUs} />
         </Drawer.Navigator>
     );
 };

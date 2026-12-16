@@ -1,7 +1,6 @@
-
 {
   "splash": {
-    "title": "રાધા ભક્તિ",
+    "title": "રાધા નામ જપ",
     "subtitle": "રાધા નામ જપ કાઉન્ટર"
   },
   "common": {
@@ -50,7 +49,6 @@
     "title": "જપ કાઉન્ટર",
     "malaModeTitle": "માળા મોડ",
     "manual": "મેન્યુઅલ",
-    "malaMode": "માળા મોડ",
     "defaultMantra": "રાધે રાધે",
     "radhaAccent": "રાધા",
     "floatingNaam": "રાધા",
@@ -93,6 +91,8 @@
     "aartis": "આરતી",
     "settings": "સેટિંગ્સ",
     "about": "એપ વિશે",
+    "yourProgress": "તમારી પ્રગતિ",
+    "jaapStreak": "જપ સ્ટ્રીક",
     "blessing": "રાધે રાધે 🙏"
   },
   "settings": {
@@ -183,6 +183,39 @@
     "noEntries": "હજુ સુધી કોઈ નોંધ નથી. આજનો વિચાર લખો.",
     "deleteConfirmTitle": "નોંધ કાઢી નાખવી છે?",
     "deleteConfirmMessage": "શું તમે આ ડાયરી નોંધ કાઢી નાખવા માંગો છો?"
+  },
+  "bhaktiYatra": {
+    "headerTitle": "દિવ્ય ભક્તિ યાત્રા",
+    "currentStreak": "વર્તમાન સ્ટ્રીક",
+    "bestStreak": "સર્વશ્રેષ્ઠ સ્ટ્રીક",
+    "daysUnit": "દિવસ",
+    "weeklyTitle": "આ સપ્તાહની સાધના",
+    "repairBannerTitle": "સ્ટ્રીક જોડો (+૧ દિવસ)",
+    "repairBannerSub": "રિવોર્ડેડ વીડિયો જોઈને તમારી સ્ટ્રીકમાં +૧ દિવસ જોડો",
+    "repairCta": "જોડો",
+    "repairingText": "લોડ થઈ રહ્યું છે...",
+    "repairSuccessMsg": "તમારી સ્ટ્રીકમાં +૧ દિવસ જોડાઈ ગયો છે!",
+    "repairLimitMsg": "આ સપ્તાહમાં સ્ટ્રીક જોડવાની મર્યાદા પૂરી થઈ છે.",
+    "milestonesTitle": "ભક્તિ પડાવ",
+    "weekDays": {
+      "mon": "સોમ",
+      "tue": "મંગળ",
+      "wed": "બુધ",
+      "thu": "ગુરુ",
+      "fri": "શુક્ર",
+      "sat": "શનિ",
+      "sun": "રવિ"
+    },
+    "milestones": {
+      "aarambhakTitle": "આરંભક",
+      "aarambhakSub": "૩ દિવસ સતત નામ જપ",
+      "sadhakTitle": "સાધક",
+      "sadhakSub": "૭ દિવસ પૂર્ણ સાપ્તાહિક સાધના",
+      "bhaktTitle": "ભક્ત",
+      "bhaktSub": "૨૧ દિવસ ઊંડી ભક્તિ લય",
+      "mahayogiTitle": "મહાયોગી",
+      "mahayogiSub": "૧૦૮ દિવસ દિવ્ય સાધના શિખર"
+    }
   },
   "dataBackup": {
     "title": "ડેટા બેકઅપ",

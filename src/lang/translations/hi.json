@@ -1,7 +1,6 @@
-
 {
   "splash": {
-    "title": "राधा भक्ति",
+    "title": "राधा नाम जप",
     "subtitle": "राधा नाम जप काउंटर"
   },
   "common": {
@@ -91,6 +90,8 @@
     "home": "होम",
     "mantras": "मंत्र",
     "aartis": "आरतियाँ",
+    "yourProgress": "आपकी प्रगति",
+    "jaapStreak": "जप स्ट्रीक",
     "settings": "सेटिंग्स",
     "about": "ऐप के बारे में",
     "blessing": "राधे राधे 🙏"
@@ -183,6 +184,39 @@
     "noEntries": "अभी तक कोई प्रविष्टि नहीं है। आज का विचार लिखें।",
     "deleteConfirmTitle": "प्रविष्टि हटाएं?",
     "deleteConfirmMessage": "क्या आप यह डायरी प्रविष्टि हटाना चाहते हैं?"
+  },
+  "bhaktiYatra": {
+    "headerTitle": "दिव्य भक्ति यात्रा",
+    "currentStreak": "वर्तमान स्ट्रीक",
+    "bestStreak": "सर्वश्रेष्ठ स्ट्रीक",
+    "daysUnit": "दिन",
+    "weeklyTitle": "इस सप्ताह की साधना",
+    "repairBannerTitle": "स्ट्रीक जोड़ें (+1 दिन)",
+    "repairBannerSub": "रिवॉर्डेड वीडियो देखकर अपनी स्ट्रीक में +1 दिन जोड़ें",
+    "repairCta": "जोड़ें",
+    "repairingText": "लोड हो रहा है...",
+    "repairSuccessMsg": "आपकी स्ट्रीक में +1 दिन जुड़ गया है!",
+    "repairLimitMsg": "इस सप्ताह स्ट्रीक जोड़ने की सीमा पूरी हो गई है।",
+    "milestonesTitle": "भक्ति पड़ाव",
+    "weekDays": {
+      "mon": "सोम",
+      "tue": "मंगल",
+      "wed": "बुध",
+      "thu": "गुरु",
+      "fri": "शुक्र",
+      "sat": "शनि",
+      "sun": "रवि"
+    },
+    "milestones": {
+      "aarambhakTitle": "आरंभक",
+      "aarambhakSub": "3 दिन निरंतर नाम जप",
+      "sadhakTitle": "साधक",
+      "sadhakSub": "7 दिन पूर्ण साप्ताहिक साधना",
+      "bhaktTitle": "भक्त",
+      "bhaktSub": "21 दिन गहरी भक्ति लय",
+      "mahayogiTitle": "महायोगी",
+      "mahayogiSub": "108 दिन दिव्य साधना शिखर"
+    }
   },
   "dataBackup": {
     "title": "डेटा बैकअप",

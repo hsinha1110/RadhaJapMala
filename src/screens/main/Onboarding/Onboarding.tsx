@@ -1,18 +1,15 @@
-
-import React, { memo, useRef, useState } from 'react';
-
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
-  View,
-  Text,
   FlatList,
-  Dimensions,
-  Pressable,
-  StatusBar,
+  Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Image,
+  Pressable,
+  StatusBar,
+  Text,
+  useWindowDimensions,
+  View,
 } from 'react-native';
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -20,49 +17,82 @@ import { useTranslation } from 'react-i18next';
 import { Props, Slide } from '@/navigation/types';
 import { languages, slides } from '@/constants/data';
 import { ICONS } from '@/assets/icons';
+import { Colors, ThemeType } from '@/styles/colors';
 import useOnboardingStyles from './styles';
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
-
-const { width } = Dimensions.get('window');
+import { setAppLanguage } from '@/utils/languageStorage';
 
 const LANGUAGE_KEY = 'APP_LANGUAGE';
+const APP_LANGUAGE_STORAGE_KEY = '@radha_naam_jap_app_language_v1';
 const ONBOARDING_KEY = 'ONBOARDING_COMPLETED';
 
-const Onboarding: React.FC<Props> = ({ navigation }) => {
+const normalizeLangCode = (lng?: string | null): string =>
+  (lng || 'hi').split('-')[0].trim().toLowerCase();
+
+const persistSelectedLanguage = async (langCode: string): Promise<void> => {
+  await Promise.all([
+    AsyncStorage.setItem(LANGUAGE_KEY, langCode),
+    AsyncStorage.setItem(APP_LANGUAGE_STORAGE_KEY, langCode),
+  ]);
+  try {
+    await setAppLanguage(langCode);
+  } catch {
+    // Fallback AsyncStorage keys are already persisted
+  }
+};
+
+interface OnboardingProps extends Props {
+  activeTheme?: ThemeType;
+}
+
+const Onboarding: React.FC<OnboardingProps> = ({ navigation, activeTheme }) => {
   const flatListRef = useRef<FlatList<Slide>>(null);
+  const { i18n } = useTranslation();
+  const { width } = useWindowDimensions();
 
-  const { t, i18n } = useTranslation();
+  const theme: ThemeType = useMemo(() => {
+    if (activeTheme && activeTheme in Colors) {
+      return activeTheme;
+    }
+    return 'lightPurple';
+  }, [activeTheme]);
 
-  const currentLanguage =
-    i18n.resolvedLanguage || i18n.language || 'hi';
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [showLanguage, setShowLanguage] = useState(false);
-
-  const [selectedLanguage, setSelectedLanguage] =
-    useState(currentLanguage);
-
-  const [loading, setLoading] = useState(false);
-
-  const styles = useOnboardingStyles(
-    false,
-    'light',
-    selectedLanguage,
+  const currentLanguage = useMemo(
+    () => normalizeLangCode(i18n.resolvedLanguage || i18n.language || 'hi'),
+    [i18n.resolvedLanguage, i18n.language],
   );
 
-  // Slide pagination
-  const handleScroll = (
-    event: NativeSyntheticEvent<NativeScrollEvent>,
-  ) => {
-    const index = Math.round(
-      event.nativeEvent.contentOffset.x / width,
-    );
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [showLanguage, setShowLanguage] = useState<boolean>(false);
+  const [selectedLanguage, setSelectedLanguage] =
+    useState<string>(currentLanguage);
+  const [loading, setLoading] = useState<boolean>(false);
 
-    setCurrentIndex(index);
-  };
+  const activeLng = useMemo(
+    () => normalizeLangCode(selectedLanguage || currentLanguage || 'hi'),
+    [selectedLanguage, currentLanguage],
+  );
 
-  // Next onboarding slide
-  const handleNext = () => {
+  const fixedT = useMemo(() => i18n.getFixedT(activeLng), [i18n, activeLng]);
+
+  const styles = useOnboardingStyles(false, theme, activeLng);
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offsetX = event.nativeEvent.contentOffset.x;
+      if (width <= 0) {
+        return;
+      }
+      const nextIndex = Math.max(
+        0,
+        Math.min(slides.length - 1, Math.round(offsetX / width)),
+      );
+      setCurrentIndex(nextIndex);
+    },
+    [width],
+  );
+
+  const handleNext = useCallback(() => {
     if (currentIndex < slides.length - 1) {
       flatListRef.current?.scrollToIndex({
         index: currentIndex + 1,
@@ -71,77 +101,76 @@ const Onboarding: React.FC<Props> = ({ navigation }) => {
     } else {
       setShowLanguage(true);
     }
-  };
+  }, [currentIndex]);
 
-  // Change application language
-  const handleLanguageSelect = async (languageId: string) => {
-    try {
-      setSelectedLanguage(languageId);
+  const handleLanguageSelect = useCallback(
+    async (languageId: string) => {
+      const cleanLang = normalizeLangCode(languageId);
+      try {
+        setSelectedLanguage(cleanLang);
+        await i18n.changeLanguage(cleanLang);
+        await persistSelectedLanguage(cleanLang);
+      } catch (error) {
+        if (__DEV__) {
+          console.log('Language selection error:', error);
+        }
+      }
+    },
+    [i18n],
+  );
 
-      await i18n.changeLanguage(languageId);
-
-      await AsyncStorage.setItem(
-        LANGUAGE_KEY,
-        languageId,
-      );
-
-      console.log('Selected language:', i18n.language);
-    } catch (error) {
-      console.log('Language selection error:', error);
-    }
-  };
-
-  // Complete onboarding
-  const handleContinue = async () => {
+  const handleContinue = useCallback(async () => {
     if (loading) {
       return;
     }
 
+    const cleanLang = activeLng;
     try {
       setLoading(true);
-
-      await i18n.changeLanguage(selectedLanguage);
-
-      await AsyncStorage.setItem(
-        LANGUAGE_KEY,
-        selectedLanguage,
-      );
-
-      await AsyncStorage.setItem(
-        ONBOARDING_KEY,
-        'true',
-      );
+      await i18n.changeLanguage(cleanLang);
+      await persistSelectedLanguage(cleanLang);
+      await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
 
       navigation.reset({
         index: 0,
         routes: [{ name: 'Splash' }],
       });
     } catch (error) {
-      console.log('Onboarding completion error:', error);
+      if (__DEV__) {
+        console.log('Onboarding completion error:', error);
+      }
     } finally {
       setLoading(false);
     }
-  };
+  }, [loading, activeLng, i18n, navigation]);
 
-  // Render onboarding slides
-  const renderSlide = ({ item }: { item: Slide }) => (
-    <View style={styles.slide}>
-      <Image source={ICONS.onboarding} style={styles.slideImage} />
-      <View style={styles.content}>
-        <Text style={styles.heading}>
-          {t(item.title)}
-        </Text>
-
-        <Text style={styles.description}>
-          {t(item.description)}
-        </Text>
+  const renderSlide = useCallback(
+    ({ item }: { item: Slide }) => (
+      <View style={[styles.slide, width > 0 ? { width } : null]}>
+        <Image source={ICONS.onboarding} style={styles.slideImage} />
+        <View style={styles.content}>
+          <Text style={styles.heading}>{fixedT(item.title)}</Text>
+          <Text style={styles.description}>{fixedT(item.description)}</Text>
+        </View>
       </View>
-    </View>
+    ),
+    [styles, fixedT, width],
+  );
+
+  const keyExtractor = useCallback((item: Slide) => item.id, []);
+
+  const getItemLayout = useCallback(
+    (_: ArrayLike<Slide> | null | undefined, index: number) => ({
+      length: width,
+      offset: width * index,
+      index,
+    }),
+    [width],
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar />
 
       {!showLanguage ? (
         <>
@@ -149,17 +178,13 @@ const Onboarding: React.FC<Props> = ({ navigation }) => {
             ref={flatListRef}
             data={slides}
             renderItem={renderSlide}
-            keyExtractor={item => item.id}
+            keyExtractor={keyExtractor}
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={handleScroll}
             bounces={false}
-            getItemLayout={(_, index) => ({
-              length: width,
-              offset: width * index,
-              index,
-            })}
+            getItemLayout={getItemLayout}
           />
 
           <View style={styles.footer}>
@@ -177,7 +202,7 @@ const Onboarding: React.FC<Props> = ({ navigation }) => {
 
             <PrimaryButton
               buttonStyle={styles.primaryButton}
-              title={t('common.next')}
+              title={fixedT('common.next')}
               onPress={handleNext}
             />
           </View>
@@ -185,17 +210,17 @@ const Onboarding: React.FC<Props> = ({ navigation }) => {
       ) : (
         <View style={styles.languageContainer}>
           <Text style={styles.languageHeading}>
-            {t('onboarding.selectLanguage')}
+            {fixedT('onboarding.selectLanguage')}
           </Text>
 
           <Text style={styles.languageSubtitle}>
-            {t('onboarding.languageSubtitle')}
+            {fixedT('onboarding.languageSubtitle')}
           </Text>
 
           <View style={styles.languageList}>
             {languages.map(language => {
-              const selected =
-                selectedLanguage === language.id;
+              const langCode = normalizeLangCode(language.id);
+              const selected = activeLng === langCode;
 
               return (
                 <Pressable
@@ -204,10 +229,16 @@ const Onboarding: React.FC<Props> = ({ navigation }) => {
                     styles.languageItem,
                     selected && styles.selectedLanguage,
                   ]}
-                  onPress={() =>
-                    handleLanguageSelect(language.id)
-                  }>
-                  <Text style={styles.languageName}>
+                  onPress={() => {
+                    void handleLanguageSelect(langCode);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.languageName,
+                      selected && styles.selectedLanguageName,
+                    ]}
+                  >
                     {language.name}
                   </Text>
 
@@ -232,10 +263,12 @@ const Onboarding: React.FC<Props> = ({ navigation }) => {
           <View style={styles.languageFooter}>
             <PrimaryButton
               buttonStyle={styles.primaryButton}
-              title={t('common.continue')}
-              loadingTitle={t('common.loading')}
+              title={fixedT('common.continue')}
+              loadingTitle={fixedT('common.loading')}
               loading={loading}
-              onPress={handleContinue}
+              onPress={() => {
+                void handleContinue();
+              }}
             />
           </View>
         </View>

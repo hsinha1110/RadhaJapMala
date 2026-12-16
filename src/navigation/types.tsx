@@ -14,24 +14,46 @@ import {
 import { QuickActionIconKey } from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
 import { AppColors, ThemeType } from '@/styles/colors';
 import { LocalizedString } from '@/constants/data';
+import { MalaProgressData } from '@/utils/malaStorage';
 
 // ---------------------------------------------------------------------------
 // Drawer Navigation Types & Config
 // ---------------------------------------------------------------------------
-
 export type DrawerParamList = {
   Home: NavigatorScreenParams<BottomTabParamList> | undefined;
   Mantras: undefined;
   Aartis: undefined;
+  YourProgress: undefined;
+  DivyaBhaktiYatra: undefined;
   Settings: undefined;
   AboutUs: undefined;
 };
 
-export type DrawerIconKey = 'home' | 'mantras' | 'aartis' | 'settings' | 'about';
-
+export type DrawerIconKey =
+  | 'home'
+  | 'mantras'
+  | 'aartis'
+  | 'yourProgress'
+  | 'jaapStreak'
+  | 'settings'
+  | 'about';
 export type HomeNavigationProp = DrawerNavigationProp<DrawerParamList, 'Home'>;
 export type HomeScreenProps = DrawerScreenProps<DrawerParamList, 'Home'>;
 
+export type LocalizedMap = {
+  hi: string;
+  en: string;
+  mr: string;
+  gu: string;
+  bn: string;
+  ta: string;
+};
+
+export type StreakProgressSnapshot = MalaProgressData & {
+  streakDays?: number;
+  bestStreakDays?: number;
+  lastJapDate?: string;
+};
 export interface CustomDrawerContentProps extends DrawerContentComponentProps {
   theme: ThemeType;
 }
@@ -114,6 +136,7 @@ export type MainStackParamList = {
   DataBackup: undefined;
   PrivacyPolicy: undefined;
   AboutUs: undefined;
+  DivyaBhaktiYatra: undefined
 };
 export type Props = NativeStackScreenProps<MainStackParamList, 'Onboarding'>;
 export type SplashNavigationProp = NativeStackNavigationProp<
@@ -245,6 +268,12 @@ export interface SettingsScreenProps {
 }
 
 export type JapModeTabKey = 'manual' | 'mala' | 'automatic';
+export type MilestoneConfig = {
+  id: string;
+  daysRequired: number;
+  titleKey: string;
+  subtitleKey: string;
+};
 
 export interface ModeTabItem {
   key: JapModeTabKey;
@@ -418,3 +447,4 @@ export interface AartiItem {
   subtitle: LocalizedString;
   lyrics: LocalizedString;
 }
+

@@ -13,3 +13,5 @@ export { default as SoundVibrationSettings } from '@/screens/main/SoundVibration
 export { default as GoalSettings } from '@/screens/main/GoalSettings/GoalSettings'
 export { default as DataBackup } from '@/screens/main/DataBackup/DataBackup'
 export { default as PrivacyPolicy } from '@/screens/main/PrivacyPolicy/PrivacyPolicy'
+export { default as DivyaBhaktiYatra } from '@/screens/main/DivyaBhaktiYatra/DiyaBhaktiYatra'
+export { default as YourProgress } from "@/screens/main/YourProgress/YourProgress"

@@ -7,6 +7,7 @@ import {
     Linking,
     Alert,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -19,6 +20,8 @@ import LanguageSelectModal, {
     LanguageOptionItem,
 } from '@/models/LanguageSelectModal/LanguageSelectModal';
 import { setAppLanguage } from '@/utils/languageStorage';
+
+export const APP_LANGUAGE_STORAGE_KEY = '@radha_naam_jap_app_language_v1';
 
 const PLAY_STORE_URL =
     'https://play.google.com/store/apps/details?id=com.radhanaamjap.counter';
@@ -58,13 +61,13 @@ const SettingsScreen: React.FC<
 
         const handleSelectLanguage = useCallback(
             async (langCode: string) => {
+                const cleanCode = langCode.split('-')[0].trim().toLowerCase() || 'hi';
                 setIsLangModalVisible(false);
                 try {
-                    await setAppLanguage(langCode);
-                    if (i18n.language !== langCode) {
-                        await i18n.changeLanguage(langCode);
-                    }
-                    onChangeLanguage?.(langCode);
+                    await setAppLanguage(cleanCode);
+                    await AsyncStorage.setItem(APP_LANGUAGE_STORAGE_KEY, cleanCode);
+                    await i18n.changeLanguage(cleanCode);
+                    onChangeLanguage?.(cleanCode);
                 } catch {
                     Alert.alert(
                         t('common.error', { defaultValue: 'त्रुटि' }),
@@ -238,7 +241,6 @@ const SettingsScreen: React.FC<
                     value: currentLangLabel,
                     onPress: () => setIsLangModalVisible(true),
                 },
-
                 {
                     key: 'vibration',
                     title: t('settings.japVibration', {
@@ -275,7 +277,6 @@ const SettingsScreen: React.FC<
             [
                 t,
                 currentLangLabel,
-                handleSoundPress,
                 handleVibrationPress,
                 handleGoalPress,
                 handleBackupPress,

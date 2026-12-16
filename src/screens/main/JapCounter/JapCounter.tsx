@@ -1,5 +1,7 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -13,20 +15,18 @@ import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import {
     CounterMode,
     JapModeTabKey,
+    LocalizedMap,
     MalaRingProps,
     ModeTabItem,
+    StreakProgressSnapshot,
 } from '@/navigation/types';
+import { loadMalaProgress, saveMalaProgress } from '@/utils/malaStorage';
 import { useJapCounterLogic } from './useJapCounterLogic';
 import useJapCounterStyles from './styles';
 
-type LocalizedMap = {
-    hi: string;
-    en: string;
-    mr: string;
-    gu: string;
-    bn: string;
-    ta: string;
-};
+const GOAL_STORAGE_KEY = '@radha_naam_jap_daily_goal_v1';
+const DEFAULT_GOAL = 108;
+const BEADS_PER_MALA = 108;
 
 const isAutomaticMode = (mode: CounterMode): boolean => mode === 'automatic';
 
@@ -48,6 +48,66 @@ const pickByLang = (baseLang: string, map: LocalizedMap): string => {
     }
 };
 
+const getTodayDateKey = (date = new Date()): string => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+};
+
+const parsePositiveGoal = (raw: string | null): number | null => {
+    if (!raw) {
+        return null;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : null;
+};
+
+const loadSavedGoal = async (): Promise<number | null> => {
+    try {
+        const raw = await AsyncStorage.getItem(GOAL_STORAGE_KEY);
+        return parsePositiveGoal(raw);
+    } catch {
+        return null;
+    }
+};
+
+const syncJapStreakWithActivity = async (
+    nextCount: number,
+    nextTotalMalas: number,
+    nextTargetCount: number,
+    nextCompletedRounds: number,
+): Promise<void> => {
+    try {
+        const stored = (await loadMalaProgress()) as StreakProgressSnapshot;
+        const todayKey = getTodayDateKey();
+        const prevStreak = stored.streakDays ?? 0;
+        const prevBest = stored.bestStreakDays ?? prevStreak;
+
+        const nextStreak =
+            stored.lastJapDate === todayKey
+                ? Math.max(prevStreak, 1)
+                : prevStreak + 1;
+        const nextBest = Math.max(prevBest, nextStreak);
+
+        const updated: StreakProgressSnapshot = {
+            ...stored,
+            count: nextCount,
+            targetCount: nextTargetCount > 0 ? nextTargetCount : DEFAULT_GOAL,
+            completedRounds: nextCompletedRounds,
+            totalMalas: Math.max(stored.totalMalas ?? 0, nextTotalMalas),
+            streakDays: nextStreak,
+            bestStreakDays: nextBest,
+            lastJapDate: todayKey,
+            updatedAt: Date.now(),
+        };
+
+        await saveMalaProgress(updated);
+    } catch {
+        // Ignore streak sync errors
+    }
+};
+
 const JapCounter: React.FC = () => {
     const { t, i18n } = useTranslation();
     const colorScheme = useColorScheme();
@@ -57,6 +117,7 @@ const JapCounter: React.FC = () => {
     const [language, setLanguage] = useState<string>(
         i18n.resolvedLanguage || i18n.language || 'hi',
     );
+    const [savedGoal, setSavedGoal] = useState<number | null>(null);
 
     useEffect(() => {
         const syncLanguage = (lng?: string) => {
@@ -70,6 +131,17 @@ const JapCounter: React.FC = () => {
             i18n.off('languageChanged', syncLanguage);
         };
     }, [i18n]);
+
+    const refreshGoal = useCallback(async () => {
+        const goal = await loadSavedGoal();
+        setSavedGoal(goal);
+    }, []);
+
+    useFocusEffect(
+        useCallback(() => {
+            void refreshGoal();
+        }, [refreshGoal]),
+    );
 
     const baseLang = useMemo(
         () => (language || 'hi').split('-')[0].toLowerCase(),
@@ -112,6 +184,7 @@ const JapCounter: React.FC = () => {
         soundEnabled,
         handleToggleSound,
         vibrationEnabled,
+        handleToggleVibration,
         isAutoRunning,
         pauseAutoJap,
         resumeAutoJap,
@@ -124,18 +197,173 @@ const JapCounter: React.FC = () => {
         handleReset,
         handleBackPress,
         handleOpenSettings,
-        handleToggleVibration,
     } = logic;
+
+    const effectiveTargetCount =
+        typeof savedGoal === 'number' && savedGoal > 0
+            ? savedGoal
+            : targetCount > 0
+                ? targetCount
+                : DEFAULT_GOAL;
 
     const automaticActive = isAutomaticMode(mode);
 
+    const [localCount, setLocalCount] = useState<number>(count);
+    const [localMalas, setLocalMalas] = useState<number>(totalMalas);
+    const [localRounds, setLocalRounds] = useState<number>(completedRounds);
+    const hasHydratedLocalRef = useRef<boolean>(false);
+
+    useEffect(() => {
+        if (
+            !hasHydratedLocalRef.current &&
+            (count > 0 || totalMalas > 0 || completedRounds > 0)
+        ) {
+            hasHydratedLocalRef.current = true;
+            const safeInit = count >= effectiveTargetCount ? 0 : count;
+            setLocalCount(safeInit);
+            setLocalMalas(totalMalas);
+            setLocalRounds(Math.floor(safeInit / BEADS_PER_MALA));
+        }
+    }, [count, totalMalas, completedRounds, effectiveTargetCount]);
+
+    useEffect(() => {
+        setLocalCount(prev => {
+            const next = prev >= effectiveTargetCount ? 0 : prev;
+            setLocalRounds(Math.floor(next / BEADS_PER_MALA));
+            return next;
+        });
+    }, [effectiveTargetCount]);
+
+    useEffect(() => {
+        if (automaticActive) {
+            const safeAutoCount = count >= effectiveTargetCount ? 0 : count;
+            setLocalCount(safeAutoCount);
+            setLocalMalas(totalMalas);
+            setLocalRounds(completedRounds);
+        }
+    }, [automaticActive, count, totalMalas, completedRounds, effectiveTargetCount]);
+
+    const stateRef = useRef({
+        count: localCount,
+        malas: localMalas,
+        rounds: localRounds,
+        target: effectiveTargetCount,
+    });
+    stateRef.current = {
+        count: localCount,
+        malas: localMalas,
+        rounds: localRounds,
+        target: effectiveTargetCount,
+    };
+
     const onStepIncrement = useCallback(() => {
+        hasHydratedLocalRef.current = true;
+        const {
+            count: currCount,
+            malas: currMalas,
+            rounds: currRounds,
+            target,
+        } = stateRef.current;
+
+        const safeTarget = target > 0 ? target : DEFAULT_GOAL;
+        const rawNext = currCount + 1;
+        const completedOneMala = rawNext % BEADS_PER_MALA === 0;
+        const reachedDailyGoal = rawNext >= safeTarget;
+
+        const nextCount = reachedDailyGoal ? 0 : rawNext;
+        const nextRounds = reachedDailyGoal
+            ? 0
+            : completedOneMala
+                ? currRounds + 1
+                : currRounds;
+        const nextMalas = completedOneMala ? currMalas + 1 : currMalas;
+
+        stateRef.current = {
+            count: nextCount,
+            malas: nextMalas,
+            rounds: nextRounds,
+            target: safeTarget,
+        };
+
+        setLocalCount(nextCount);
+        setLocalMalas(nextMalas);
+        setLocalRounds(nextRounds);
+
         handleIncrement();
+        void syncJapStreakWithActivity(
+            nextCount,
+            nextMalas,
+            safeTarget,
+            nextRounds,
+        );
     }, [handleIncrement]);
 
     const onStepDecrement = useCallback(() => {
+        hasHydratedLocalRef.current = true;
+        const { count: currCount, malas: currMalas, target } = stateRef.current;
+        const nextCount = Math.max(0, currCount - 1);
+        const nextRounds = Math.floor(nextCount / BEADS_PER_MALA);
+
+        stateRef.current = {
+            ...stateRef.current,
+            count: nextCount,
+            rounds: nextRounds,
+        };
+
+        setLocalCount(nextCount);
+        setLocalRounds(nextRounds);
         handleDecrement();
+        void syncJapStreakWithActivity(
+            nextCount,
+            currMalas,
+            target,
+            nextRounds,
+        );
     }, [handleDecrement]);
+
+    const onResetPress = useCallback(() => {
+        hasHydratedLocalRef.current = true;
+        const target = stateRef.current.target;
+        stateRef.current = {
+            count: 0,
+            malas: 0,
+            rounds: 0,
+            target,
+        };
+        setLocalCount(0);
+        setLocalMalas(0);
+        setLocalRounds(0);
+        handleReset();
+        void syncJapStreakWithActivity(0, 0, target, 0);
+    }, [handleReset]);
+
+    const prevAutoCountRef = useRef<number>(count);
+    useEffect(() => {
+        if (!automaticActive || !isAutoRunning) {
+            prevAutoCountRef.current = count;
+            return;
+        }
+        if (count !== prevAutoCountRef.current) {
+            prevAutoCountRef.current = count;
+            const safeAutoCount = count >= effectiveTargetCount ? 0 : count;
+            setLocalCount(safeAutoCount);
+            setLocalMalas(totalMalas);
+            setLocalRounds(completedRounds);
+            void syncJapStreakWithActivity(
+                safeAutoCount,
+                totalMalas,
+                effectiveTargetCount,
+                completedRounds,
+            );
+        }
+    }, [
+        automaticActive,
+        isAutoRunning,
+        count,
+        totalMalas,
+        completedRounds,
+        effectiveTargetCount,
+    ]);
 
     const handleAutoActionPress = useCallback(() => {
         if (isAutoRunning) {
@@ -259,12 +487,20 @@ const JapCounter: React.FC = () => {
         [handleSelectMode],
     );
 
+    const displayedCount = automaticActive
+        ? count >= effectiveTargetCount
+            ? 0
+            : count
+        : localCount;
+    const displayedTotalMalas = automaticActive ? totalMalas : localMalas;
+    const displayedRounds = automaticActive ? completedRounds : localRounds;
+
     const ringProps: MalaRingProps = useMemo(
         () => ({
             palette,
             language,
-            count,
-            targetCount,
+            count: displayedCount,
+            targetCount: effectiveTargetCount,
             totalBeads: TOTAL_BEADS,
             isMalaTapEnabled: !automaticActive,
             radhaAccentText: getText('japCounter.radhaAccent', {
@@ -293,8 +529,8 @@ const JapCounter: React.FC = () => {
         [
             palette,
             language,
-            count,
-            targetCount,
+            displayedCount,
+            effectiveTargetCount,
             TOTAL_BEADS,
             automaticActive,
             getText,
@@ -308,7 +544,7 @@ const JapCounter: React.FC = () => {
     );
 
     const isResetDisabled =
-        count === 0 && completedRounds === 0 && totalMalas === 0;
+        displayedCount === 0 && displayedRounds === 0 && displayedTotalMalas === 0;
 
     return (
         <View style={styles.container}>
@@ -346,16 +582,15 @@ const JapCounter: React.FC = () => {
                             />
                         </View>
                         <JapStatsRow
-                            key={`stats-${count}-${completedRounds}-${totalMalas}-${language}`}
                             palette={palette}
                             language={language}
-                            count={count}
-                            completedRounds={completedRounds}
-                            totalMalas={totalMalas}
+                            count={displayedCount}
+                            completedRounds={displayedRounds}
+                            totalMalas={displayedTotalMalas}
                         />
                         <PrimaryButton
                             title={resetLabel}
-                            onPress={handleReset}
+                            onPress={onResetPress}
                             disabled={isResetDisabled}
                             buttonStyle={styles.resetButton}
                             textStyle={styles.resetButtonText}

@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, AppStateStatus } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { getTtsLocale, resolveTts, TtsModule } from '@/utils/japFeedback';
 
 const SOUND_VIBRATION_SETTINGS_KEY = '@radha_naam_jap_sound_vibration_v2';
+const DEFAULT_TTS_RATE = 0.52;
+const DEFAULT_TTS_PITCH = 1.0;
 
 interface SoundVibrationPrefs {
   ttsEnabled?: boolean;
+}
+
+interface TtsVoiceItem {
+  id?: string;
+  language?: string;
+  networkConnectionRequired?: boolean;
+  notInstalled?: boolean;
 }
 
 export const useMalaTts = (language: string) => {
@@ -14,32 +24,57 @@ export const useMalaTts = (language: string) => {
   const ttsEnabledRef = useRef<boolean>(true);
   const [isTtsEnabled, setIsTtsEnabled] = useState<boolean>(true);
 
+  const stopSpeaking = useCallback(() => {
+    try {
+      ttsRef.current?.stop?.(true);
+    } catch {
+      // Ignore TTS native stop errors
+    }
+  }, []);
+
   const syncTtsPref = useCallback(async () => {
     try {
       const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
-      if (!raw) return;
+      if (!raw) {
+        return;
+      }
+
       const parsed = JSON.parse(raw) as SoundVibrationPrefs;
       if (typeof parsed.ttsEnabled === 'boolean') {
         ttsEnabledRef.current = parsed.ttsEnabled;
         setIsTtsEnabled(parsed.ttsEnabled);
+
         if (!parsed.ttsEnabled) {
-          try {
-            ttsRef.current?.stop?.(true);
-          } catch { }
+          stopSpeaking();
         }
       }
-    } catch { }
-  }, []);
+    } catch {
+      // Ignore storage read/parse errors
+    }
+  }, [stopSpeaking]);
 
   useEffect(() => {
-    syncTtsPref();
+    void syncTtsPref();
   }, [syncTtsPref]);
 
   useFocusEffect(
     useCallback(() => {
-      syncTtsPref();
+      void syncTtsPref();
     }, [syncTtsPref]),
   );
+
+  useEffect(() => {
+    const handleAppStateChange = (nextState: AppStateStatus) => {
+      if (nextState === 'active') {
+        void syncTtsPref();
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => {
+      subscription.remove();
+    };
+  }, [syncTtsPref]);
 
   useEffect(() => {
     let active = true;
@@ -53,32 +88,46 @@ export const useMalaTts = (language: string) => {
     }
 
     const locale = getTtsLocale(language);
-    const base = locale.split('-')[0].toLowerCase();
+    const normalizedLocale = locale.toLowerCase();
+    const base = normalizedLocale.split('-')[0];
 
     try {
       tts.setDefaultLanguage?.(locale);
-      tts.setDefaultRate?.(0.52);
-      tts.setDefaultPitch?.(1.0);
+      tts.setDefaultRate?.(DEFAULT_TTS_RATE);
+      tts.setDefaultPitch?.(DEFAULT_TTS_PITCH);
 
       if (typeof tts.voices === 'function' && typeof tts.setDefaultVoice === 'function') {
         tts
           .voices()
-          .then((list: any) => {
-            if (!active || !Array.isArray(list)) return;
-            const match =
-              list.find(
-                (v: any) => (v.language || '').toLowerCase() === locale.toLowerCase(),
-              ) ??
-              list.find((v: any) =>
-                (v.language || '').toLowerCase().startsWith(base),
-              );
-            if (match?.id) {
-              tts.setDefaultVoice?.(match.id);
+          .then((list: unknown) => {
+            if (!active || !Array.isArray(list)) {
+              return;
+            }
+
+            const availableVoices = (list as TtsVoiceItem[]).filter(
+              v => Boolean(v?.id) && !v?.notInstalled,
+            );
+
+            const exactMatch = availableVoices.find(
+              v => (v.language || '').toLowerCase() === normalizedLocale,
+            );
+            const baseMatch = availableVoices.find(v =>
+              (v.language || '').toLowerCase().startsWith(`${base}-`) ||
+              (v.language || '').toLowerCase() === base,
+            );
+
+            const selectedVoice = exactMatch ?? baseMatch;
+            if (selectedVoice?.id) {
+              tts.setDefaultVoice?.(selectedVoice.id);
             }
           })
-          .catch(() => { });
+          .catch(() => {
+            // Ignore voice lookup errors on devices without extra voices
+          });
       }
-    } catch { }
+    } catch {
+      // Ignore TTS configuration errors
+    }
 
     return () => {
       active = false;
@@ -87,24 +136,32 @@ export const useMalaTts = (language: string) => {
 
   useEffect(() => {
     return () => {
-      try {
-        ttsRef.current?.stop?.(true);
-      } catch { }
+      stopSpeaking();
     };
-  }, []);
+  }, [stopSpeaking]);
 
-  const speakNaam = useCallback((text: string) => {
-    if (!ttsEnabledRef.current) return;
-    try {
-      ttsRef.current?.speak?.(text);
-    } catch { }
-  }, []);
+  const speakNaam = useCallback(
+    (text: string, interruptPrevious = true) => {
+      if (!ttsEnabledRef.current) {
+        return;
+      }
 
-  const stopSpeaking = useCallback(() => {
-    try {
-      ttsRef.current?.stop?.(true);
-    } catch { }
-  }, []);
+      const cleanText = text.trim();
+      if (!cleanText) {
+        return;
+      }
+
+      try {
+        if (interruptPrevious) {
+          ttsRef.current?.stop?.(true);
+        }
+        ttsRef.current?.speak?.(cleanText);
+      } catch {
+        // Ignore TTS speak errors
+      }
+    },
+    [],
+  );
 
   return {
     speakNaam,

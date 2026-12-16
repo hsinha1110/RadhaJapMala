@@ -8,40 +8,58 @@ import { FontConfig } from '@/navigation/types';
 
 const INDIC_LANGS = ['hi', 'mr', 'gu', 'bn', 'ta'];
 
+const getBaseLanguage = (language?: string): string => {
+  return (language || 'hi').split('-')[0].trim().toLowerCase();
+};
+
 const getLanguageFonts = (language: string): FontConfig => {
-  const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+  const baseLang = getBaseLanguage(language);
+  const fallbackRegular = FontFamily.InterRegular || 'System';
+  const fallbackBold = FontFamily.InterBold || fallbackRegular;
 
   switch (baseLang) {
     case 'hi':
     case 'mr':
       return {
-        regular: FontFamily.NotoSansDevanagariRegular,
-        bold: FontFamily.NotoSansDevanagariBold,
+        regular: FontFamily.NotoSansDevanagariRegular || fallbackRegular,
+        bold:
+          FontFamily.NotoSansDevanagariBold ||
+          FontFamily.NotoSansDevanagariRegular ||
+          fallbackBold,
       };
 
     case 'ta':
       return {
-        regular: FontFamily.NotoSansTamilRegular,
-        bold: FontFamily.NotoSansTamilBold,
+        regular: FontFamily.NotoSansTamilRegular || fallbackRegular,
+        bold:
+          FontFamily.NotoSansTamilBold ||
+          FontFamily.NotoSansTamilRegular ||
+          fallbackBold,
       };
 
     case 'gu':
       return {
-        regular: FontFamily.NotoSansGujaratiRegular,
-        bold: FontFamily.NotoSansGujaratiBold,
+        regular: FontFamily.NotoSansGujaratiRegular || fallbackRegular,
+        bold:
+          FontFamily.NotoSansGujaratiBold ||
+          FontFamily.NotoSansGujaratiRegular ||
+          fallbackBold,
       };
 
     case 'bn':
       return {
-        regular: FontFamily.NotoSansBengaliRegular,
-        bold: FontFamily.NotoSansBengaliBold,
+        regular: FontFamily.NotoSansBengaliRegular || fallbackRegular,
+        bold:
+          FontFamily.NotoSansBengaliBold ||
+          FontFamily.NotoSansBengaliRegular ||
+          fallbackBold,
       };
 
     case 'en':
     default:
       return {
-        regular: FontFamily.InterRegular,
-        bold: FontFamily.InterBold,
+        regular: fallbackRegular,
+        bold: fallbackBold,
       };
   }
 };
@@ -51,18 +69,25 @@ const useRTLStyles = (
   theme: ThemeType,
   language: string,
 ) => {
-  const styles = useMemo(() => {
-    const colors = Colors[theme];
+  return useMemo(() => {
+    const colors = Colors[theme] || Colors.light;
+    const palette = colors as Record<string, string>;
     const fonts = getLanguageFonts(language);
-    const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+    const baseLang = getBaseLanguage(language);
     const isIndic = INDIC_LANGS.includes(baseLang);
+
+    const loaderTrackColor =
+      palette.sankalpTrack ?? palette.purpleWash ?? '#E9D5F5';
+    const loaderBarColor =
+      palette.purpleVelvet ?? palette.primary ?? '#720E78';
 
     return StyleSheet.create({
       container: {
         flex: 1,
+        width: '100%',
         justifyContent: 'center',
         alignItems: 'center',
-        paddingHorizontal: moderateScale(20),
+        paddingHorizontal: moderateScale(24),
         backgroundColor: colors.white,
       },
 
@@ -75,7 +100,7 @@ const useRTLStyles = (
       loaderTrack: {
         width: moderateScale(140),
         height: verticalScale(5),
-        backgroundColor: '#E9D5F5',
+        backgroundColor: loaderTrackColor,
         borderRadius: moderateScale(10),
         overflow: 'hidden',
         marginBottom: verticalScale(18),
@@ -84,46 +109,50 @@ const useRTLStyles = (
       loaderBar: {
         width: moderateScale(40),
         height: '100%',
-        backgroundColor: '#720E78',
+        backgroundColor: loaderBarColor,
         borderRadius: moderateScale(10),
       },
 
       welcomeText: {
         fontFamily: fonts.bold,
         fontSize: moderateScale(16),
-        lineHeight: moderateScale(isIndic ? 24 : 22),
+        lineHeight: moderateScale(isIndic ? 28 : 22),
         fontWeight: '700',
         color: colors.text,
-        textAlign: isRTL ? 'right' : 'center',
+        textAlign: 'center',
+        maxWidth: '100%',
+        flexShrink: 1,
         writingDirection: isRTL ? 'rtl' : 'ltr',
         includeFontPadding: false,
       },
 
       title: {
         fontFamily: fonts.bold,
-        fontSize: moderateScale(28),
-        lineHeight: moderateScale(isIndic ? 40 : 36),
+        fontSize: moderateScale(isIndic ? 21 : 22),
+        lineHeight: moderateScale(isIndic ? 34 : 30),
         fontWeight: '700',
         color: colors.text,
-        textAlign: isRTL ? 'right' : 'center',
+        textAlign: 'center',
+        maxWidth: '100%',
+        flexShrink: 1,
         writingDirection: isRTL ? 'rtl' : 'ltr',
         includeFontPadding: false,
       },
 
       subtitle: {
         fontFamily: fonts.regular,
-        fontSize: moderateScale(15),
-        lineHeight: moderateScale(isIndic ? 24 : 21),
-        marginTop: verticalScale(6),
+        fontSize: moderateScale(isIndic ? 14 : 14.5),
+        lineHeight: moderateScale(isIndic ? 24 : 20),
+        marginTop: verticalScale(8),
         color: colors.textSecondary,
-        textAlign: isRTL ? 'right' : 'center',
+        textAlign: 'center',
+        maxWidth: '100%',
+        flexShrink: 1,
         writingDirection: isRTL ? 'rtl' : 'ltr',
         includeFontPadding: false,
       },
     });
   }, [isRTL, theme, language]);
-
-  return styles;
 };
 
 export default useRTLStyles;

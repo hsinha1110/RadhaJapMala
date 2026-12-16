@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import React, { memo, useMemo } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 import {
@@ -18,7 +18,19 @@ interface VibrationIconProps {
     vibrating: boolean;
 }
 
-const VibrationMobileIcon: React.FC<VibrationIconProps> = ({ size, color, vibrating }) => {
+const iconStyles = StyleSheet.create({
+    waveRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 1,
+    },
+});
+
+const VibrationMobileIcon: React.FC<VibrationIconProps> = ({
+    size,
+    color,
+    vibrating,
+}) => {
     if (!vibrating) {
         return <DevicePhoneMobileIcon size={size} color={color} />;
     }
@@ -26,7 +38,7 @@ const VibrationMobileIcon: React.FC<VibrationIconProps> = ({ size, color, vibrat
     const waveWidth = Math.max(5, Math.round(size * 0.28));
 
     return (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 1 }}>
+        <View style={iconStyles.waveRow}>
             <Svg width={waveWidth} height={size} viewBox="0 0 8 24" fill="none">
                 <Path
                     d="M6 5C2.5 8.5 2.5 15.5 6 19"
@@ -62,34 +74,62 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
     const { t } = useTranslation();
     const styles = useJapCounterStyles(palette, language);
 
-    const actions = [
-        {
-            key: 'settings',
-            label: t('japCounter.settings', { defaultValue: 'सेटिंग्स' }),
-            active: false,
-            onPress: onOpenSettings,
-            renderIcon: (color: string) => <Cog6ToothIcon size={18} color={color} />,
-        },
-        {
-            key: 'sound',
-            label: t('japCounter.sound', { defaultValue: 'ध्वनि' }),
-            active: soundEnabled,
-            onPress: onToggleSound,
-            renderIcon: (color: string) => {
-                const SoundIcon = soundEnabled ? SpeakerWaveIcon : SpeakerXMarkIcon;
-                return <SoundIcon size={18} color={color} />;
+    const actions = useMemo(
+        () => [
+            {
+                key: 'settings',
+                label: t('japCounter.settings', {
+                    lng: language,
+                    defaultValue: 'सेटिंग्स',
+                }),
+                active: false,
+                onPress: onOpenSettings,
+                renderIcon: (color: string) => (
+                    <Cog6ToothIcon size={18} color={color} />
+                ),
             },
-        },
-        {
-            key: 'vibration',
-            label: t('japCounter.vibration', { defaultValue: 'वाइब्रेशन' }),
-            active: vibrationEnabled,
-            onPress: onToggleVibration,
-            renderIcon: (color: string) => (
-                <VibrationMobileIcon size={18} color={color} vibrating={vibrationEnabled} />
-            ),
-        },
-    ];
+            {
+                key: 'sound',
+                label: t('japCounter.sound', {
+                    lng: language,
+                    defaultValue: 'ध्वनि',
+                }),
+                active: soundEnabled,
+                onPress: onToggleSound,
+                renderIcon: (color: string) => {
+                    const SoundIcon = soundEnabled
+                        ? SpeakerWaveIcon
+                        : SpeakerXMarkIcon;
+                    return <SoundIcon size={18} color={color} />;
+                },
+            },
+            {
+                key: 'vibration',
+                label: t('japCounter.vibration', {
+                    lng: language,
+                    defaultValue: 'वाइब्रेशन',
+                }),
+                active: vibrationEnabled,
+                onPress: onToggleVibration,
+                renderIcon: (color: string) => (
+                    <VibrationMobileIcon
+                        size={18}
+                        color={color}
+                        vibrating={vibrationEnabled}
+                    />
+                ),
+            },
+        ],
+        [
+            t,
+            language,
+            soundEnabled,
+            vibrationEnabled,
+            onOpenSettings,
+            onToggleSound,
+            onToggleVibration,
+        ],
+    );
 
     return (
         <View style={styles.modeSection}>
@@ -97,7 +137,11 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
                 <MalaRing {...ringProps} />
             </View>
 
-            <Text style={styles.mantraTitle} numberOfLines={2}>
+            <Text
+                style={styles.mantraTitle}
+                numberOfLines={2}
+                allowFontScaling={false}
+            >
                 {mantraLabel}
             </Text>
 
@@ -108,14 +152,27 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
                     return (
                         <TouchableOpacity
                             key={key}
+                            accessibilityRole="button"
+                            accessibilityState={
+                                key === 'settings' ? undefined : { selected: active }
+                            }
                             style={[styles.actionCard, active && styles.actionCardActive]}
                             activeOpacity={0.85}
                             onPress={onPress}
                         >
-                            <View style={[styles.actionBadge, active && styles.actionBadgeActive]}>
+                            <View
+                                style={[
+                                    styles.actionBadge,
+                                    active && styles.actionBadgeActive,
+                                ]}
+                            >
                                 {renderIcon(iconColor)}
                             </View>
-                            <Text style={styles.actionTitle} numberOfLines={1}>
+                            <Text
+                                style={styles.actionTitle}
+                                numberOfLines={1}
+                                allowFontScaling={false}
+                            >
                                 {label}
                             </Text>
                         </TouchableOpacity>

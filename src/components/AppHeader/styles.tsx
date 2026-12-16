@@ -88,12 +88,23 @@ const useAppHeaderStyles = (
                 justifyContent: 'center',
             },
 
+            centeredTitleBlock: {
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingHorizontal: moderateScale(8),
+            },
+
             title: {
                 fontFamily: activeFont,
                 fontSize: moderateScale(isIndic ? 19 : 18),
                 lineHeight: moderateScale(isIndic ? 25 : 23),
                 fontWeight: '700',
                 color: palette.headerTitleText,
+            },
+
+            centeredTitleText: {
+                textAlign: 'center',
             },
 
             subtitle: {
@@ -109,6 +120,38 @@ const useAppHeaderStyles = (
                 borderRadius: moderateScale(20),
                 alignItems: 'center',
                 justifyContent: 'center',
+            },
+
+            rightActionsGroup: {
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                gap: moderateScale(6),
+            },
+
+            streakPill: {
+                flexDirection: isRTL ? 'row-reverse' : 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                borderWidth: 1,
+                borderColor: palette.headerGoldTrim,
+                borderRadius: moderateScale(16),
+                paddingHorizontal: moderateScale(8),
+                paddingVertical: verticalScale(4),
+                gap: moderateScale(3),
+            },
+
+            streakCountText: {
+                fontFamily: activeFont,
+                fontSize: moderateScale(12),
+                lineHeight: moderateScale(isIndic ? 17 : 15),
+                fontWeight: '700',
+                color: palette.headerGoldTrim,
+                includeFontPadding: false,
+            },
+
+            actionSpacer: {
+                width: moderateScale(40),
             },
         });
     }, [isRTL, theme, language, topInset, curveHeight]);

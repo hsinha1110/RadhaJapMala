@@ -8,6 +8,7 @@ import {
   GoalSettings,
   DataBackup,
   PrivacyPolicy,
+  DivyaBhaktiYatra,
 } from '@/screens/index';
 import DrawerStack from '@/navigation/DrawerStack';
 
@@ -26,6 +27,8 @@ const MainStack = () => {
       <Stack.Screen name="GoalSettings" component={GoalSettings} />
       <Stack.Screen name="DataBackup" component={DataBackup} />
       <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
+      <Stack.Screen name="DivyaBhaktiYatra" component={DivyaBhaktiYatra} />
+
     </Stack.Navigator>
   );
 };
