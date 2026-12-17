@@ -230,6 +230,12 @@
     "restoreSuccessTitle": "ડેટા પુનઃસ્થાપિત થયો",
     "restoreSuccessMessage": "બેકઅપ ડેટા સફળતાપૂર્વક લોડ થયો છે."
   },
+  "exitDialog": {
+    "title": "એપમાંથી બહાર નીકળવું છે?",
+    "message": "શું તમે ખરેખર Radha Naam Jap Counter માંથી બહાર નીકળવા માંગો છો?",
+    "cancel": "અહીં જ રહો",
+    "confirm": "બહાર નીકળો"
+  },
   "privacyPolicy": {
     "title": "ગોપનીયતા નીતિ",
     "lastUpdated": "છેલ્લું અપડેટ: ડિસેમ્બર ૨૦૨૬",
@@ -248,5 +254,46 @@
     "description": "દૈનિક નામ જપ, માળા સાધના, મંત્રો, આરતી અને ભક્તિ ડાયરી માટે સમર્પિત એપ.",
     "shareButton": "એપ શેર કરો",
     "shareTitle": "Radha Bhakti — Radha Naam Jap: Digital Mala"
+  },
+  "progress": {
+    "title": "તમારી પ્રગતિ",
+    "daily": "દૈનિક",
+    "weekly": "સાપ્તાહિક",
+    "monthly": "માસિક",
+    "totalJap": "કુલ જપ",
+    "totalMalas": "કુલ માળા",
+    "goal": "લક્ષ્ય",
+    "streakDays": "દિવસ સ્ટ્રીક",
+    "bestDay": "શ્રેષ્ઠ દિવસ",
+    "weeklyAnalysis": "સાપ્તાહિક વિશ્લેષણ",
+    "weeklyEmpty": "આ સપ્તાહમાં હજુ સુધી કોઈ જપ નોંધાયો નથી. નિયમિત અભ્યાસ શરૂ કરો.",
+    "weeklySummary": "આ સપ્તાહમાં કુલ {{total}} જપ થયા. {{day}} ના રોજ સૌથી વધુ ({{topCount}} જપ) નોંધાયા.",
+    "dailyAvg": "દૈનિક સરેરાશ",
+    "totalDays": "કુલ દિવસ",
+    "activeDays": "સક્રિય દિવસ",
+    "slots": {
+      "morning": "સવાર",
+      "afternoon": "બપોર",
+      "evening": "સાંજ",
+      "night": "રાત"
+    },
+    "weekdaysShort": {
+      "mon": "સોમ",
+      "tue": "મંગળ",
+      "wed": "બુધ",
+      "thu": "ગુરુ",
+      "fri": "શુક્ર",
+      "sat": "શનિ",
+      "sun": "રવિ"
+    },
+    "calendarDays": {
+      "sun": "ર",
+      "mon": "સો",
+      "tue": "મં",
+      "wed": "બુ",
+      "thu": "ગુ",
+      "fri": "શુ",
+      "sat": "શ"
+    }
   }
 }

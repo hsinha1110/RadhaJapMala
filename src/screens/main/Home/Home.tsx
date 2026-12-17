@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   useColorScheme,
+  BackHandler,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +29,7 @@ import {
   subscribeMalaProgress,
 } from '@/utils/malaStorage';
 import useHomeStyles from './styles';
+import ExitDialog from '@/components/ExitDialog/ExitDialog';
 
 type LocalizedMap = {
   hi: string;
@@ -157,11 +159,36 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
   const colorScheme = useColorScheme();
   const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
-
+  const [exitVisible, setExitVisible] = useState(false);
   const [currentLang, setCurrentLang] = useState<string>(
     i18n.resolvedLanguage || i18n.language || 'hi',
   );
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        setExitVisible(true);
+        return true; // Default app exit rokein aur dialog dikhayein
+      };
 
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+
+      return () => {
+        subscription.remove();
+      };
+    }, []),
+  );
+
+  const handleCancelExit = useCallback(() => {
+    setExitVisible(false);
+  }, []);
+
+  const handleConfirmExit = useCallback(() => {
+    setExitVisible(false);
+    BackHandler.exitApp();
+  }, []);
   useEffect(() => {
     const syncLang = (lng?: string) => {
       setCurrentLang(lng || i18n.resolvedLanguage || i18n.language || 'hi');
@@ -480,6 +507,11 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             );
           })}
         </View>
+        <ExitDialog
+          visible={exitVisible}
+          onCancel={handleCancelExit}
+          onConfirmExit={handleConfirmExit}
+        />
       </ScrollView>
     </View>
   );

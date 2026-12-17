@@ -106,7 +106,7 @@ const useOnboardingStyles = (
       // Main Container
       container: {
         flex: 1,
-        backgroundColor: palette.background,
+        backgroundColor: palette.white,
       },
 
       // Onboarding Slide

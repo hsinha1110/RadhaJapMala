@@ -6,7 +6,6 @@ import React, {
 } from 'react';
 import {
     Alert,
-    Share,
     Text,
     TouchableOpacity,
     useColorScheme,
@@ -26,15 +25,24 @@ const APP_STORAGE_PREFIXES = [
     '@radhanaamjap',
 ];
 
-const BACKUP_FORMAT_VERSION = 1;
-const PACKAGE_NAME = 'com.radhanaamjap.counter';
+export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'ta' | 'gu' | 'mr';
 
-interface BackupPayload {
-    app: string;
-    version: number;
-    exportedAt: string;
-    entries: Record<string, string>;
-}
+const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
+    'hi',
+    'en',
+    'bn',
+    'ta',
+    'gu',
+    'mr',
+];
+
+const normalizeLanguage = (lng?: string): SupportedLanguage => {
+    const base = (lng || 'hi').toLowerCase().split(/[-_]/)[0];
+    if (SUPPORTED_LANGUAGES.includes(base as SupportedLanguage)) {
+        return base as SupportedLanguage;
+    }
+    return 'hi';
+};
 
 const isAppStorageKey = (key: string): boolean =>
     APP_STORAGE_PREFIXES.some(prefix => key.startsWith(prefix));
@@ -49,17 +57,26 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
     const activeTheme: ThemeType =
         controlledTheme ?? (systemScheme === 'dark' ? 'dark' : 'light');
 
-    const palette = Colors[activeTheme];
-    const language = i18n.resolvedLanguage || i18n.language || 'hi';
-    const styles = useDataBackupStyles(palette, language);
+    const palette = Colors[activeTheme] ?? Colors.light;
+
+    const currentLang = useMemo(
+        () => normalizeLanguage(i18n.resolvedLanguage || i18n.language),
+        [i18n.resolvedLanguage, i18n.language],
+    );
+
+    const styles = useDataBackupStyles(palette, currentLang);
+
+    const tr = useCallback(
+        (key: string, params?: Record<string, string | number>): string =>
+            String(t(key, { lng: currentLang, ...params })),
+        [t, currentLang],
+    );
 
     const [lastVerified, setLastVerified] = useState<string | null>(null);
-    const [lastBackupJson, setLastBackupJson] = useState<string | null>(null);
     const [isChecking, setIsChecking] = useState<boolean>(false);
-    const [isExporting, setIsExporting] = useState<boolean>(false);
-    const [isRestoring, setIsRestoring] = useState<boolean>(false);
+    const [isResetting, setIsResetting] = useState<boolean>(false);
 
-    const isBusy = isChecking || isExporting || isRestoring;
+    const isBusy = isChecking || isResetting;
 
     const getAppKeys = useCallback(async (): Promise<string[]> => {
         const allKeys = await AsyncStorage.getAllKeys();
@@ -76,201 +93,33 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
             setLastVerified(new Date().toLocaleTimeString());
 
             Alert.alert(
-                t('settings.backupVerifiedTitle', {
-                    defaultValue: 'Storage Verified',
-                }),
-                t('settings.backupVerifiedMsg', {
-                    count: appKeys.length,
-                    defaultValue: `${appKeys.length} local storage keys found on device.`,
-                }),
+                tr('settings.backupVerifiedTitle'),
+                tr('settings.backupVerifiedMsg', { count: appKeys.length }),
             );
         } catch {
-            Alert.alert(
-                t('common.error', { defaultValue: 'Error' }),
-                t('settings.backupError', {
-                    defaultValue: 'Could not verify local storage.',
-                }),
-            );
+            Alert.alert(tr('common.error'), tr('settings.backupError'));
         } finally {
             setIsChecking(false);
         }
-    }, [isBusy, getAppKeys, t]);
-
-    const handleExportBackup = useCallback(async () => {
-        if (isBusy) {
-            return;
-        }
-        setIsExporting(true);
-        try {
-            const appKeys = await getAppKeys();
-            if (appKeys.length === 0) {
-                Alert.alert(
-                    t('settings.backupEmptyTitle', {
-                        defaultValue: 'No Backup Data',
-                    }),
-                    t('settings.backupEmptyMsg', {
-                        defaultValue: 'No saved jap or settings data found to export.',
-                    }),
-                );
-                return;
-            }
-
-            const pairs = await Promise.all(
-                appKeys.map(
-                    async key => [key, await AsyncStorage.getItem(key)] as const,
-                ),
-            );
-
-            const entries: Record<string, string> = {};
-            for (const [key, value] of pairs) {
-                if (typeof value === 'string') {
-                    entries[key] = value;
-                }
-            }
-
-            const payload: BackupPayload = {
-                app: PACKAGE_NAME,
-                version: BACKUP_FORMAT_VERSION,
-                exportedAt: new Date().toISOString(),
-                entries,
-            };
-
-            const serialized = JSON.stringify(payload, null, 2);
-            setLastBackupJson(serialized);
-            setLastVerified(new Date().toLocaleTimeString());
-
-            await Share.share({
-                title: 'Radha Naam Jap Backup',
-                message: serialized,
-            });
-        } catch {
-            Alert.alert(
-                t('common.error', { defaultValue: 'Error' }),
-                t('settings.backupError', {
-                    defaultValue: 'Could not export backup data.',
-                }),
-            );
-        } finally {
-            setIsExporting(false);
-        }
-    }, [isBusy, getAppKeys, t]);
-
-    const applyRestorePayload = useCallback(
-        async (rawJson: string) => {
-            setIsRestoring(true);
-            try {
-                const parsed = JSON.parse(rawJson) as Partial<BackupPayload>;
-                const rawEntries =
-                    parsed && typeof parsed.entries === 'object' && parsed.entries !== null
-                        ? parsed.entries
-                        : (parsed as Record<string, unknown>);
-
-                const validPairs: Array<[string, string]> = [];
-                for (const [key, value] of Object.entries(rawEntries)) {
-                    if (isAppStorageKey(key) && typeof value === 'string') {
-                        validPairs.push([key, value]);
-                    }
-                }
-
-                if (validPairs.length === 0) {
-                    Alert.alert(
-                        t('common.error', { defaultValue: 'Error' }),
-                        t('settings.restoreInvalidMsg', {
-                            defaultValue: 'No valid app backup keys found in backup data.',
-                        }),
-                    );
-                    return;
-                }
-
-                await Promise.all(
-                    validPairs.map(([key, value]) =>
-                        AsyncStorage.setItem(key, value),
-                    ),
-                );
-                setLastVerified(new Date().toLocaleTimeString());
-
-                Alert.alert(
-                    t('settings.restoreDoneTitle', {
-                        defaultValue: 'Backup Restored',
-                    }),
-                    t('settings.restoreDoneMsg', {
-                        count: validPairs.length,
-                        defaultValue: `${validPairs.length} items restored to device storage.`,
-                    }),
-                );
-            } catch {
-                Alert.alert(
-                    t('common.error', { defaultValue: 'Error' }),
-                    t('settings.restoreInvalidMsg', {
-                        defaultValue: 'Invalid backup JSON format.',
-                    }),
-                );
-            } finally {
-                setIsRestoring(false);
-            }
-        },
-        [t],
-    );
-
-    const handleRestoreBackup = useCallback(() => {
-        if (isBusy) {
-            return;
-        }
-        if (!lastBackupJson) {
-            Alert.alert(
-                t('settings.restoreUnavailableTitle', {
-                    defaultValue: 'Restore Backup',
-                }),
-                t('settings.restoreUnavailableMsg', {
-                    defaultValue:
-                        'Export a backup first in this session to restore from local backup data.',
-                }),
-            );
-            return;
-        }
-
-        Alert.alert(
-            t('settings.restoreConfirmTitle', {
-                defaultValue: 'Restore Local Backup?',
-            }),
-            t('settings.restoreConfirmMsg', {
-                defaultValue:
-                    'This will overwrite current local jap progress and settings with the exported backup.',
-            }),
-            [
-                {
-                    text: t('common.cancel', { defaultValue: 'Cancel' }),
-                    style: 'cancel',
-                },
-                {
-                    text: t('settings.restoreAction', { defaultValue: 'Restore' }),
-                    onPress: () => {
-                        void applyRestorePayload(lastBackupJson);
-                    },
-                },
-            ],
-        );
-    }, [isBusy, lastBackupJson, applyRestorePayload, t]);
+    }, [isBusy, getAppKeys, tr]);
 
     const handleResetData = useCallback(() => {
         if (isBusy) {
             return;
         }
         Alert.alert(
-            t('settings.resetConfirmTitle', { defaultValue: 'Reset App Data?' }),
-            t('settings.resetConfirmMsg', {
-                defaultValue:
-                    'All local jap counts, goals, and settings stored on this device will be cleared.',
-            }),
+            tr('settings.resetConfirmTitle'),
+            tr('settings.resetConfirmMsg'),
             [
                 {
-                    text: t('common.cancel', { defaultValue: 'Cancel' }),
+                    text: tr('common.cancel'),
                     style: 'cancel',
                 },
                 {
-                    text: t('settings.resetAction', { defaultValue: 'Reset' }),
+                    text: tr('settings.resetAction'),
                     style: 'destructive',
                     onPress: async () => {
+                        setIsResetting(true);
                         try {
                             const appKeys = await getAppKeys();
                             if (appKeys.length > 0) {
@@ -279,104 +128,51 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
                                 );
                             }
                             setLastVerified(null);
-                            setLastBackupJson(null);
 
                             Alert.alert(
-                                t('settings.resetDoneTitle', {
-                                    defaultValue: 'Data Reset',
-                                }),
-                                t('settings.resetDoneMsg', {
-                                    defaultValue: 'Local app data has been reset.',
-                                }),
+                                tr('settings.resetDoneTitle'),
+                                tr('settings.resetDoneMsg'),
                             );
                         } catch {
-                            Alert.alert(
-                                t('common.error', { defaultValue: 'Error' }),
-                                t('settings.backupError', {
-                                    defaultValue: 'Could not reset local data.',
-                                }),
-                            );
+                            Alert.alert(tr('common.error'), tr('settings.backupError'));
+                        } finally {
+                            setIsResetting(false);
                         }
                     },
                 },
             ],
         );
-    }, [isBusy, getAppKeys, t]);
-
-    const exportLabel = useMemo(
-        () =>
-            t('settings.exportBackup', {
-                defaultValue: 'Export Backup',
-            }),
-        [t],
-    );
-
-    const restoreLabel = useMemo(
-        () =>
-            t('settings.restoreBackup', {
-                defaultValue: 'Restore Backup',
-            }),
-        [t],
-    );
+    }, [isBusy, getAppKeys, tr]);
 
     return (
         <View style={styles.container}>
             <AppHeader
+                key={currentLang}
                 variant="back"
-                title={t('settings.dataBackup', { defaultValue: 'Data Backup' })}
+                title={tr('settings.dataBackup')}
                 gradientKey="settings"
                 theme={activeTheme}
-                language={language}
+                language={currentLang}
                 onBackPress={() => navigation?.goBack?.()}
             />
 
             <View style={styles.content}>
                 <View style={styles.card}>
-                    <Text style={styles.title}>
-                        {t('settings.localDeviceStorage', {
-                            defaultValue: 'Local Device Storage',
-                        })}
-                    </Text>
+                    <Text style={styles.title}>{tr('settings.localDeviceStorage')}</Text>
 
-                    <Text style={styles.desc}>
-                        {t('settings.backupExplanation', {
-                            defaultValue:
-                                'Your jap progress and preferences are saved locally on this device. Export a backup before resetting or switching devices.',
-                        })}
-                    </Text>
+                    <Text style={styles.desc}>{tr('settings.backupExplanation')}</Text>
 
                     {lastVerified && (
                         <Text style={styles.verifiedText}>
-                            {t('settings.lastChecked', {
-                                defaultValue: 'Last checked:',
-                            })}{' '}
-                            {lastVerified}
+                            {tr('settings.lastChecked')} {lastVerified}
                         </Text>
                     )}
 
                     <PrimaryButton
-                        title={t('settings.checkStorage', {
-                            defaultValue: 'Check Storage',
-                        })}
+                        title={tr('settings.checkStorage')}
                         onPress={handleVerifyLocalStorage}
                         disabled={isBusy}
                         loading={isChecking}
-                        buttonStyle={styles.primaryBtn}
-                    />
-
-                    <PrimaryButton
-                        title={exportLabel}
-                        onPress={handleExportBackup}
-                        disabled={isBusy}
-                        loading={isExporting}
-                        buttonStyle={styles.primaryBtn}
-                    />
-
-                    <PrimaryButton
-                        title={restoreLabel}
-                        onPress={handleRestoreBackup}
-                        disabled={isBusy || !lastBackupJson}
-                        loading={isRestoring}
                         buttonStyle={styles.primaryBtn}
                     />
 
@@ -388,9 +184,7 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
                         accessibilityRole="button"
                     >
                         <Text style={styles.dangerBtnText}>
-                            {t('settings.resetAppData', {
-                                defaultValue: 'Reset App Data',
-                            })}
+                            {tr('settings.resetAppData')}
                         </Text>
                     </TouchableOpacity>
                 </View>

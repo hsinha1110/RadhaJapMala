@@ -173,6 +173,11 @@
     "closeModal": "बंद करें",
     "noLyrics": "आरती उपलब्ध नहीं है।"
   },
+  "diary": {
+    "newEntryTitle": "नई डायरी प्रविष्टि",
+    "notePlaceholder": "आज का भाव, जप अनुभव या संकल्प लिखें...",
+    "saveNote": "सेव करें"
+  },
   "bhaktiDiary": {
     "title": "भक्ति डायरी",
     "subtitle": "अपने आध्यात्मिक विचार और अनुभव लिखें",
@@ -218,6 +223,47 @@
       "mahayogiSub": "108 दिन दिव्य साधना शिखर"
     }
   },
+  "progress": {
+    "title": "जप आंकड़े",
+    "daily": "दैनिक",
+    "weekly": "साप्ताहिक",
+    "monthly": "मासिक",
+    "totalJap": "कुल जप",
+    "totalMalas": "कुल माला",
+    "goal": "लक्ष्य",
+    "streakDays": "दिन स्ट्रीक",
+    "bestDay": "उत्तम दिन",
+    "weeklyAnalysis": "साप्ताहिक विश्लेषण",
+    "weeklyEmpty": "इस सप्ताह अभी तक जप दर्ज नहीं हुआ है। नियमित अभ्यास शुरू करें।",
+    "weeklySummary": "इस सप्ताह कुल {{total}} जप हुए। {{day}} को सबसे अधिक ({{topCount}} जप) दर्ज हुए।",
+    "dailyAvg": "दैनिक औसत",
+    "totalDays": "कुल दिन",
+    "activeDays": "सक्रिय दिन",
+    "slots": {
+      "morning": "सुबह",
+      "afternoon": "दोप",
+      "evening": "शाम",
+      "night": "रात"
+    },
+    "weekdaysShort": {
+      "mon": "सोम",
+      "tue": "मंगल",
+      "wed": "बुध",
+      "thu": "गुरु",
+      "fri": "शुक्र",
+      "sat": "शनि",
+      "sun": "रवि"
+    },
+    "calendarDays": {
+      "sun": "र",
+      "mon": "सो",
+      "tue": "मं",
+      "wed": "बु",
+      "thu": "गु",
+      "fri": "शु",
+      "sat": "श"
+    }
+  },
   "dataBackup": {
     "title": "डेटा बैकअप",
     "subtitle": "अपना जप और डायरी डेटा सुरक्षित रखें",
@@ -230,6 +276,12 @@
     "backupSuccessMessage": "डेटा सफलतापूर्वक सहेजा गया है।",
     "restoreSuccessTitle": "डेटा पुनर्स्थापित",
     "restoreSuccessMessage": "बैकअप डेटा सफलतापूर्वक लोड हो गया है।"
+  },
+  "exitDialog": {
+    "title": "ऐप से बाहर निकलें?",
+    "message": "क्या आप वाकई Radha Naam Jap Counter से बाहर जाना चाहते हैं?",
+    "cancel": "यहीं रहें",
+    "confirm": "बाहर जाएं"
   },
   "privacyPolicy": {
     "title": "गोपनीयता नीति",

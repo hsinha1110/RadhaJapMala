@@ -188,7 +188,7 @@ const BottomStack: React.FC = () => {
                     },
                 }}
             />
-            
+
         </Tab.Navigator>
     );
 };

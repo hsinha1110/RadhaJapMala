@@ -81,6 +81,12 @@ export const useBhaktiDiaryStyles = (
         paddingTop: verticalScale(8),
         paddingBottom: verticalScale(96),
       },
+      emptyScrollContent: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        paddingHorizontal: scale(16),
+        paddingBottom: verticalScale(96),
+      },
       entryCard: {
         marginTop: verticalScale(12),
         backgroundColor: palette.surface ?? palette.gray50,
@@ -147,7 +153,6 @@ export const useBhaktiDiaryStyles = (
         includeFontPadding: false,
       },
       emptyCard: {
-        marginTop: verticalScale(16),
         backgroundColor: palette.surface ?? palette.gray50,
         borderWidth: 1.2,
         borderColor: palette.cardBorder ?? palette.secondary,
@@ -155,6 +160,8 @@ export const useBhaktiDiaryStyles = (
         paddingVertical: verticalScale(20),
         paddingHorizontal: scale(16),
         alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
       },
       emptyTitle: {
         fontFamily: semiBoldFont,

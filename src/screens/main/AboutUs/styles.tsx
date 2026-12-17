@@ -68,7 +68,7 @@ export const useAboutUsStyles = (
     return StyleSheet.create({
       container: {
         flex: 1,
-        backgroundColor: palette.background,
+        backgroundColor: palette.white,
       },
 
       content: {

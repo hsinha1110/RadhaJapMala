@@ -26,6 +26,23 @@ const AUTO_JAP_INTERVAL_MS = 1200;
 const BEADS_PER_MALA = 108;
 const SOUND_VIBRATION_SETTINGS_KEY = '@radha_naam_jap_sound_vibration_v2';
 const GOAL_STORAGE_KEY = '@radha_naam_jap_daily_goal_v1';
+const DAILY_HISTORY_STORAGE_KEY = '@radha_jap_mala:daily_history';
+
+type TimeSlotKey = 'morning' | 'afternoon' | 'evening' | 'night';
+
+interface TimeSlots {
+    morning: number;
+    afternoon: number;
+    evening: number;
+    night: number;
+}
+
+interface DailyHistoryEntry {
+    count: number;
+    slots: TimeSlots;
+}
+
+type DailyHistoryMap = Record<string, DailyHistoryEntry>;
 
 interface SoundVibrationPrefs {
     ttsEnabled?: boolean;
@@ -53,6 +70,83 @@ const parseGoalNumber = (raw: string | null): number | null => {
     }
     const parsed = Number(raw);
     return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : null;
+};
+
+const getTodayDateKey = (date = new Date()): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+const getCurrentTimeSlot = (date = new Date()): TimeSlotKey => {
+    const hour = date.getHours();
+    if (hour >= 4 && hour < 12) {
+        return 'morning';
+    }
+    if (hour >= 12 && hour < 16) {
+        return 'afternoon';
+    }
+    if (hour >= 16 && hour < 21) {
+        return 'evening';
+    }
+    return 'night';
+};
+
+const normalizeHistoryEntry = (rawEntry: unknown): DailyHistoryEntry => {
+    if (typeof rawEntry === 'number') {
+        const safeCount = Math.max(0, Math.floor(Number(rawEntry) || 0));
+        return {
+            count: safeCount,
+            slots: { morning: safeCount, afternoon: 0, evening: 0, night: 0 },
+        };
+    }
+
+    if (rawEntry && typeof rawEntry === 'object') {
+        const obj = rawEntry as Partial<DailyHistoryEntry>;
+        return {
+            count: Math.max(0, Math.floor(Number(obj.count) || 0)),
+            slots: {
+                morning: Math.max(0, Math.floor(Number(obj.slots?.morning) || 0)),
+                afternoon: Math.max(0, Math.floor(Number(obj.slots?.afternoon) || 0)),
+                evening: Math.max(0, Math.floor(Number(obj.slots?.evening) || 0)),
+                night: Math.max(0, Math.floor(Number(obj.slots?.night) || 0)),
+            },
+        };
+    }
+
+    return {
+        count: 0,
+        slots: { morning: 0, afternoon: 0, evening: 0, night: 0 },
+    };
+};
+
+const recordJapToDailyHistory = async (delta: number): Promise<void> => {
+    if (delta === 0) {
+        return;
+    }
+    try {
+        const key = getTodayDateKey();
+        const slot = getCurrentTimeSlot();
+        const raw = await AsyncStorage.getItem(DAILY_HISTORY_STORAGE_KEY);
+        const parsed: DailyHistoryMap = raw ? JSON.parse(raw) : {};
+        const current = normalizeHistoryEntry(parsed[key]);
+
+        const nextCount = Math.max(0, current.count + delta);
+        const nextSlotCount = Math.max(0, current.slots[slot] + delta);
+
+        parsed[key] = {
+            count: nextCount,
+            slots: {
+                ...current.slots,
+                [slot]: nextSlotCount,
+            },
+        };
+
+        await AsyncStorage.setItem(DAILY_HISTORY_STORAGE_KEY, JSON.stringify(parsed));
+    } catch {
+        // Ignore daily history storage errors
+    }
 };
 
 export const useJapCounterLogic = (palette: AppColors, language: string) => {
@@ -464,12 +558,16 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
             setTotalMalas(nextMalas);
         }
 
+        void recordJapToDailyHistory(1);
         triggerFloating();
         emitStepFeedback(true);
     }, [triggerFloating, emitStepFeedback]);
 
     const handleDecrement = useCallback(() => {
         const prevCount = latestCountsRef.current.count;
+        if (prevCount <= 0) {
+            return;
+        }
         const nextCount = Math.max(0, prevCount - 1);
         const nextRounds = Math.floor(nextCount / BEADS_PER_MALA);
 
@@ -478,9 +576,11 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
 
         setCount(nextCount);
         setCompletedRounds(nextRounds);
+        void recordJapToDailyHistory(-1);
     }, []);
 
     const handleReset = useCallback(() => {
+        const prevCount = latestCountsRef.current.count;
         setIsAutoRunning(false);
         latestCountsRef.current = {
             ...latestCountsRef.current,
@@ -493,6 +593,10 @@ export const useJapCounterLogic = (palette: AppColors, language: string) => {
         setTotalMalas(0);
         floatAnim.setValue(0);
         stopAllFeedback();
+
+        if (prevCount > 0) {
+            void recordJapToDailyHistory(-prevCount);
+        }
     }, [floatAnim, stopAllFeedback]);
 
     const handleSelectMode = useCallback(

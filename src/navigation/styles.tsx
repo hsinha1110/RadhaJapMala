@@ -57,14 +57,7 @@ export const useBottomTabStyles = (
         const semiBoldFont = getSemiBoldFont(baseLang);
 
         return StyleSheet.create({
-            tabBar: {
-                height: verticalScale(66) + bottomInset,
-                paddingBottom: Math.max(bottomInset, verticalScale(4)),
-                paddingTop: verticalScale(25),
-                backgroundColor: palette.transparent,
-                borderTopWidth: 0,
-                elevation: 0,
-            },
+
 
             gradientContainer: {
                 position: 'absolute',
@@ -83,39 +76,49 @@ export const useBottomTabStyles = (
             gradientFill: {
                 flex: 1,
             },
-
+            tabBar: {
+                height: verticalScale(50) + bottomInset,
+                paddingBottom: Math.max(bottomInset, verticalScale(3)),
+                paddingTop: verticalScale(15),
+                backgroundColor: palette.transparent,
+                borderTopWidth: 0,
+                elevation: 0,
+            },
             tabItemBox: {
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingHorizontal: scale(8),
-                paddingVertical: verticalScale(4),
+                paddingVertical: verticalScale(2),
                 borderRadius: moderateScale(12),
                 minWidth: scale(58),
             },
 
             tabItemBoxActive: {
-                minHeight: verticalScale(48),
-                minWidth: scale(64),
+                minHeight: verticalScale(40),
+                minWidth: scale(62),
                 paddingHorizontal: scale(10),
-                paddingVertical: verticalScale(6),
+                paddingVertical: verticalScale(3),
                 backgroundColor: palette.headerGradEnd,
                 borderWidth: 1,
                 borderColor: palette.secondary,
             },
 
             tabLabel: {
-                marginTop: verticalScale(2),
+                marginTop: verticalScale(5),
                 fontFamily: regularFont,
                 fontSize: moderateScale(isIndic ? 10 : 9.5),
-                lineHeight: moderateScale(isIndic ? 13 : 12.5),
+                lineHeight: moderateScale(isIndic ? 12.5 : 12),
                 color: palette.headerSubtitleText,
                 textAlign: 'center',
+                includeFontPadding: false,
             },
 
             tabLabelActive: {
                 fontFamily: semiBoldFont,
                 color: palette.goldWaveStart,
             },
+
+
         });
     }, [palette, language, bottomInset]);
 };

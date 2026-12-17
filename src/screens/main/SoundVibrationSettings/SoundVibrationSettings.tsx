@@ -147,16 +147,7 @@ const SoundVibrationSettings: React.FC<SettingsScreenProps> = ({
                 title: t('settings.malaVibration'),
                 subtitle: t('settings.malaVibDesc'),
             },
-            {
-                key: 'morningReminder',
-                title: t('settings.morningReminder'),
-                subtitle: t('settings.morningDesc'),
-            },
-            {
-                key: 'eveningReminder',
-                title: t('settings.eveningReminder'),
-                subtitle: t('settings.eveningDesc'),
-            },
+
         ],
         [t, language],
     );
@@ -187,7 +178,7 @@ const SoundVibrationSettings: React.FC<SettingsScreenProps> = ({
                                 style={[
                                     styles.row,
                                     index < rows.length - 1 &&
-                                        styles.rowDivider,
+                                    styles.rowDivider,
                                 ]}
                             >
                                 <View style={styles.textCol}>

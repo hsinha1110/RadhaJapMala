@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import {
     KeyboardAvoidingView,
     Modal,
@@ -13,6 +13,25 @@ import { useTranslation } from 'react-i18next';
 
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
 import { AppColors } from '@/styles/colors';
+
+export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'mr' | 'gu' | 'ta';
+
+export const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
+    'hi',
+    'en',
+    'bn',
+    'mr',
+    'gu',
+    'ta',
+];
+
+export const normalizeLanguage = (lang?: string): SupportedLanguage => {
+    const base = (lang || 'hi').toLowerCase().split(/[-_]/)[0];
+    if (SUPPORTED_LANGUAGES.includes(base as SupportedLanguage)) {
+        return base as SupportedLanguage;
+    }
+    return 'hi';
+};
 
 interface DiaryEntryModalStyles {
     modalBackdrop: any;
@@ -32,6 +51,7 @@ interface DiaryEntryModalProps {
     isSaving: boolean;
     palette: AppColors;
     styles: DiaryEntryModalStyles;
+    language?: string;
     onChangeNote: (text: string) => void;
     onClose: () => void;
     onSave: () => void;
@@ -43,11 +63,23 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
     isSaving,
     palette,
     styles,
+    language,
     onChangeNote,
     onClose,
     onSave,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+
+    const currentLang = useMemo(
+        () => normalizeLanguage(language || i18n.language),
+        [language, i18n.language],
+    );
+
+    const tr = useCallback(
+        (key: string, defaultValue: string): string =>
+            String(t(key, { lng: currentLang, defaultValue })),
+        [t, currentLang],
+    );
 
     const handleRequestClose = useCallback(() => {
         if (!isSaving) {
@@ -85,17 +117,16 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
                         <TouchableWithoutFeedback onPress={() => undefined}>
                             <View style={styles.modalCard}>
                                 <Text style={styles.modalTitle}>
-                                    {t('diary.newEntryTitle', {
-                                        defaultValue: 'नई डायरी प्रविष्टि',
-                                    })}
+                                    {tr('diary.newEntryTitle', 'नई डायरी प्रविष्टि')}
                                 </Text>
 
                                 <TextInput
                                     value={noteInput}
                                     onChangeText={onChangeNote}
-                                    placeholder={t('diary.notePlaceholder', {
-                                        defaultValue: 'आज का भाव, जप अनुभव या संकल्प लिखें...',
-                                    })}
+                                    placeholder={tr(
+                                        'diary.notePlaceholder',
+                                        'आज का भाव, जप अनुभव या संकल्प लिखें...',
+                                    )}
                                     placeholderTextColor={palette.gray600}
                                     multiline
                                     editable={!isSaving}
@@ -110,13 +141,13 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
                                         accessibilityRole="button"
                                     >
                                         <Text style={styles.cancelText}>
-                                            {t('common.cancel', { defaultValue: 'रद्द करें' })}
+                                            {tr('common.cancel', 'रद्द करें')}
                                         </Text>
                                     </TouchableOpacity>
 
                                     <View style={styles.saveBtnWrap}>
                                         <PrimaryButton
-                                            title={t('diary.saveNote', { defaultValue: 'सेव करें' })}
+                                            title={tr('diary.saveNote', 'सेव करें')}
                                             onPress={handleSavePress}
                                             disabled={!noteInput.trim() || isSaving}
                                             loading={isSaving}

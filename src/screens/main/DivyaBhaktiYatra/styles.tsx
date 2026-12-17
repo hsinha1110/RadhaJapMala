@@ -103,7 +103,7 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
     return StyleSheet.create({
         screen: {
             flex: 1,
-            backgroundColor: palette.background,
+            backgroundColor: palette.white,
         },
         scroll: {
             flex: 1,

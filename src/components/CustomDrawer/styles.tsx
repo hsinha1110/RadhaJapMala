@@ -14,7 +14,7 @@ const useDrawerStyles = (palette: AppColors) => {
             StyleSheet.create({
                 safeArea: {
                     flex: 1,
-                    backgroundColor: palette.white,
+                    backgroundColor: palette.red,
                 },
 
                 // Header

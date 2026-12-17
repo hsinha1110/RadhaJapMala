@@ -448,3 +448,53 @@ export interface AartiItem {
   lyrics: LocalizedString;
 }
 
+
+export type TabType = 'daily' | 'weekly' | 'monthly';
+export type SlotKey = keyof TimeSlots;
+
+export type ProgressIconName =
+  | 'malas'
+  | 'goal'
+  | 'streak'
+  | 'bestDay'
+  | 'totalJap'
+  | 'dailyAvg'
+  | 'totalDays'
+  | 'activeDays';
+
+export interface TimeSlots {
+  morning: number;
+  afternoon: number;
+  evening: number;
+  night: number;
+}
+
+export interface DailyRecord {
+  count: number;
+  slots: TimeSlots;
+  updatedAt?: string;
+}
+
+export type HistoryMap = Record<string, DailyRecord>;
+
+export interface BarItem {
+  label: string;
+  value: number;
+}
+
+export const HISTORY_STORAGE_KEY = '@radha_jap_mala:daily_history';
+export const LEGACY_HISTORY_KEYS = [
+  '@radha_naam_jap_daily_history_v1',
+  '@radhanaamjap/daily_history_v1',
+];
+export const GOAL_STORAGE_KEYS = [
+  '@radha_naam_jap_daily_goal_v1',
+  '@radha_jap_mala:daily_goal',
+];
+
+export const EMPTY_SLOTS: TimeSlots = {
+  morning: 0,
+  afternoon: 0,
+  evening: 0,
+  night: 0,
+};

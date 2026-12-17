@@ -179,7 +179,7 @@ export const DRAWER_MENU_OPTIONS: ReadonlyArray<DrawerMenuOption> = [
   {
     key: 'jaapStreak',
     routeName: 'DivyaBhaktiYatra',
-    labelKey: 'drawer.DivyaBhaktiYatra',
+    labelKey: 'drawer.jaapStreak',
     fallbackLabel: 'जप स्ट्रीक',
   },
   {
