@@ -1,12 +1,16 @@
 
 import { useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
 
 import { Colors } from '@/styles/colors';
 
 const useAppStyles = () => {
+  const colorScheme = useColorScheme();
+
+  const theme = colorScheme === 'dark' ? 'dark' : 'light';
+
   return useMemo(() => {
-    const palette = Colors.light;
+    const palette = Colors[theme];
 
     return StyleSheet.create({
       container: {
@@ -20,7 +24,7 @@ const useAppStyles = () => {
         color: palette.primary,
       },
     });
-  }, []);
+  }, [theme]);
 };
 
 export default useAppStyles;

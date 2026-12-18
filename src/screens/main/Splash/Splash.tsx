@@ -1,4 +1,5 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+
+import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -12,16 +13,28 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
-import { SplashNavigationProp, SplashProps, SupportedLang } from '@/navigation/types';
+import {
+  SplashNavigationProp,
+  SplashProps,
+  SupportedLang,
+} from '@/navigation/types';
+
 import { ThemeType } from '@/styles/colors';
 import useRTLStyles from './styles';
-import { normalizeLanguage, ONBOARDING_KEY, SPLASH_MIN_DURATION } from '@/constants/data';
+
+import {
+  normalizeLanguage,
+  ONBOARDING_KEY,
+  SPLASH_MIN_DURATION,
+} from '@/constants/data';
+
 import { LANGUAGE_STORAGE_KEY } from '@/utils/languageStorage';
 import { ICONS } from '@/assets/icons';
 
 const Splash: React.FC<SplashProps> = ({ onFinish }) => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<SplashNavigationProp>();
+
   const colorScheme = useColorScheme();
   const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
   const isRTL = I18nManager.isRTL;
@@ -35,28 +48,26 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
   const translateX = useRef(new Animated.Value(-50)).current;
   const hasNavigatedRef = useRef(false);
 
-  const loaderAnimatedStyle = useMemo(
-    () => [
-      styles.loaderBar,
-      {
-        transform: [{ translateX }],
-      },
-    ],
-    [styles.loaderBar, translateX],
-  );
-
+  // Listen for language changes
   useEffect(() => {
-    const handleLangChange = (lng?: string) => {
-      const next = normalizeLanguage(lng || i18n.resolvedLanguage || i18n.language);
-      setActiveLanguage(prev => (prev === next ? prev : next));
+    const handleLanguageChange = (lng?: string) => {
+      const nextLanguage = normalizeLanguage(
+        lng || i18n.resolvedLanguage || i18n.language,
+      );
+
+      setActiveLanguage(previous =>
+        previous === nextLanguage ? previous : nextLanguage,
+      );
     };
 
-    i18n.on('languageChanged', handleLangChange);
+    i18n.on('languageChanged', handleLanguageChange);
+
     return () => {
-      i18n.off('languageChanged', handleLangChange);
+      i18n.off('languageChanged', handleLanguageChange);
     };
   }, [i18n]);
 
+  // Native-driven loader animation
   useEffect(() => {
     const animation = Animated.loop(
       Animated.timing(translateX, {
@@ -68,75 +79,86 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
     );
 
     animation.start();
+
     return () => {
       animation.stop();
     };
   }, [translateX]);
 
+  // Initialize language and onboarding
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let isMounted = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
     const startTime = Date.now();
 
     const navigateNext = (target: 'MainStack' | 'Onboarding') => {
       if (!isMounted || hasNavigatedRef.current) {
         return;
       }
+
       hasNavigatedRef.current = true;
 
       if (onFinish) {
         onFinish();
-        return;
+      } else {
+        navigation.replace(target);
       }
-
-      navigation.replace(target);
     };
 
-    const initSplash = async () => {
+    const initializeSplash = async () => {
+      let onboardingCompleted: string | null = null;
+
       try {
-        const [savedLang, onboardingCompleted] = await Promise.all([
-          AsyncStorage.getItem(LANGUAGE_STORAGE_KEY).catch(() => null),
-          AsyncStorage.getItem(ONBOARDING_KEY).catch(() => null),
+        const [savedLanguage, onboardingStatus] = await Promise.all([
+          AsyncStorage.getItem(LANGUAGE_STORAGE_KEY),
+          AsyncStorage.getItem(ONBOARDING_KEY),
         ]);
 
-        const resolvedLang = normalizeLanguage(
-          savedLang || i18n.resolvedLanguage || i18n.language,
+        onboardingCompleted = onboardingStatus;
+
+        if (!isMounted) {
+          return;
+        }
+
+        const resolvedLanguage = normalizeLanguage(
+          savedLanguage || i18n.resolvedLanguage || i18n.language,
         );
 
-        if (i18n.language !== resolvedLang) {
-          try {
-            await i18n.changeLanguage(resolvedLang);
-          } catch {
-            // Keep existing i18n instance language if change fails
-          }
+        if (i18n.language !== resolvedLanguage) {
+          await i18n.changeLanguage(resolvedLanguage);
         }
 
         if (!isMounted) {
           return;
         }
 
-        setActiveLanguage(prev => (prev === resolvedLang ? prev : resolvedLang));
-
-        const elapsed = Date.now() - startTime;
-        const remainingDelay = Math.max(0, SPLASH_MIN_DURATION - elapsed);
-
-        timer = setTimeout(() => {
-          navigateNext(
-            onboardingCompleted === 'true' ? 'MainStack' : 'Onboarding',
-          );
-        }, remainingDelay);
+        setActiveLanguage(resolvedLanguage);
       } catch (error) {
         if (__DEV__) {
-          console.warn('Splash navigation error:', error);
+          console.warn('Splash initialization error:', error);
         }
-        navigateNext('Onboarding');
       }
+
+      if (!isMounted) {
+        return;
+      }
+
+      const elapsed = Date.now() - startTime;
+      const remainingDelay = Math.max(0, SPLASH_MIN_DURATION - elapsed);
+
+      timer = setTimeout(() => {
+        navigateNext(
+          onboardingCompleted === 'true' ? 'MainStack' : 'Onboarding',
+        );
+      }, remainingDelay);
     };
 
-    void initSplash();
+    void initializeSplash();
 
     return () => {
       isMounted = false;
+
       if (timer) {
         clearTimeout(timer);
       }
@@ -158,9 +180,13 @@ const Splash: React.FC<SplashProps> = ({ onFinish }) => {
       ) : null}
 
       <View style={styles.loaderTrack}>
-        <Animated.View style={loaderAnimatedStyle} />
+        <Animated.View
+          style={[
+            styles.loaderBar,
+            { transform: [{ translateX }] },
+          ]}
+        />
       </View>
-
       <Text style={styles.title}>{titleText}</Text>
       <Text style={styles.subtitle}>{subtitleText}</Text>
     </View>

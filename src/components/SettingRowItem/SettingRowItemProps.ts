@@ -1,20 +1,29 @@
-import { SettingRowKey } from "@/navigation/types";
+
+import type {
+    StyleProp,
+    ViewStyle,
+    TextStyle,
+} from 'react-native';
+
+import type { SettingRowKey } from '@/navigation/types';
+
+export interface SettingRowItemStyles {
+    readonly row: StyleProp<ViewStyle>;
+    readonly rowLeft: StyleProp<ViewStyle>;
+    readonly iconBox: StyleProp<ViewStyle>;
+    readonly rowTitle: StyleProp<TextStyle>;
+    readonly rowRight: StyleProp<ViewStyle>;
+    readonly rowValue: StyleProp<TextStyle>;
+    readonly divider: StyleProp<ViewStyle>;
+}
 
 export interface SettingRowItemProps {
-    rowKey: SettingRowKey;
-    title: string;
-    value?: string;
-    showDivider?: boolean;
-    iconColor: string;
-    chevronColor: string;
-    onPress: () => void;
-    styles: {
-        row: any;
-        rowLeft: any;
-        iconBox: any;
-        rowTitle: any;
-        rowRight: any;
-        rowValue: any;
-        divider: any;
-    };
+    readonly rowKey: SettingRowKey;
+    readonly title: string;
+    readonly value?: string;
+    readonly showDivider?: boolean;
+    readonly iconColor: string;
+    readonly chevronColor: string;
+    readonly onPress: () => void;
+    readonly styles: SettingRowItemStyles;
 }

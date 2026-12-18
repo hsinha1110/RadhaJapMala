@@ -1,14 +1,16 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Colors, ThemeType } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
-import { moderateScale, scale, verticalScale } from '@/styles/scaling';
+import {
+    moderateScale,
+    scale,
+    verticalScale,
+} from '@/styles/scaling';
 
 type SupportedLang = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
-
-const INDIC_LANGS = new Set<SupportedLang>(['hi', 'mr', 'gu', 'bn', 'ta']);
-const DARK_THEMES = new Set<ThemeType>(['dark', 'purple']);
 
 interface FontPair {
     regular: string;
@@ -20,13 +22,13 @@ const FONT_MAP: Record<SupportedLang, FontPair> = {
         regular: FontFamily.NotoSansDevanagariRegular,
         semiBold: FontFamily.NotoSansDevanagariSemiBold,
     },
+    en: {
+        regular: FontFamily.InterRegular,
+        semiBold: FontFamily.InterSemiBold,
+    },
     mr: {
         regular: FontFamily.NotoSansDevanagariRegular,
         semiBold: FontFamily.NotoSansDevanagariSemiBold,
-    },
-    ta: {
-        regular: FontFamily.NotoSansTamilRegular,
-        semiBold: FontFamily.NotoSansTamilSemiBold,
     },
     gu: {
         regular: FontFamily.NotoSansGujaratiRegular,
@@ -36,33 +38,51 @@ const FONT_MAP: Record<SupportedLang, FontPair> = {
         regular: FontFamily.NotoSansBengaliRegular,
         semiBold: FontFamily.NotoSansBengaliSemiBold,
     },
-    en: {
-        regular: FontFamily.InterRegular,
-        semiBold: FontFamily.InterSemiBold,
+    ta: {
+        regular: FontFamily.NotoSansTamilRegular,
+        semiBold: FontFamily.NotoSansTamilSemiBold,
     },
 };
 
-const normalizeLang = (lang?: string): SupportedLang => {
-    const base = (lang || 'hi').split(/[-_]/)[0].toLowerCase() as SupportedLang;
-    return FONT_MAP[base] ? base : 'hi';
-};
+const INDIC_LANGS = new Set<SupportedLang>([
+    'hi',
+    'mr',
+    'gu',
+    'bn',
+    'ta',
+]);
+
+const DARK_THEMES = new Set<ThemeType>(['dark', 'purple']);
 
 const ROW_RADIUS = moderateScale(14);
 const BTN_RADIUS = moderateScale(12);
 const BADGE_RADIUS = moderateScale(8);
+
+const normalizeLang = (language?: string): SupportedLang => {
+    const base = (language || 'hi')
+        .split(/[-_]/)[0]
+        .toLowerCase();
+
+    return Object.prototype.hasOwnProperty.call(FONT_MAP, base)
+        ? (base as SupportedLang)
+        : 'hi';
+};
 
 export const useMilestoneRowStyles = (
     theme: ThemeType = 'light',
     language: string = 'hi',
 ) => {
     const langCode = normalizeLang(language);
-    const isIndic = INDIC_LANGS.has(langCode);
 
     return useMemo(() => {
         const palette = Colors[theme] ?? Colors.light;
         const isDark = DARK_THEMES.has(theme);
-        const fonts = FONT_MAP[langCode] ?? FONT_MAP.hi;
-        const accentColor = isDark ? palette.secondary : palette.primary;
+        const isIndic = INDIC_LANGS.has(langCode);
+
+        const fonts = FONT_MAP[langCode];
+        const accentColor = isDark
+            ? palette.secondary
+            : palette.primary;
 
         return StyleSheet.create({
             milestoneRow: {
@@ -76,19 +96,23 @@ export const useMilestoneRowStyles = (
                 paddingVertical: verticalScale(12),
                 gap: scale(10),
             },
+
             milestoneRowUnlocked: {
                 borderColor: palette.primary,
             },
+
             milestoneIconWrap: {
                 width: moderateScale(28),
                 alignItems: 'center',
                 justifyContent: 'center',
             },
+
             milestoneInfo: {
                 flex: 1,
                 minWidth: 0,
                 gap: verticalScale(2),
             },
+
             milestoneTitle: {
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(isIndic ? 14.5 : 14),
@@ -96,6 +120,7 @@ export const useMilestoneRowStyles = (
                 color: palette.text,
                 includeFontPadding: false,
             },
+
             milestoneSub: {
                 fontFamily: fonts.regular,
                 fontSize: moderateScale(isIndic ? 12.5 : 12),
@@ -103,6 +128,7 @@ export const useMilestoneRowStyles = (
                 color: palette.textSecondary,
                 includeFontPadding: false,
             },
+
             milestoneBadge: {
                 backgroundColor: palette.surface,
                 borderRadius: BADGE_RADIUS,
@@ -111,9 +137,11 @@ export const useMilestoneRowStyles = (
                 paddingHorizontal: scale(8),
                 paddingVertical: verticalScale(4),
             },
+
             milestoneBadgeNoShrink: {
                 flexShrink: 0,
             },
+
             milestoneBadgeText: {
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(isIndic ? 12 : 11.5),
@@ -121,6 +149,7 @@ export const useMilestoneRowStyles = (
                 color: accentColor,
                 includeFontPadding: false,
             },
+
             repairBtn: {
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -131,6 +160,7 @@ export const useMilestoneRowStyles = (
                 borderRadius: BTN_RADIUS,
                 gap: scale(6),
             },
+
             repairBtnText: {
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(isIndic ? 13 : 12.5),
@@ -138,16 +168,18 @@ export const useMilestoneRowStyles = (
                 color: palette.white,
                 includeFontPadding: false,
             },
+
             milestoneBtnNoShrink: {
                 flexShrink: 0,
                 paddingHorizontal: scale(10),
                 paddingVertical: verticalScale(7),
             },
+
             actionDisabled: {
                 opacity: 0.45,
             },
         });
-    }, [theme, langCode, isIndic]);
+    }, [theme, langCode]);
 };
 
 export default useMilestoneRowStyles;

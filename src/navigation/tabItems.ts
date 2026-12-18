@@ -1,11 +1,12 @@
-import { TabMenuItem } from '@/navigation/types';
+import type { TabMenuItem } from '@/navigation/types';
+
 import Home from '@/screens/main/Home/Home';
 import Mantra from '@/screens/main/Mantra/Mantra';
 import Aartiyaan from '@/screens/main/Aartiyaan/Aartiyaan';
 import BhaktiDiary from '@/screens/main/BhaktiDiary/BhaktiDiary';
 import Settings from '@/screens/main/Settings/Settings';
 
-export const TAB_ITEMS: ReadonlyArray<TabMenuItem> = [
+export const TAB_ITEMS = [
     {
         name: 'HomeTab',
         icon: 'home',
@@ -41,4 +42,4 @@ export const TAB_ITEMS: ReadonlyArray<TabMenuItem> = [
         fallbackLabel: 'सेटिंग्स',
         component: Settings,
     },
-];
+] as const satisfies ReadonlyArray<TabMenuItem>;

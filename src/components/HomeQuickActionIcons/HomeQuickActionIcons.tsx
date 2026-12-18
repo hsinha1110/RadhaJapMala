@@ -1,14 +1,31 @@
 import React, { memo, useMemo } from 'react';
-import Svg, { Circle, Path, G } from 'react-native-svg';
-import { Colors } from '@/styles/colors';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
-import { HomeQuickActionIconProps, JapDot } from '@/components/HomeQuickActionIcons/HomeQuickActionIconsProps';
+import {
+    CanonicalQuickActionIconKey,
+    HomeQuickActionIconKey,
+    HomeQuickActionIconProps,
+    JapDot,
+} from '@/components/HomeQuickActionIcons/HomeQuickActionIconsProps';
 
 const SVG_VIEW_BOX = '0 0 24 24';
 const DEFAULT_SIZE = 40;
 const JAP_DOT_COUNT = 8;
 const JAP_CENTER = 12;
 const JAP_RADIUS = 8;
+const MAX_SVG_CACHE_ENTRIES = 48;
+
+const ICON_KEY_MAP: Record<HomeQuickActionIconKey, CanonicalQuickActionIconKey> = {
+    jap: 'jap',
+    japCounter: 'jap',
+    mala: 'mala',
+    malaMode: 'mala',
+    mantra: 'mantra',
+    aarti: 'aarti',
+    diary: 'diary',
+    bhaktiDiary: 'diary',
+};
 
 const JAP_DOTS: ReadonlyArray<JapDot> = Array.from(
     { length: JAP_DOT_COUNT },
@@ -21,31 +38,17 @@ const JAP_DOTS: ReadonlyArray<JapDot> = Array.from(
     },
 );
 
-const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
-    name,
-    theme = 'light',
-    color,
-    size = DEFAULT_SIZE,
-}) => {
-    const palette = useMemo(
-        () => Colors[theme] ?? Colors.light,
-        [theme],
-    );
+const SVG_CACHE = new Map<string, React.ReactElement>();
 
-    const iconSize = useMemo(() => moderateScale(size), [size]);
-    const strokeColor = color ?? palette.headerBadgeIcon;
-
-    switch (name) {
+const buildIconContent = (
+    key: CanonicalQuickActionIconKey,
+    palette: AppColors,
+    strokeColor: string,
+): React.ReactElement | null => {
+    switch (key) {
         case 'jap':
-        case 'japCounter':
             return (
-                <Svg
-                    width={iconSize}
-                    height={iconSize}
-                    viewBox={SVG_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
+                <>
                     <Circle
                         cx={JAP_CENTER}
                         cy={JAP_CENTER}
@@ -53,28 +56,21 @@ const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
                         stroke={strokeColor}
                         strokeWidth={1.75}
                     />
-                    {JAP_DOTS.map((b, i) => (
+                    {JAP_DOTS.map((dot, idx) => (
                         <Circle
-                            key={i}
-                            cx={b.x}
-                            cy={b.y}
-                            r={i === 0 ? 2.5 : 1.85}
-                            fill={i === 0 ? palette.primary : strokeColor}
+                            key={`jap-dot-${idx}`}
+                            cx={dot.x}
+                            cy={dot.y}
+                            r={idx === 0 ? 2.5 : 1.85}
+                            fill={idx === 0 ? palette.primary : strokeColor}
                         />
                     ))}
-                </Svg>
+                </>
             );
 
         case 'mala':
-        case 'malaMode':
             return (
-                <Svg
-                    width={iconSize}
-                    height={iconSize}
-                    viewBox={SVG_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
+                <>
                     <Circle
                         cx="12"
                         cy="12.5"
@@ -98,18 +94,12 @@ const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
                         strokeWidth={1.85}
                         strokeLinecap="round"
                     />
-                </Svg>
+                </>
             );
 
         case 'mantra':
             return (
-                <Svg
-                    width={iconSize}
-                    height={iconSize}
-                    viewBox={SVG_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
+                <>
                     <Circle
                         cx="12"
                         cy="12"
@@ -126,18 +116,12 @@ const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
                         strokeLinejoin="round"
                     />
                     <Circle cx="15.8" cy="8.2" r="1.25" fill={palette.primary} />
-                </Svg>
+                </>
             );
 
         case 'aarti':
             return (
-                <Svg
-                    width={iconSize}
-                    height={iconSize}
-                    viewBox={SVG_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
+                <>
                     <Path
                         d="M12 4.5C10.4 6.6 9.8 8.2 10.6 9.8C11.1 10.8 12.5 11.2 13.4 10.4C14.3 9.6 14.1 7.6 12 4.5Z"
                         fill={palette.primary}
@@ -155,45 +139,36 @@ const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
                         strokeWidth={1.85}
                         strokeLinecap="round"
                     />
-                </Svg>
+                </>
             );
 
         case 'diary':
-        case 'bhaktiDiary':
             return (
-                <Svg
-                    width={iconSize}
-                    height={iconSize}
-                    viewBox={SVG_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
-                    <G>
-                        <Path
-                            d="M6.5 4.5H17.5C18.3 4.5 19 5.2 19 6V18C19 18.8 18.3 19.5 17.5 19.5H6.5C5.7 19.5 5 18.8 5 18V6C5 5.2 5.7 4.5 6.5 4.5Z"
-                            stroke={strokeColor}
-                            strokeWidth={1.75}
-                            fill={palette.accent}
-                        />
-                        <Path
-                            d="M8.5 4.5V19.5"
-                            stroke={strokeColor}
-                            strokeWidth={1.75}
-                        />
-                        <Path
-                            d="M11.5 9H16"
-                            stroke={strokeColor}
-                            strokeWidth={1.6}
-                            strokeLinecap="round"
-                        />
-                        <Path
-                            d="M11.5 12.5H16"
-                            stroke={strokeColor}
-                            strokeWidth={1.6}
-                            strokeLinecap="round"
-                        />
-                    </G>
-                </Svg>
+                <>
+                    <Path
+                        d="M6.5 4.5H17.5C18.3 4.5 19 5.2 19 6V18C19 18.8 18.3 19.5 17.5 19.5H6.5C5.7 19.5 5 18.8 5 18V6C5 5.2 5.7 4.5 6.5 4.5Z"
+                        stroke={strokeColor}
+                        strokeWidth={1.75}
+                        fill={palette.accent}
+                    />
+                    <Path
+                        d="M8.5 4.5V19.5"
+                        stroke={strokeColor}
+                        strokeWidth={1.75}
+                    />
+                    <Path
+                        d="M11.5 9H16"
+                        stroke={strokeColor}
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                    />
+                    <Path
+                        d="M11.5 12.5H16"
+                        stroke={strokeColor}
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                    />
+                </>
             );
 
         default:
@@ -201,6 +176,81 @@ const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
     }
 };
 
+const getCachedIconContent = (
+    key: CanonicalQuickActionIconKey,
+    safeTheme: ThemeType,
+    palette: AppColors,
+    strokeColor: string,
+): React.ReactElement | null => {
+    const cacheKey = `${safeTheme}:${key}:${strokeColor}`;
+    const cached = SVG_CACHE.get(cacheKey);
+    if (cached) {
+        SVG_CACHE.delete(cacheKey);
+        SVG_CACHE.set(cacheKey, cached);
+        return cached;
+    }
+
+    const built = buildIconContent(key, palette, strokeColor);
+    if (!built) {
+        return null;
+    }
+
+    if (SVG_CACHE.size >= MAX_SVG_CACHE_ENTRIES) {
+        const oldestKey = SVG_CACHE.keys().next().value;
+        if (oldestKey !== undefined) {
+            SVG_CACHE.delete(oldestKey);
+        }
+    }
+    SVG_CACHE.set(cacheKey, built);
+    return built;
+};
+
+const areIconPropsEqual = (
+    prev: HomeQuickActionIconProps,
+    next: HomeQuickActionIconProps,
+): boolean =>
+    prev.name === next.name &&
+    prev.theme === next.theme &&
+    prev.color === next.color &&
+    prev.size === next.size;
+
+const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
+    name,
+    theme = 'light',
+    color,
+    size = DEFAULT_SIZE,
+}) => {
+    const safeTheme: ThemeType = theme && theme in Colors ? theme : 'light';
+    const palette = Colors[safeTheme] ?? Colors.light;
+    const strokeColor = color || palette.headerBadgeIcon;
+    const canonicalKey = ICON_KEY_MAP[name];
+
+    const iconSize = useMemo(() => Math.round(moderateScale(size)), [size]);
+    const content = useMemo(
+        () =>
+            canonicalKey
+                ? getCachedIconContent(canonicalKey, safeTheme, palette, strokeColor)
+                : null,
+        [canonicalKey, safeTheme, palette, strokeColor],
+    );
+
+    if (!content) {
+        return null;
+    }
+
+    return (
+        <Svg
+            width={iconSize}
+            height={iconSize}
+            viewBox={SVG_VIEW_BOX}
+            fill="none"
+            accessible={false}
+        >
+            {content}
+        </Svg>
+    );
+};
+
 HomeQuickActionIcons.displayName = 'HomeQuickActionIcons';
 
-export default memo(HomeQuickActionIcons);
+export default memo(HomeQuickActionIcons, areIconPropsEqual);

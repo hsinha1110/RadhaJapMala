@@ -1,119 +1,386 @@
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import {
     MALA_BEADS_COUNT,
     RUDRAKSHA_STORAGE_KEY,
     STORAGE_KEY as COUNTER_STORAGE_KEY,
 } from '@/constants/data';
+
 import {
-    DailyRecord,
     EMPTY_SLOTS,
     GOAL_STORAGE_KEYS,
     HISTORY_STORAGE_KEY,
-    HistoryMap,
     LEGACY_HISTORY_KEYS,
+} from '@/navigation/types';
+
+import type {
+    DailyRecord,
+    HistoryMap,
     SlotKey,
     TimeSlots,
 } from '@/navigation/types';
 
-export const BEADS_PER_MALA = MALA_BEADS_COUNT || 108;
+export const BEADS_PER_MALA =
+    MALA_BEADS_COUNT || 108;
 
-export const toDateKey = (date: Date): string => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-};
+/**
+ * Convert value into a safe positive integer.
+ */
+export const parsePositiveInt = (
+    raw: unknown,
+): number => {
+    if (
+        typeof raw !== 'number' &&
+        typeof raw !== 'string'
+    ) {
+        return 0;
+    }
 
-export const parsePositiveInt = (raw: unknown): number => {
+    if (typeof raw === 'string' && raw.trim() === '') {
+        return 0;
+    }
+
     const num = Number(raw);
-    return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+
+    return Number.isFinite(num) && num > 0
+        ? Math.floor(num)
+        : 0;
 };
 
-export const getCurrentTimeSlot = (date = new Date()): SlotKey => {
+/**
+ * Local date key: YYYY-MM-DD
+ */
+export const toDateKey = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+};
+
+/**
+ * Validate date key.
+ */
+const isValidDateKey = (key: string): boolean => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+
+    if (!match) {
+        return false;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+
+    const date = new Date(year, month - 1, day);
+
+    return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+    );
+};
+
+/**
+ * Get current jap time slot.
+ *
+ * Morning:   05:00 - 11:59
+ * Afternoon: 12:00 - 16:59
+ * Evening:   17:00 - 20:59
+ * Night:     21:00 - 04:59
+ */
+export const getCurrentTimeSlot = (
+    date: Date = new Date(),
+): SlotKey => {
     const hour = date.getHours();
-    if (hour >= 5 && hour < 12) return 'morning';
-    if (hour >= 12 && hour < 17) return 'afternoon';
-    if (hour >= 17 && hour < 21) return 'evening';
+
+    if (hour >= 5 && hour < 12) {
+        return 'morning';
+    }
+
+    if (hour >= 12 && hour < 17) {
+        return 'afternoon';
+    }
+
+    if (hour >= 17 && hour < 21) {
+        return 'evening';
+    }
+
     return 'night';
 };
 
-export const normalizeSlots = (rawSlots?: Partial<TimeSlots>): TimeSlots => ({
+/**
+ * Normalize all time slots.
+ */
+export const normalizeSlots = (
+    rawSlots?: Partial<TimeSlots> | null,
+): TimeSlots => ({
     morning: parsePositiveInt(rawSlots?.morning),
     afternoon: parsePositiveInt(rawSlots?.afternoon),
     evening: parsePositiveInt(rawSlots?.evening),
     night: parsePositiveInt(rawSlots?.night),
 });
 
-export const sumSlots = (slots: TimeSlots): number =>
-    slots.morning + slots.afternoon + slots.evening + slots.night;
+/**
+ * Sum all time slots.
+ */
+export const sumSlots = (
+    slots: TimeSlots,
+): number => {
+    return (
+        slots.morning +
+        slots.afternoon +
+        slots.evening +
+        slots.night
+    );
+};
 
-export const safeParseHistory = (raw: string | null): HistoryMap => {
-    if (!raw) return {};
+/**
+ * Safely parse history JSON.
+ */
+export const safeParseHistory = (
+    raw: string | null,
+): HistoryMap => {
+    if (!raw) {
+        return {};
+    }
+
     try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return {};
+        const parsed: unknown = JSON.parse(raw);
+
+        if (
+            !parsed ||
+            typeof parsed !== 'object' ||
+            Array.isArray(parsed)
+        ) {
+            return {};
+        }
+
         const normalized: HistoryMap = {};
 
-        Object.entries(parsed).forEach(([key, val]) => {
-            if (typeof val === 'number') {
-                normalized[key] = { count: parsePositiveInt(val), slots: { ...EMPTY_SLOTS } };
-            } else if (val && typeof val === 'object') {
-                const rec = val as Partial<DailyRecord>;
-                const slots = normalizeSlots(rec.slots);
-                normalized[key] = {
-                    count: Math.max(parsePositiveInt(rec.count), sumSlots(slots)),
-                    slots,
-                    updatedAt: rec.updatedAt,
-                };
+        Object.entries(parsed).forEach(([key, value]) => {
+            if (!isValidDateKey(key)) {
+                return;
             }
+
+            // Legacy format: { "2026-12-18": 108 }
+            if (
+                typeof value === 'number' ||
+                typeof value === 'string'
+            ) {
+                normalized[key] = {
+                    count: parsePositiveInt(value),
+                    slots: { ...EMPTY_SLOTS },
+                };
+
+                return;
+            }
+
+            if (
+                !value ||
+                typeof value !== 'object' ||
+                Array.isArray(value)
+            ) {
+                return;
+            }
+
+            const record = value as Partial<DailyRecord>;
+
+            const slots = normalizeSlots(record.slots);
+
+            normalized[key] = {
+                count: Math.max(
+                    parsePositiveInt(record.count),
+                    sumSlots(slots),
+                ),
+                slots,
+                updatedAt: record.updatedAt,
+            };
         });
 
         return normalized;
-    } catch {
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to parse jap history:', error);
+        }
+
         return {};
     }
 };
 
-export const mergeHistoryMaps = (...maps: HistoryMap[]): HistoryMap => {
+/**
+ * Merge multiple history maps.
+ *
+ * Uses maximum values to avoid adding duplicate
+ * records from primary and legacy storage.
+ */
+export const mergeHistoryMaps = (
+    ...maps: HistoryMap[]
+): HistoryMap => {
     const merged: HistoryMap = {};
+
     maps.forEach(map => {
+        if (!map || typeof map !== 'object') {
+            return;
+        }
+
         Object.entries(map).forEach(([dateKey, record]) => {
-            const existing = merged[dateKey] || { count: 0, slots: { ...EMPTY_SLOTS } };
-            const mergedSlots: TimeSlots = {
-                morning: Math.max(existing.slots.morning, record.slots.morning),
-                afternoon: Math.max(existing.slots.afternoon, record.slots.afternoon),
-                evening: Math.max(existing.slots.evening, record.slots.evening),
-                night: Math.max(existing.slots.night, record.slots.night),
+            if (!isValidDateKey(dateKey) || !record) {
+                return;
+            }
+
+            const existing = merged[dateKey] || {
+                count: 0,
+                slots: { ...EMPTY_SLOTS },
             };
+
+            const existingSlots = normalizeSlots(existing.slots);
+            const recordSlots = normalizeSlots(record.slots);
+
+            const mergedSlots: TimeSlots = {
+                morning: Math.max(
+                    existingSlots.morning,
+                    recordSlots.morning,
+                ),
+                afternoon: Math.max(
+                    existingSlots.afternoon,
+                    recordSlots.afternoon,
+                ),
+                evening: Math.max(
+                    existingSlots.evening,
+                    recordSlots.evening,
+                ),
+                night: Math.max(
+                    existingSlots.night,
+                    recordSlots.night,
+                ),
+            };
+
             merged[dateKey] = {
-                count: Math.max(existing.count, record.count, sumSlots(mergedSlots)),
+                count: Math.max(
+                    parsePositiveInt(existing.count),
+                    parsePositiveInt(record.count),
+                    sumSlots(mergedSlots),
+                ),
                 slots: mergedSlots,
-                updatedAt: record.updatedAt || existing.updatedAt,
+                updatedAt:
+                    record.updatedAt || existing.updatedAt,
             };
         });
     });
+
     return merged;
 };
 
-const extractCounterTotal = (raw: string | null): { totalCount: number; goal: number } => {
-    if (!raw) return { totalCount: 0, goal: 0 };
+/**
+ * Safely extract cumulative counter information.
+ */
+const extractCounterTotal = (
+    raw: string | null,
+): {
+    totalCount: number;
+    goal: number;
+} => {
+    if (!raw) {
+        return {
+            totalCount: 0,
+            goal: 0,
+        };
+    }
+
     try {
-        const parsed = JSON.parse(raw);
-        const count = parsePositiveInt(parsed?.count);
-        const completedRounds = parsePositiveInt(parsed?.completedRounds);
-        const totalMalas = parsePositiveInt(parsed?.totalMalas);
-        const totalJap = parsePositiveInt(parsed?.totalJap);
+        const parsed: unknown = JSON.parse(raw);
+
+        if (
+            !parsed ||
+            typeof parsed !== 'object' ||
+            Array.isArray(parsed)
+        ) {
+            return {
+                totalCount: 0,
+                goal: 0,
+            };
+        }
+
+        const data = parsed as Record<string, unknown>;
+
+        const count = parsePositiveInt(data.count);
+        const completedRounds = parsePositiveInt(
+            data.completedRounds,
+        );
+        const totalMalas = parsePositiveInt(data.totalMalas);
+        const totalJap = parsePositiveInt(data.totalJap);
+
         const totalCount = Math.max(
             count,
-            Math.max(completedRounds, totalMalas) * BEADS_PER_MALA,
+            Math.max(completedRounds, totalMalas) *
+            BEADS_PER_MALA,
             totalJap,
         );
-        return { totalCount, goal: parsePositiveInt(parsed?.targetCount) };
+
+        return {
+            totalCount,
+            goal: parsePositiveInt(data.targetCount),
+        };
     } catch {
-        return { totalCount: 0, goal: 0 };
+        return {
+            totalCount: 0,
+            goal: 0,
+        };
     }
 };
 
+/**
+ * Read AsyncStorage safely.
+ * One failed key should not break the complete sync.
+ */
+const safeGetItem = async (
+    key: string,
+): Promise<string | null> => {
+    try {
+        return await AsyncStorage.getItem(key);
+    } catch (error) {
+        if (__DEV__) {
+            console.warn(`Unable to read storage key ${key}:`, error);
+        }
+
+        return null;
+    }
+};
+
+/**
+ * Serialize history writes to reduce concurrent overwrites.
+ */
+let historyWriteQueue: Promise<void> = Promise.resolve();
+
+const saveHistoryMap = (
+    historyMap: HistoryMap,
+): Promise<void> => {
+    const operation = historyWriteQueue
+        .catch(() => undefined)
+        .then(async () => {
+            await AsyncStorage.setItem(
+                HISTORY_STORAGE_KEY,
+                JSON.stringify(historyMap),
+            );
+        });
+
+    historyWriteQueue = operation;
+
+    return operation;
+};
+
+/**
+ * Load and synchronize all progress sources.
+ *
+ * Sources:
+ * - Primary history
+ * - Legacy histories
+ * - Main counter
+ * - Rudraksha counter
+ * - Daily goal settings
+ */
 export const loadSyncedProgress = async (): Promise<{
     historyMap: HistoryMap;
     dailyGoal: number;
@@ -124,51 +391,157 @@ export const loadSyncedProgress = async (): Promise<{
         COUNTER_STORAGE_KEY,
         RUDRAKSHA_STORAGE_KEY,
         ...GOAL_STORAGE_KEYS,
-    ].filter((k): k is string => Boolean(k));
+    ].filter(
+        (key): key is string =>
+            typeof key === 'string' && key.length > 0,
+    );
+
+    const uniqueKeys = [...new Set(keysToRead)];
 
     const entries = await Promise.all(
-        keysToRead.map(async key => [key, await AsyncStorage.getItem(key)] as const),
-    );
-    const kv = new Map<string, string | null>(entries);
+        uniqueKeys.map(async key => {
+            const value = await safeGetItem(key);
 
+            return [key, value] as const;
+        }),
+    );
+
+    const storageMap = new Map<string, string | null>(
+        entries,
+    );
+
+    /**
+     * Merge primary and legacy histories.
+     */
     const combinedHistory = mergeHistoryMaps(
-        safeParseHistory(kv.get(HISTORY_STORAGE_KEY) ?? null),
-        ...LEGACY_HISTORY_KEYS.map(k => safeParseHistory(kv.get(k) ?? null)),
+        safeParseHistory(
+            storageMap.get(HISTORY_STORAGE_KEY) ?? null,
+        ),
+        ...LEGACY_HISTORY_KEYS.map(key =>
+            safeParseHistory(storageMap.get(key) ?? null),
+        ),
     );
 
-    const counterInfo = extractCounterTotal(kv.get(COUNTER_STORAGE_KEY) ?? null);
-    const rudrakshaInfo = extractCounterTotal(kv.get(RUDRAKSHA_STORAGE_KEY) ?? null);
-    const liveTodayCount = Math.max(counterInfo.totalCount, rudrakshaInfo.totalCount);
+    /**
+     * Read main counter and Rudraksha counter.
+     */
+    const counterInfo = extractCounterTotal(
+        storageMap.get(COUNTER_STORAGE_KEY) ?? null,
+    );
+
+    const rudrakshaInfo = extractCounterTotal(
+        storageMap.get(RUDRAKSHA_STORAGE_KEY) ?? null,
+    );
+
+    const liveTodayCount = Math.max(
+        counterInfo.totalCount,
+        rudrakshaInfo.totalCount,
+    );
 
     const now = new Date();
+
     const todayKey = toDateKey(now);
+
     const activeSlot = getCurrentTimeSlot(now);
 
+    let historyChanged = false;
+
+    /**
+     * Synchronize today's live jap count.
+     */
     if (liveTodayCount > 0) {
         const currentRecord = combinedHistory[todayKey] || {
             count: 0,
             slots: { ...EMPTY_SLOTS },
         };
-        const currentSlots = normalizeSlots(currentRecord.slots);
-        const delta = Math.max(0, liveTodayCount - currentRecord.count);
+
+        const currentSlots = normalizeSlots(
+            currentRecord.slots,
+        );
+
+        const previousCount = Math.max(
+            parsePositiveInt(currentRecord.count),
+            sumSlots(currentSlots),
+        );
+
+        /**
+         * Add only the difference between live counter
+         * and the already saved daily history.
+         */
+        const delta = Math.max(
+            0,
+            liveTodayCount - previousCount,
+        );
+
         const nextSlots: TimeSlots = {
             ...currentSlots,
             [activeSlot]:
                 currentSlots[activeSlot] +
-                (delta > 0 ? delta : sumSlots(currentSlots) === 0 ? liveTodayCount : 0),
+                (
+                    delta > 0
+                        ? delta
+                        : previousCount === 0
+                            ? liveTodayCount
+                            : 0
+                ),
         };
 
+        const nextCount = Math.max(
+            previousCount,
+            liveTodayCount,
+            sumSlots(nextSlots),
+        );
+
+        const previousSlotTotal = sumSlots(currentSlots);
+        const nextSlotTotal = sumSlots(nextSlots);
+
+        historyChanged =
+            nextCount !== currentRecord.count ||
+            nextSlotTotal !== previousSlotTotal ||
+            !combinedHistory[todayKey];
+
         combinedHistory[todayKey] = {
-            count: Math.max(currentRecord.count, liveTodayCount, sumSlots(nextSlots)),
+            count: nextCount,
             slots: nextSlots,
             updatedAt: now.toISOString(),
         };
-
-        await AsyncStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(combinedHistory));
     }
 
-    const goalValues = GOAL_STORAGE_KEYS.map(k => parsePositiveInt(kv.get(k) ?? null));
-    const dailyGoal = goalValues.find(v => v > 0) || counterInfo.goal || BEADS_PER_MALA;
+    /**
+     * Persist history only when it has changed.
+     */
+    if (historyChanged) {
+        try {
+            await saveHistoryMap(combinedHistory);
+        } catch (error) {
+            if (__DEV__) {
+                console.warn('Unable to save synced history:', error);
+            }
+        }
+    }
 
-    return { historyMap: combinedHistory, dailyGoal };
+    /**
+     * Resolve daily goal.
+     *
+     * Priority:
+     * 1. Saved goal settings
+     * 2. Main counter target
+     * 3. Default mala bead count
+     */
+    const goalValues = GOAL_STORAGE_KEYS.map(key =>
+        parsePositiveInt(storageMap.get(key) ?? null),
+    );
+
+    const savedGoal =
+        goalValues.find(value => value > 0) || 0;
+
+    const dailyGoal =
+        savedGoal ||
+        counterInfo.goal ||
+        BEADS_PER_MALA;
+
+    return {
+        historyMap: combinedHistory,
+        dailyGoal,
+    };
 };

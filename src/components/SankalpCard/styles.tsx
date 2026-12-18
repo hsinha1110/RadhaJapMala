@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +13,7 @@ import {
 
 export type SankalpSupportedLanguage = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
 
-const SUPPORTED_LANGUAGES = new Set<SankalpSupportedLanguage>([
+const SUPPORTED_LANGUAGES = new Set<string>([
     'hi',
     'en',
     'mr',
@@ -33,8 +34,11 @@ const normalizeLanguage = (lng?: string): SankalpSupportedLanguage => {
     const base = (lng || 'hi')
         .split(/[-_]/)[0]
         .trim()
-        .toLowerCase() as SankalpSupportedLanguage;
-    return SUPPORTED_LANGUAGES.has(base) ? base : 'hi';
+        .toLowerCase();
+
+    return SUPPORTED_LANGUAGES.has(base)
+        ? (base as SankalpSupportedLanguage)
+        : 'hi';
 };
 
 const resolveFont = (
@@ -44,82 +48,97 @@ const resolveFont = (
     switch (lang) {
         case 'hi':
         case 'mr':
-            if (weight === 'bold') {
-                return FontFamily.NotoSansDevanagariBold || FontFamily.InterBold;
-            }
-            if (weight === 'semiBold') {
-                return (
-                    FontFamily.NotoSansDevanagariSemiBold ||
-                    FontFamily.InterSemiBold
-                );
-            }
-            if (weight === 'medium') {
-                return (
-                    FontFamily.NotoSansDevanagariMedium || FontFamily.InterMedium
-                );
-            }
             return (
-                FontFamily.NotoSansDevanagariRegular || FontFamily.InterRegular
-            );
+                weight === 'bold'
+                    ? FontFamily.NotoSansDevanagariBold
+                    : weight === 'semiBold'
+                        ? FontFamily.NotoSansDevanagariSemiBold
+                        : weight === 'medium'
+                            ? FontFamily.NotoSansDevanagariMedium
+                            : FontFamily.NotoSansDevanagariRegular
+            ) || (
+                    weight === 'bold'
+                        ? FontFamily.InterBold
+                        : weight === 'semiBold'
+                            ? FontFamily.InterSemiBold
+                            : weight === 'medium'
+                                ? FontFamily.InterMedium
+                                : FontFamily.InterRegular
+                );
+
         case 'ta':
-            if (weight === 'bold') {
-                return FontFamily.NotoSansTamilBold || FontFamily.InterBold;
-            }
-            if (weight === 'semiBold') {
-                return FontFamily.NotoSansTamilSemiBold || FontFamily.InterSemiBold;
-            }
-            if (weight === 'medium') {
-                return FontFamily.NotoSansTamilMedium || FontFamily.InterMedium;
-            }
-            return FontFamily.NotoSansTamilRegular || FontFamily.InterRegular;
+            return (
+                weight === 'bold'
+                    ? FontFamily.NotoSansTamilBold
+                    : weight === 'semiBold'
+                        ? FontFamily.NotoSansTamilSemiBold
+                        : weight === 'medium'
+                            ? FontFamily.NotoSansTamilMedium
+                            : FontFamily.NotoSansTamilRegular
+            ) || (
+                    weight === 'bold'
+                        ? FontFamily.InterBold
+                        : weight === 'semiBold'
+                            ? FontFamily.InterSemiBold
+                            : weight === 'medium'
+                                ? FontFamily.InterMedium
+                                : FontFamily.InterRegular
+                );
+
         case 'gu':
-            if (weight === 'bold') {
-                return FontFamily.NotoSansGujaratiBold || FontFamily.InterBold;
-            }
-            if (weight === 'semiBold') {
-                return (
-                    FontFamily.NotoSansGujaratiSemiBold || FontFamily.InterSemiBold
-                );
-            }
-            if (weight === 'medium') {
-                return FontFamily.NotoSansGujaratiMedium || FontFamily.InterMedium;
-            }
             return (
-                FontFamily.NotoSansGujaratiRegular || FontFamily.InterRegular
-            );
+                weight === 'bold'
+                    ? FontFamily.NotoSansGujaratiBold
+                    : weight === 'semiBold'
+                        ? FontFamily.NotoSansGujaratiSemiBold
+                        : weight === 'medium'
+                            ? FontFamily.NotoSansGujaratiMedium
+                            : FontFamily.NotoSansGujaratiRegular
+            ) || (
+                    weight === 'bold'
+                        ? FontFamily.InterBold
+                        : weight === 'semiBold'
+                            ? FontFamily.InterSemiBold
+                            : weight === 'medium'
+                                ? FontFamily.InterMedium
+                                : FontFamily.InterRegular
+                );
+
         case 'bn':
-            if (weight === 'bold') {
-                return FontFamily.NotoSansBengaliBold || FontFamily.InterBold;
-            }
-            if (weight === 'semiBold') {
-                return (
-                    FontFamily.NotoSansBengaliSemiBold || FontFamily.InterSemiBold
-                );
-            }
-            if (weight === 'medium') {
-                return (
-                    FontFamily.NotoSansBengaliMedium || FontFamily.InterMedium
-                );
-            }
             return (
-                FontFamily.NotoSansBengaliRegular || FontFamily.InterRegular
-            );
+                weight === 'bold'
+                    ? FontFamily.NotoSansBengaliBold
+                    : weight === 'semiBold'
+                        ? FontFamily.NotoSansBengaliSemiBold
+                        : weight === 'medium'
+                            ? FontFamily.NotoSansBengaliMedium
+                            : FontFamily.NotoSansBengaliRegular
+            ) || (
+                    weight === 'bold'
+                        ? FontFamily.InterBold
+                        : weight === 'semiBold'
+                            ? FontFamily.InterSemiBold
+                            : weight === 'medium'
+                                ? FontFamily.InterMedium
+                                : FontFamily.InterRegular
+                );
+
         case 'en':
         default:
-            if (weight === 'bold') {
-                return FontFamily.InterBold;
-            }
-            if (weight === 'semiBold') {
-                return FontFamily.InterSemiBold;
-            }
-            if (weight === 'medium') {
-                return FontFamily.InterMedium;
-            }
-            return FontFamily.InterRegular;
+            return weight === 'bold'
+                ? FontFamily.InterBold
+                : weight === 'semiBold'
+                    ? FontFamily.InterSemiBold
+                    : weight === 'medium'
+                        ? FontFamily.InterMedium
+                        : FontFamily.InterRegular;
     }
 };
 
-const STYLE_CACHE = new Map<string, ReturnType<typeof StyleSheet.create>>();
+const STYLE_CACHE = new Map<
+    string,
+    ReturnType<typeof StyleSheet.create>
+>();
 
 const buildStyles = (
     isRTL: boolean,
@@ -127,7 +146,9 @@ const buildStyles = (
     lang: SankalpSupportedLanguage,
 ) => {
     const key = `${isRTL ? 'rtl' : 'ltr'}:${theme}:${lang}`;
+
     const cached = STYLE_CACHE.get(key);
+
     if (cached) {
         return cached;
     }
@@ -224,6 +245,7 @@ const buildStyles = (
     });
 
     STYLE_CACHE.set(key, created);
+
     return created;
 };
 
@@ -234,36 +256,16 @@ const useSankalpCardStyles = (
 ) => {
     const { i18n } = useTranslation();
 
-    const [activeLang, setActiveLang] = useState<SankalpSupportedLanguage>(() =>
-        normalizeLanguage(
-            controlledLanguage || i18n.resolvedLanguage || i18n.language,
-        ),
+    // Language comes directly from i18n.
+    const language = normalizeLanguage(
+        controlledLanguage ||
+        i18n.resolvedLanguage ||
+        i18n.language,
     );
 
-    useEffect(() => {
-        if (controlledLanguage) {
-            const next = normalizeLanguage(controlledLanguage);
-            setActiveLang(prev => (prev === next ? prev : next));
-            return;
-        }
-
-        const handleLanguageChanged = (lng?: string) => {
-            const next = normalizeLanguage(
-                lng || i18n.resolvedLanguage || i18n.language,
-            );
-            setActiveLang(prev => (prev === next ? prev : next));
-        };
-
-        handleLanguageChanged();
-        i18n.on('languageChanged', handleLanguageChanged);
-        return () => {
-            i18n.off('languageChanged', handleLanguageChanged);
-        };
-    }, [controlledLanguage, i18n]);
-
     return useMemo(
-        () => buildStyles(isRTL, theme, activeLang),
-        [isRTL, theme, activeLang],
+        () => buildStyles(isRTL, theme, language),
+        [isRTL, theme, language],
     );
 };
 

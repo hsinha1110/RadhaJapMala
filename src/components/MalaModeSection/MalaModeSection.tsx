@@ -10,14 +10,23 @@ import {
 } from 'react-native-heroicons/solid';
 import useJapCounterStyles from '@/screens/main/JapCounter/styles';
 import MalaRing from '@/components/MalaRing/MalaRing';
-import { MalaModeSectionProps } from '@/navigation/types';
+import { MalaModeSectionProps, normalizeLang } from '@/navigation/types';
 import { VibrationIconProps } from '@/components/MalaModeSection/MalaModeSectionProps';
+
+type MalaModeSectionExtendedProps = MalaModeSectionProps & {
+    lang?: string;
+};
 
 const ACTION_ICON_SIZE = 18;
 const ACTION_ACTIVE_OPACITY = 0.85;
 const WAVE_VIEW_BOX = '0 0 8 24';
 const LEFT_WAVE_PATH = 'M6 5C2.5 8.5 2.5 15.5 6 19';
 const RIGHT_WAVE_PATH = 'M2 5C5.5 8.5 5.5 15.5 2 19';
+const MAX_WAVE_CACHE_ENTRIES = 16;
+
+const DEFAULT_SETTINGS_LABEL = 'सेटिंग्स';
+const DEFAULT_SOUND_LABEL = 'ध्वनि';
+const DEFAULT_VIBRATION_LABEL = 'वाइब्रेशन';
 
 const iconStyles = StyleSheet.create({
     waveRow: {
@@ -26,6 +35,58 @@ const iconStyles = StyleSheet.create({
         gap: 1,
     },
 });
+
+const WAVE_CACHE = new Map<string, React.ReactElement>();
+
+const getCachedWaveSvg = (
+    side: 'left' | 'right',
+    waveWidth: number,
+    size: number,
+    color: string,
+): React.ReactElement => {
+    const key = `${side}:${waveWidth}:${size}:${color}`;
+    const cached = WAVE_CACHE.get(key);
+    if (cached) {
+        WAVE_CACHE.delete(key);
+        WAVE_CACHE.set(key, cached);
+        return cached;
+    }
+
+    const pathData = side === 'left' ? LEFT_WAVE_PATH : RIGHT_WAVE_PATH;
+    const element = (
+        <Svg
+            width={waveWidth}
+            height={size}
+            viewBox={WAVE_VIEW_BOX}
+            fill="none"
+            accessible={false}
+        >
+            <Path
+                d={pathData}
+                stroke={color}
+                strokeWidth={2.2}
+                strokeLinecap="round"
+            />
+        </Svg>
+    );
+
+    if (WAVE_CACHE.size >= MAX_WAVE_CACHE_ENTRIES) {
+        const oldestKey = WAVE_CACHE.keys().next().value;
+        if (oldestKey !== undefined) {
+            WAVE_CACHE.delete(oldestKey);
+        }
+    }
+    WAVE_CACHE.set(key, element);
+    return element;
+};
+
+const areVibrationIconPropsEqual = (
+    prev: VibrationIconProps,
+    next: VibrationIconProps,
+): boolean =>
+    prev.size === next.size &&
+    prev.color === next.color &&
+    prev.vibrating === next.vibrating;
 
 const VibrationMobileIcon: React.FC<VibrationIconProps> = memo(
     ({ size, color, vibrating }) => {
@@ -38,47 +99,32 @@ const VibrationMobileIcon: React.FC<VibrationIconProps> = memo(
             return <DevicePhoneMobileIcon size={size} color={color} />;
         }
 
+        const leftWave = useMemo(
+            () => getCachedWaveSvg('left', waveWidth, size, color),
+            [waveWidth, size, color],
+        );
+        const rightWave = useMemo(
+            () => getCachedWaveSvg('right', waveWidth, size, color),
+            [waveWidth, size, color],
+        );
+
         return (
             <View style={iconStyles.waveRow} accessible={false}>
-                <Svg
-                    width={waveWidth}
-                    height={size}
-                    viewBox={WAVE_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
-                    <Path
-                        d={LEFT_WAVE_PATH}
-                        stroke={color}
-                        strokeWidth={2.2}
-                        strokeLinecap="round"
-                    />
-                </Svg>
+                {leftWave}
                 <DevicePhoneMobileIcon size={size} color={color} />
-                <Svg
-                    width={waveWidth}
-                    height={size}
-                    viewBox={WAVE_VIEW_BOX}
-                    fill="none"
-                    accessible={false}
-                >
-                    <Path
-                        d={RIGHT_WAVE_PATH}
-                        stroke={color}
-                        strokeWidth={2.2}
-                        strokeLinecap="round"
-                    />
-                </Svg>
+                {rightWave}
             </View>
         );
     },
+    areVibrationIconPropsEqual,
 );
 
 VibrationMobileIcon.displayName = 'VibrationMobileIcon';
 
-const MalaModeSection: React.FC<MalaModeSectionProps> = ({
+const MalaModeSection: React.FC<MalaModeSectionExtendedProps> = ({
     palette,
     language: controlledLanguage,
+    lang,
     mantraLabel,
     soundEnabled,
     vibrationEnabled,
@@ -89,25 +135,32 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
 }) => {
     const { t, i18n } = useTranslation();
 
-    const [activeLang, setActiveLang] = useState<string>(
+    const explicitLang = lang ?? controlledLanguage;
+
+    const fallbackLang = useMemo(
         () =>
-            controlledLanguage ||
-            i18n.resolvedLanguage ||
-            i18n.language ||
-            'hi',
+            normalizeLang(
+                i18n.resolvedLanguage || i18n.language || 'hi',
+            ),
+        [i18n.resolvedLanguage, i18n.language],
+    );
+
+    const [activeLang, setActiveLang] = useState<string>(() =>
+        normalizeLang(explicitLang || fallbackLang),
     );
 
     useEffect(() => {
-        if (controlledLanguage) {
-            setActiveLang(prev =>
-                prev === controlledLanguage ? prev : controlledLanguage,
-            );
-            return;
-        }
+        const nextLang = normalizeLang(explicitLang || fallbackLang);
+        setActiveLang(prev => (prev === nextLang ? prev : nextLang));
+    }, [explicitLang, fallbackLang]);
+
+    useEffect(() => {
+        if (explicitLang) return;
 
         const handleLanguageChanged = (lng?: string) => {
-            const next =
-                lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            const next = normalizeLang(
+                lng || i18n.resolvedLanguage || i18n.language || 'hi',
+            );
             setActiveLang(prev => (prev === next ? prev : next));
         };
 
@@ -115,7 +168,7 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
         return () => {
             i18n.off('languageChanged', handleLanguageChanged);
         };
-    }, [controlledLanguage, i18n]);
+    }, [explicitLang, i18n]);
 
     const styles = useJapCounterStyles(palette, activeLang);
 
@@ -128,7 +181,7 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
                 label: String(
                     t('japCounter.settings', {
                         lng: activeLang,
-                        defaultValue: 'सेटिंग्स',
+                        defaultValue: DEFAULT_SETTINGS_LABEL,
                     }),
                 ),
                 active: false,
@@ -146,7 +199,7 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
                 label: String(
                     t('japCounter.sound', {
                         lng: activeLang,
-                        defaultValue: 'ध्वनि',
+                        defaultValue: DEFAULT_SOUND_LABEL,
                     }),
                 ),
                 active: soundEnabled,
@@ -168,7 +221,7 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
                 label: String(
                     t('japCounter.vibration', {
                         lng: activeLang,
-                        defaultValue: 'वाइब्रेशन',
+                        defaultValue: DEFAULT_VIBRATION_LABEL,
                     }),
                 ),
                 active: vibrationEnabled,
@@ -236,6 +289,7 @@ const MalaModeSection: React.FC<MalaModeSectionProps> = ({
                         <TouchableOpacity
                             key={key}
                             accessibilityRole="button"
+                            accessibilityLabel={label}
                             accessibilityState={
                                 selectable ? { selected: active } : undefined
                             }

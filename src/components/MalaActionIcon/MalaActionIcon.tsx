@@ -1,11 +1,19 @@
 import React, { memo, useMemo } from 'react';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { IconSpec, MalaActionIconName, MalaActionIconProps, RectSpec } from '@/components/MalaActionIcon/MalaActionIconProps';
+import { Colors } from '@/styles/colors';
+import {
+  IconSpec,
+  MalaActionIconName,
+  MalaActionIconProps,
+  RectSpec,
+} from '@/components/MalaActionIcon/MalaActionIconProps';
 
 const SVG_VIEW_BOX = '0 0 24 24';
 const DEFAULT_SIZE = 20;
+const DEFAULT_ICON_COLOR = Colors.light.purple;
 const STROKE_JOIN = 'round' as const;
 const STROKE_CAP = 'round' as const;
+const MAX_CACHE_ENTRIES = 32;
 
 const PHONE_RECT: RectSpec = {
   x: 7.5,
@@ -56,49 +64,86 @@ const ICON_SPECS: Record<MalaActionIconName, IconSpec> = {
   },
 };
 
+const ELEMENT_CACHE = new Map<string, React.ReactElement[]>();
+
+const getCachedElements = (
+  resolvedName: MalaActionIconName,
+  spec: IconSpec,
+  resolvedColor: string,
+): React.ReactElement[] => {
+  const cacheKey = `${resolvedName}:${resolvedColor}`;
+  const cached = ELEMENT_CACHE.get(cacheKey);
+  if (cached) {
+    ELEMENT_CACHE.delete(cacheKey);
+    ELEMENT_CACHE.set(cacheKey, cached);
+    return cached;
+  }
+
+  const elements: React.ReactElement[] = [];
+
+  if (spec.rect) {
+    const { x, y, width, height, rx, strokeWidth } = spec.rect;
+    elements.push(
+      <Rect
+        key={`${resolvedName}-rect`}
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        rx={rx}
+        stroke={resolvedColor}
+        strokeWidth={strokeWidth}
+      />,
+    );
+  }
+
+  for (let i = 0; i < spec.paths.length; i += 1) {
+    const p = spec.paths[i];
+    elements.push(
+      <Path
+        key={`${resolvedName}-path-${i}`}
+        d={p.d}
+        fill={p.filled ? resolvedColor : 'none'}
+        stroke={resolvedColor}
+        strokeWidth={p.strokeWidth}
+        strokeLinecap={STROKE_CAP}
+        strokeLinejoin={STROKE_JOIN}
+      />,
+    );
+  }
+
+  if (ELEMENT_CACHE.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = ELEMENT_CACHE.keys().next().value;
+    if (oldestKey !== undefined) {
+      ELEMENT_CACHE.delete(oldestKey);
+    }
+  }
+  ELEMENT_CACHE.set(cacheKey, elements);
+  return elements;
+};
+
+const areIconPropsEqual = (
+  prev: MalaActionIconProps,
+  next: MalaActionIconProps,
+): boolean =>
+  prev.name === next.name &&
+  prev.color === next.color &&
+  prev.size === next.size;
+
 const MalaActionIcon: React.FC<MalaActionIconProps> = ({
   name,
-  color,
+  color = DEFAULT_ICON_COLOR,
   size = DEFAULT_SIZE,
 }) => {
-  const spec = ICON_SPECS[name] ?? ICON_SPECS.reset;
+  const resolvedName: MalaActionIconName =
+    name && name in ICON_SPECS ? name : 'reset';
+  const resolvedColor = color || DEFAULT_ICON_COLOR;
+  const spec = ICON_SPECS[resolvedName];
 
-  const renderedElements = useMemo(() => {
-    const elements: React.ReactNode[] = [];
-
-    if (spec.rect) {
-      const { x, y, width, height, rx, strokeWidth } = spec.rect;
-      elements.push(
-        <Rect
-          key={`${name}-rect`}
-          x={x}
-          y={y}
-          width={width}
-          height={height}
-          rx={rx}
-          stroke={color}
-          strokeWidth={strokeWidth}
-        />,
-      );
-    }
-
-    for (let i = 0; i < spec.paths.length; i += 1) {
-      const p = spec.paths[i];
-      elements.push(
-        <Path
-          key={`${name}-path-${i}`}
-          d={p.d}
-          fill={p.filled ? color : 'none'}
-          stroke={color}
-          strokeWidth={p.strokeWidth}
-          strokeLinecap={STROKE_CAP}
-          strokeLinejoin={STROKE_JOIN}
-        />,
-      );
-    }
-
-    return elements;
-  }, [spec, name, color]);
+  const renderedElements = useMemo(
+    () => getCachedElements(resolvedName, spec, resolvedColor),
+    [resolvedName, spec, resolvedColor],
+  );
 
   return (
     <Svg
@@ -115,4 +160,4 @@ const MalaActionIcon: React.FC<MalaActionIconProps> = ({
 
 MalaActionIcon.displayName = 'MalaActionIcon';
 
-export default memo(MalaActionIcon);
+export default memo(MalaActionIcon, areIconPropsEqual);

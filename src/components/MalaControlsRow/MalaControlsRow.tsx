@@ -1,12 +1,20 @@
-import React, { memo } from 'react';
-import {
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import React, { memo, useMemo } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import MalaActionIcon from '@/components/MalaActionIcon/MalaActionIcon';
 import { MalaControlsRowProps } from '@/components/MalaControlsRow/MalaControlRowProps';
 
+const ACTIVE_OPACITY = 0.82;
+const SOUND_ICON_SIZE = 20;
+const VIBRATION_ICON_SIZE = 20;
+const RESET_ICON_SIZE = 19;
+
+const SUPPORTED_LANGS = new Set(['hi', 'en', 'bn', 'mr', 'gu', 'ta']);
+
+const normalizeLang = (lng?: string): string => {
+    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
+    return SUPPORTED_LANGS.has(base) ? base : 'hi';
+};
 
 const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
     soundEnabled,
@@ -17,67 +25,134 @@ const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
     resetLabel,
     palette,
     styles,
+    lang,
     onToggleSound,
     onToggleVibration,
     onReset,
 }) => {
+    const { i18n } = useTranslation();
+
+    const resolvedLang = useMemo(
+        () =>
+            normalizeLang(
+                lang || i18n.resolvedLanguage || i18n.language || 'hi',
+            ),
+        [lang, i18n.resolvedLanguage, i18n.language],
+    );
+
+    const soundCardStyle = useMemo(
+        () =>
+            soundEnabled
+                ? [styles.toggleCard, styles.toggleCardActive]
+                : styles.toggleCard,
+        [styles.toggleCard, styles.toggleCardActive, soundEnabled],
+    );
+
+    const soundBadgeStyle = useMemo(
+        () =>
+            soundEnabled
+                ? [styles.toggleIconBadge, styles.toggleIconBadgeActive]
+                : styles.toggleIconBadge,
+        [styles.toggleIconBadge, styles.toggleIconBadgeActive, soundEnabled],
+    );
+
+    const vibrationCardStyle = useMemo(
+        () =>
+            vibrationEnabled
+                ? [styles.toggleCard, styles.toggleCardActive]
+                : styles.toggleCard,
+        [styles.toggleCard, styles.toggleCardActive, vibrationEnabled],
+    );
+
+    const vibrationBadgeStyle = useMemo(
+        () =>
+            vibrationEnabled
+                ? [styles.toggleIconBadge, styles.toggleIconBadgeActive]
+                : styles.toggleIconBadge,
+        [
+            styles.toggleIconBadge,
+            styles.toggleIconBadgeActive,
+            vibrationEnabled,
+        ],
+    );
+
+    const soundAccessibilityState = useMemo(
+        () => ({ selected: soundEnabled }),
+        [soundEnabled],
+    );
+
+    const vibrationAccessibilityState = useMemo(
+        () => ({ selected: vibrationEnabled }),
+        [vibrationEnabled],
+    );
+
+    const resetAccessibilityState = useMemo(
+        () => ({ disabled: isResetDisabled }),
+        [isResetDisabled],
+    );
+
+    const soundIconColor = soundEnabled
+        ? palette.primary
+        : palette.charcoalDark;
+    const vibrationIconColor = vibrationEnabled
+        ? palette.primary
+        : palette.charcoalDark;
+
     return (
-        <View style={styles.togglesRow}>
+        <View style={styles.togglesRow} accessibilityLanguage={resolvedLang}>
             <TouchableOpacity
-                activeOpacity={0.82}
+                activeOpacity={ACTIVE_OPACITY}
                 accessibilityRole="button"
-                accessibilityState={{ selected: soundEnabled }}
+                accessibilityLabel={soundLabel}
+                accessibilityState={soundAccessibilityState}
                 onPress={onToggleSound}
-                style={[styles.toggleCard, soundEnabled && styles.toggleCardActive]}
+                style={soundCardStyle}
             >
-                <View
-                    style={[
-                        styles.toggleIconBadge,
-                        soundEnabled && styles.toggleIconBadgeActive,
-                    ]}
-                >
+                <View style={soundBadgeStyle}>
                     <MalaActionIcon
                         name={soundEnabled ? 'volume' : 'volumeX'}
-                        color={soundEnabled ? palette.primary : palette.charcoalDark}
-                        size={20}
+                        color={soundIconColor}
+                        size={SOUND_ICON_SIZE}
                     />
                 </View>
-                <Text style={styles.toggleText} numberOfLines={1}>
+                <Text
+                    style={styles.toggleText}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {soundLabel}
                 </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-                activeOpacity={0.82}
+                activeOpacity={ACTIVE_OPACITY}
                 accessibilityRole="button"
-                accessibilityState={{ selected: vibrationEnabled }}
+                accessibilityLabel={vibrationLabel}
+                accessibilityState={vibrationAccessibilityState}
                 onPress={onToggleVibration}
-                style={[
-                    styles.toggleCard,
-                    vibrationEnabled && styles.toggleCardActive,
-                ]}
+                style={vibrationCardStyle}
             >
-                <View
-                    style={[
-                        styles.toggleIconBadge,
-                        vibrationEnabled && styles.toggleIconBadgeActive,
-                    ]}
-                >
+                <View style={vibrationBadgeStyle}>
                     <MalaActionIcon
                         name={vibrationEnabled ? 'vibrateOn' : 'vibrateOff'}
-                        color={vibrationEnabled ? palette.primary : palette.charcoalDark}
-                        size={20}
+                        color={vibrationIconColor}
+                        size={VIBRATION_ICON_SIZE}
                     />
                 </View>
-                <Text style={styles.toggleText} numberOfLines={1}>
+                <Text
+                    style={styles.toggleText}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {vibrationLabel}
                 </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-                activeOpacity={0.82}
+                activeOpacity={ACTIVE_OPACITY}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: isResetDisabled }}
+                accessibilityLabel={resetLabel}
+                accessibilityState={resetAccessibilityState}
                 onPress={onReset}
                 disabled={isResetDisabled}
                 style={styles.toggleCard}
@@ -86,15 +161,21 @@ const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
                     <MalaActionIcon
                         name="reset"
                         color={palette.charcoalDark}
-                        size={19}
+                        size={RESET_ICON_SIZE}
                     />
                 </View>
-                <Text style={styles.toggleText} numberOfLines={1}>
+                <Text
+                    style={styles.toggleText}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {resetLabel}
                 </Text>
             </TouchableOpacity>
         </View>
     );
 };
+
+MalaControlsRow.displayName = 'MalaControlsRow';
 
 export default memo(MalaControlsRow);

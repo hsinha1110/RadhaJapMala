@@ -49,6 +49,9 @@
     "title": "जप काउंटर",
     "malaModeTitle": "माळ मोड",
     "manual": "मॅन्युअल",
+    "automatic": "ऑटो",
+    "auto": "ऑटो",
+    "automaticMode": "ऑटो मोड",
     "malaMode": "माळ मोड",
     "defaultMantra": "राधा",
     "radhaAccent": "राधा",
@@ -56,6 +59,8 @@
     "spokenNaam": "राधा",
     "tapToCount": "जप मोजा",
     "manualStepHint": "+ / − ने मोजा",
+    "autoRunningHint": "ऑटो जप सुरू आहे...",
+    "autoPausedHint": "ऑटो जप थांबवलेला आहे",
     "counts": "मोजणी",
     "todayCount": "जप संख्या",
     "rounds": "माळा",
@@ -65,7 +70,11 @@
     "resetConfirmMessage": "तुम्हाला सध्याची जप मोजणी रीसेट करायची आहे का?",
     "settings": "सेटिंग्ज",
     "sound": "आवाज",
-    "vibration": "व्हायब्रेशन"
+    "vibration": "व्हायब्रेशन",
+    "pause": "थांबवा",
+    "resume": "पुन्हा सुरू करा",
+    "resumeAuto": "ऑटो पुन्हा सुरू करा",
+    "resumeAutomatic": "ऑटो मोड पुन्हा सुरू करा"
   },
   "shortcuts": {
     "japCounter": "जप काउंटर",

@@ -1,5 +1,11 @@
-import { AppColors } from "@/styles/colors";
-import { StyleProp, TextStyle, ViewStyle } from "react-native";
+
+import type {
+    StyleProp,
+    TextStyle,
+    ViewStyle,
+} from 'react-native';
+
+import type { AppColors } from '@/styles/colors';
 
 export interface RudrakshaRingStyles {
     readonly ringSection: StyleProp<ViewStyle>;
@@ -13,12 +19,12 @@ export interface RudrakshaRingStyles {
 }
 
 export interface RudrakshaRingProps {
-    count: number;
-    tapHint: string;
-    belowLabel: string;
-    palette: AppColors;
-    styles: RudrakshaRingStyles;
-    onTap: () => void;
+    readonly count: number;
+    readonly tapHint: string;
+    readonly belowLabel: string;
+    readonly palette: AppColors;
+    readonly styles: RudrakshaRingStyles;
+    readonly onTap: () => void;
 }
 
 export interface BeadCoord {

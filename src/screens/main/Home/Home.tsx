@@ -1,4 +1,12 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
 import {
   View,
   Text,
@@ -7,36 +15,84 @@ import {
   useColorScheme,
   BackHandler,
 } from 'react-native';
+
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
-import { HomeScreenProps, HomeStyles, ProgressWithStreak, QuickActionRoute, QuickActionTileProps } from '@/navigation/types';
-import { ThemeType } from '@/styles/colors';
+import type {
+  HomeScreenProps,
+  HomeStyles,
+  ProgressWithStreak,
+  QuickActionRoute,
+  QuickActionTileProps,
+} from '@/navigation/types';
+
+import type { ThemeType } from '@/styles/colors';
+
 import AppHeader from '@/components/AppHeader/AppHeader';
 import HomeQuickActionIcons from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
 import SadhanaSummaryCard from '@/components/SadhanaSummaryCard/SadhanaSummaryCard';
 import SankalpCard from '@/components/SankalpCard/SankalpCard';
 import ExitDialog from '@/components/ExitDialog/ExitDialog';
+
 import {
   BOTTOM_TAB_ROUTES,
   LOCALE_MAP,
   QUICK_ACTIONS,
   ROUTE_ALIAS_MAP,
 } from '@/constants/data';
+
 import {
   DEFAULT_MALA_PROGRESS,
   loadMalaProgress,
-  MalaProgressData,
   subscribeMalaProgress,
 } from '@/utils/malaStorage';
+
+import type { MalaProgressData } from '@/utils/malaStorage';
+
 import useHomeStyles from './styles';
 
+const MANTRA_ROUTES = new Set([
+  'Mantra',
+  'MantrasTab',
+]);
 
-const MANTRA_ROUTES = new Set(['Mantra', 'MantrasTab']);
-const AARTI_ROUTES = new Set(['Aartiyaan', 'Aarti', 'Aartis', 'AartisTab']);
+const AARTI_ROUTES = new Set([
+  'Aartiyaan',
+  'Aarti',
+  'Aartis',
+  'AartisTab',
+]);
+
+const DEFAULT_TARGET_COUNT = 108;
+
+const areProgressEqual = (
+  previous: MalaProgressData,
+  next: MalaProgressData,
+): boolean => {
+  const previousWithStreak = previous as ProgressWithStreak;
+  const nextWithStreak = next as ProgressWithStreak;
+
+  return (
+    previous.updatedAt === next.updatedAt &&
+    previous.count === next.count &&
+    previous.completedRounds === next.completedRounds &&
+    previous.targetCount === next.targetCount &&
+    previous.totalMalas === next.totalMalas &&
+    previousWithStreak.streakDays === nextWithStreak.streakDays
+  );
+};
 
 const QuickActionTile = memo<QuickActionTileProps>(
-  ({ iconKey, label, routeName, isBottomPair, theme, styles, onPress }) => {
+  ({
+    iconKey,
+    label,
+    routeName,
+    isBottomPair,
+    theme,
+    styles,
+    onPress,
+  }) => {
     const handlePress = useCallback(() => {
       onPress(routeName);
     }, [onPress, routeName]);
@@ -49,11 +105,21 @@ const QuickActionTile = memo<QuickActionTileProps>(
         ]}
         activeOpacity={0.82}
         onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
       >
         <View style={styles.quickActionIconBox}>
-          <HomeQuickActionIcons name={iconKey as never} theme={theme} size={34} />
+          <HomeQuickActionIcons
+            name={iconKey as never}
+            theme={theme}
+            size={34}
+          />
         </View>
-        <Text style={styles.quickActionLabel} numberOfLines={1}>
+
+        <Text
+          style={styles.quickActionLabel}
+          numberOfLines={1}
+        >
           {label}
         </Text>
       </TouchableOpacity>
@@ -61,76 +127,105 @@ const QuickActionTile = memo<QuickActionTileProps>(
   },
 );
 
+QuickActionTile.displayName = 'QuickActionTile';
+
 const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
+
   const colorScheme = useColorScheme();
-  const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
+
+  const theme: ThemeType =
+    colorScheme === 'dark' ? 'dark' : 'light';
+
   const [exitVisible, setExitVisible] = useState(false);
-  const [currentLang, setCurrentLang] = useState<string>(
+
+  const [currentLang, setCurrentLang] = useState(
     () => i18n.resolvedLanguage || i18n.language || 'hi',
   );
+
   const [progress, setProgress] = useState<MalaProgressData>(
     DEFAULT_MALA_PROGRESS,
   );
 
-  // Sync language changes from i18n
+  const styles = useHomeStyles(currentLang, theme);
+
+  // Language subscription
   useEffect(() => {
-    const syncLang = (lng?: string) => {
-      const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
-      setCurrentLang(prev => (prev === next ? prev : next));
+    const handleLanguageChange = (lng?: string) => {
+      const nextLanguage =
+        lng || i18n.resolvedLanguage || i18n.language || 'hi';
+
+      setCurrentLang(previous =>
+        previous === nextLanguage ? previous : nextLanguage,
+      );
     };
 
-    i18n.on('languageChanged', syncLang);
+    i18n.on('languageChanged', handleLanguageChange);
+
     return () => {
-      i18n.off('languageChanged', syncLang);
+      i18n.off('languageChanged', handleLanguageChange);
     };
   }, [i18n]);
 
-  // Live progress subscription
+  // Progress subscription
   useEffect(() => {
-    return subscribeMalaProgress(next => {
-      setProgress(prev =>
-        prev.updatedAt === next.updatedAt &&
-          prev.count === next.count &&
-          prev.completedRounds === next.completedRounds &&
-          prev.targetCount === next.targetCount
-          ? prev
-          : next,
+    const unsubscribe = subscribeMalaProgress(next => {
+      setProgress(previous =>
+        areProgressEqual(previous, next) ? previous : next,
       );
     });
+
+    return unsubscribe;
   }, []);
 
-  // Hardware back handler + focus refresh
+  // Focus refresh + hardware back handler
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
-      void loadMalaProgress().then(stored => {
-        if (isActive && stored.updatedAt > 0) {
-          setProgress(prev =>
-            prev.updatedAt === stored.updatedAt && prev.count === stored.count
-              ? prev
+
+      const refreshProgress = async () => {
+        try {
+          const stored = await loadMalaProgress();
+
+          if (!isActive || stored.updatedAt <= 0) {
+            return;
+          }
+
+          setProgress(previous =>
+            areProgressEqual(previous, stored)
+              ? previous
               : stored,
           );
+        } catch (error) {
+          if (__DEV__) {
+            console.warn(
+              'Home progress refresh failed:',
+              error,
+            );
+          }
         }
-      });
+      };
 
-      const onBackPress = () => {
+      void refreshProgress();
+
+      const handleBackPress = () => {
         setExitVisible(true);
         return true;
       };
 
-      const subscription = BackHandler.addEventListener(
+      const backSubscription = BackHandler.addEventListener(
         'hardwareBackPress',
-        onBackPress,
+        handleBackPress,
       );
 
       return () => {
         isActive = false;
-        subscription.remove();
+        backSubscription.remove();
       };
     }, []),
   );
 
+  // Exit handlers
   const handleCancelExit = useCallback(() => {
     setExitVisible(false);
   }, []);
@@ -140,37 +235,60 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     BackHandler.exitApp();
   }, []);
 
-  const baseLang = useMemo(
-    () => (currentLang || 'hi').split('-')[0].toLowerCase(),
-    [currentLang],
-  );
-  const styles = useHomeStyles(currentLang, theme);
+  // Language
+  const baseLang = currentLang
+    .split(/[-_]/)[0]
+    .toLowerCase();
 
+  // Progress values
   const currentJapCount = progress.count;
-  const targetJapCount = progress.targetCount > 0 ? progress.targetCount : 108;
+
+  const targetJapCount =
+    progress.targetCount > 0
+      ? progress.targetCount
+      : DEFAULT_TARGET_COUNT;
+
   const completedMalas = progress.completedRounds;
+
   const streakDays =
     (progress as ProgressWithStreak).streakDays ??
     (progress.totalMalas > 0 || progress.count > 0 ? 1 : 0);
 
-  // All strings pulled directly from JSON translation file
+  // Translated labels
   const labels = useMemo(
     () => ({
-      headerTitle: t('home.headerTitle', { lng: currentLang }),
-      headerSubtitle: t('home.headerSubtitle', { lng: currentLang }),
-      sankalpLabel: t('home.todaySankalp', { lng: currentLang }),
+      headerTitle: t('home.headerTitle', {
+        lng: currentLang,
+      }),
+
+      headerSubtitle: t('home.headerSubtitle', {
+        lng: currentLang,
+      }),
+
+      sankalpLabel: t('home.todaySankalp', {
+        lng: currentLang,
+      }),
+
       sankalpTarget: t('home.sankalpTarget', {
         lng: currentLang,
         count: targetJapCount,
       }),
-      sankalpMantraTitle: t('home.radhaNaamJap', { lng: currentLang }),
-      sadhanaTitle: t('home.sadhanaTitle', { lng: currentLang }),
+
+      sankalpMantraTitle: t('home.radhaNaamJap', {
+        lng: currentLang,
+      }),
+
+      sadhanaTitle: t('home.sadhanaTitle', {
+        lng: currentLang,
+      }),
     }),
     [t, currentLang, targetJapCount],
   );
 
+  // Date
   const todayDateAndDay = useMemo(() => {
     const locale = LOCALE_MAP[baseLang] || 'en-IN';
+
     return new Date().toLocaleDateString(locale, {
       weekday: 'long',
       day: '2-digit',
@@ -179,34 +297,42 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     });
   }, [baseLang]);
 
+  // Quick actions
   const localizedActions = useMemo(
     () =>
       QUICK_ACTIONS.map(item => ({
         id: item.id,
         iconKey: item.iconKey,
         routeName: item.routeName,
-        resolvedLabel: t(item.labelKey, {
-          lng: currentLang,
-          defaultValue: item.defaultLabel,
-        }),
+        resolvedLabel: String(
+          t(item.labelKey, {
+            lng: currentLang,
+            defaultValue: item.defaultLabel,
+          }),
+        ),
       })),
     [t, currentLang],
   );
 
+  // Navigation
   const navigateToRoute = useCallback(
     (rawRouteName: QuickActionRoute | string) => {
-      const targetRoute = ROUTE_ALIAS_MAP[rawRouteName] ?? rawRouteName;
-      const drawerNav = navigation as {
-        navigate: (routeName: string, params?: { screen: string }) => void;
-      };
+      const targetRoute =
+        ROUTE_ALIAS_MAP[rawRouteName] ?? rawRouteName;
 
       if (MANTRA_ROUTES.has(targetRoute)) {
-        drawerNav.navigate('Home', { screen: 'MantrasTab' });
+        navigation.navigate(
+          'Home',
+          { screen: 'MantrasTab' } as never,
+        );
         return;
       }
 
       if (AARTI_ROUTES.has(targetRoute)) {
-        drawerNav.navigate('Home', { screen: 'AartisTab' });
+        navigation.navigate(
+          'Home',
+          { screen: 'AartisTab' } as never,
+        );
         return;
       }
 
@@ -215,11 +341,14 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         targetRoute === 'MalaMode' ||
         BOTTOM_TAB_ROUTES.has(targetRoute)
       ) {
-        drawerNav.navigate('Home', { screen: targetRoute });
+        navigation.navigate(
+          'Home',
+          { screen: targetRoute } as never,
+        );
         return;
       }
 
-      drawerNav.navigate(targetRoute);
+      navigation.navigate(targetRoute as never);
     },
     [navigation],
   );
@@ -255,9 +384,11 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        nestedScrollEnabled
       >
-        <Text style={styles.dateText} numberOfLines={1}>
+        <Text
+          style={styles.dateText}
+          numberOfLines={1}
+        >
           {todayDateAndDay}
         </Text>
 
@@ -288,7 +419,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               routeName={item.routeName}
               isBottomPair={index >= 3}
               theme={theme}
-              styles={styles}
+              styles={styles as HomeStyles}
               onPress={navigateToRoute}
             />
           ))}

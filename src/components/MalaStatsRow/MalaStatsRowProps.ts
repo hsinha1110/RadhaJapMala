@@ -1,4 +1,9 @@
-import { StyleProp, TextStyle, ViewStyle } from "react-native";
+
+import type {
+    StyleProp,
+    TextStyle,
+    ViewStyle,
+} from 'react-native';
 
 export interface MalaStatsRowStyles {
     readonly statsRow: StyleProp<ViewStyle>;
@@ -8,9 +13,9 @@ export interface MalaStatsRowStyles {
 }
 
 export interface MalaStatsRowProps {
-    completedMalas: number;
-    totalJap: number;
-    completedMalasLabel: string;
-    totalJapLabel: string;
-    styles: MalaStatsRowStyles;
+    readonly completedMalas: number;
+    readonly totalJap: number;
+    readonly completedMalasLabel: string;
+    readonly totalJapLabel: string;
+    readonly styles: MalaStatsRowStyles;
 }

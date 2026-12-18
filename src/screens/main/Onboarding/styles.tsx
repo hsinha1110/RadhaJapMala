@@ -1,15 +1,50 @@
-import { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import { AppColors, Colors, ThemeType } from '@/styles/colors';
-import { moderateScale, scale, verticalScale } from '@/styles/scaling';
+import { useMemo } from 'react';
+
+import {
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
+
+import { Colors } from '@/styles/colors';
+import type {
+  AppColors,
+  ThemeType,
+} from '@/styles/colors';
+
+import {
+  moderateScale,
+  scale,
+  verticalScale,
+} from '@/styles/scaling';
+
 import FontFamily from '@/styles/fontFamily';
 
-const INDIC_LANGS = new Set(['hi', 'mr', 'gu', 'bn']);
+const INDIC_LANGS = new Set([
+  'hi',
+  'mr',
+  'gu',
+  'bn',
+  'ta',
+]);
 
-type FontWeight = 'Regular' | 'Medium' | 'SemiBold' | 'Bold';
+type FontWeight =
+  | 'Regular'
+  | 'Medium'
+  | 'SemiBold'
+  | 'Bold';
 
-const getLanguageFonts = (baseLang: string): Record<FontWeight, string> => {
+type LanguageFonts = Record<FontWeight, string>;
+
+const normalizeLanguage = (language: string): string =>
+  (language || 'hi')
+    .trim()
+    .toLowerCase()
+    .split(/[-_]/)[0];
+
+const getLanguageFonts = (
+  baseLang: string,
+): LanguageFonts => {
   switch (baseLang) {
     case 'hi':
     case 'mr':
@@ -19,6 +54,7 @@ const getLanguageFonts = (baseLang: string): Record<FontWeight, string> => {
         SemiBold: FontFamily.NotoSansDevanagariSemiBold,
         Bold: FontFamily.NotoSansDevanagariBold,
       };
+
     case 'bn':
       return {
         Regular: FontFamily.NotoSansBengaliRegular,
@@ -26,6 +62,7 @@ const getLanguageFonts = (baseLang: string): Record<FontWeight, string> => {
         SemiBold: FontFamily.NotoSansBengaliSemiBold,
         Bold: FontFamily.NotoSansBengaliBold,
       };
+
     case 'ta':
       return {
         Regular: FontFamily.NotoSansTamilRegular,
@@ -33,6 +70,7 @@ const getLanguageFonts = (baseLang: string): Record<FontWeight, string> => {
         SemiBold: FontFamily.NotoSansTamilSemiBold,
         Bold: FontFamily.NotoSansTamilBold,
       };
+
     case 'gu':
       return {
         Regular: FontFamily.NotoSansGujaratiRegular,
@@ -40,6 +78,7 @@ const getLanguageFonts = (baseLang: string): Record<FontWeight, string> => {
         SemiBold: FontFamily.NotoSansGujaratiSemiBold,
         Bold: FontFamily.NotoSansGujaratiBold,
       };
+
     case 'en':
     default:
       return {
@@ -58,25 +97,46 @@ const useOnboardingStyles = (
 ) => {
   const { width } = useWindowDimensions();
 
+  const baseLang = normalizeLanguage(language);
+
   return useMemo(() => {
     const activeTheme: ThemeType =
-      theme && theme in Colors ? theme : 'lightPurple';
-    const palette: AppColors = Colors[activeTheme] ?? Colors.lightPurple;
-    const isDarkLike = activeTheme === 'dark' || activeTheme === 'purple';
-    const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+      theme && theme in Colors
+        ? theme
+        : 'lightPurple';
+
+    const palette: AppColors =
+      Colors[activeTheme] ?? Colors.lightPurple;
+
+    const isDarkLike =
+      activeTheme === 'dark' ||
+      activeTheme === 'purple';
 
     const radioSize = moderateScale(24);
+
     const languageRowHeight = verticalScale(52);
+
     const fonts = getLanguageFonts(baseLang);
 
-    const isIndicLanguage = INDIC_LANGS.has(baseLang);
+    const isIndicLanguage =
+      INDIC_LANGS.has(baseLang);
+
     const isTamil = baseLang === 'ta';
 
     const headingLineHeight = moderateScale(
-      isIndicLanguage ? 42 : isTamil ? 38 : 36,
+      isIndicLanguage
+        ? 42
+        : isTamil
+          ? 38
+          : 36,
     );
+
     const descriptionLineHeight = moderateScale(
-      isIndicLanguage ? 28 : isTamil ? 26 : 24,
+      isIndicLanguage
+        ? 28
+        : isTamil
+          ? 26
+          : 24,
     );
 
     const selectedItemBg =
@@ -86,14 +146,20 @@ const useOnboardingStyles = (
           ? palette.charcoalDark
           : palette.accent;
 
-    const selectedItemBorder = isDarkLike ? palette.secondary : palette.primary;
-    const selectedTextColor = isDarkLike ? palette.white : palette.text;
+    const selectedItemBorder = isDarkLike
+      ? palette.secondary
+      : palette.primary;
+
+    const selectedTextColor = isDarkLike
+      ? palette.white
+      : palette.text;
 
     return StyleSheet.create({
       container: {
         flex: 1,
         backgroundColor: palette.white,
       },
+
       slide: {
         width,
         flex: 1,
@@ -103,12 +169,14 @@ const useOnboardingStyles = (
         paddingTop: verticalScale(12),
         paddingBottom: verticalScale(8),
       },
+
       slideImage: {
         width: '100%',
         height: verticalScale(220),
         alignSelf: 'center',
         marginTop: verticalScale(4),
       },
+
       content: {
         width: '100%',
         alignItems: 'center',
@@ -117,6 +185,7 @@ const useOnboardingStyles = (
         marginTop: verticalScale(64),
         flexShrink: 0,
       },
+
       heading: {
         width: '100%',
         fontFamily: fonts.Bold,
@@ -128,6 +197,7 @@ const useOnboardingStyles = (
         includeFontPadding: true,
         flexShrink: 0,
       },
+
       description: {
         width: '100%',
         fontFamily: fonts.Regular,
@@ -138,18 +208,23 @@ const useOnboardingStyles = (
         includeFontPadding: true,
         flexShrink: 0,
       },
+
       footer: {
         paddingHorizontal: scale(24),
         paddingTop: verticalScale(4),
         paddingBottom: verticalScale(12),
       },
+
       pagination: {
-        flexDirection: isRTL ? 'row-reverse' : 'row',
+        flexDirection: isRTL
+          ? 'row-reverse'
+          : 'row',
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: verticalScale(14),
         gap: scale(8),
       },
+
       dot: {
         width: scale(8),
         height: scale(8),
@@ -157,13 +232,17 @@ const useOnboardingStyles = (
         backgroundColor: palette.secondary,
         opacity: 0.65,
       },
+
       activeDot: {
         width: scale(22),
         height: scale(8),
         borderRadius: scale(5),
-        backgroundColor: isDarkLike ? palette.secondary : palette.primary,
+        backgroundColor: isDarkLike
+          ? palette.secondary
+          : palette.primary,
         opacity: 1,
       },
+
       primaryButton: {
         width: '100%',
         height: verticalScale(46),
@@ -173,20 +252,25 @@ const useOnboardingStyles = (
         justifyContent: 'center',
         marginBottom: verticalScale(4),
       },
+
       languageContainer: {
         flex: 1,
         paddingHorizontal: scale(24),
         paddingTop: verticalScale(20),
         paddingBottom: verticalScale(8),
       },
+
       languageHeading: {
         fontFamily: fonts.Bold,
         fontSize: moderateScale(25),
-        color: isDarkLike ? palette.secondary : palette.primary,
+        color: isDarkLike
+          ? palette.secondary
+          : palette.primary,
         textAlign: 'center',
         marginBottom: verticalScale(6),
         includeFontPadding: true,
       },
+
       languageSubtitle: {
         fontFamily: fonts.Regular,
         fontSize: moderateScale(14),
@@ -196,27 +280,38 @@ const useOnboardingStyles = (
         marginBottom: verticalScale(16),
         includeFontPadding: true,
       },
+
       languageList: {
         flex: 1,
         minHeight: 0,
       },
+
       languageItem: {
         minHeight: languageRowHeight,
         marginBottom: verticalScale(10),
-        flexDirection: isRTL ? 'row-reverse' : 'row',
+        flexDirection: isRTL
+          ? 'row-reverse'
+          : 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         backgroundColor: palette.surface,
         borderWidth: 1,
-        borderColor: palette.gray200 ?? palette.secondary,
+        borderColor:
+          palette.gray200 ?? palette.secondary,
         borderRadius: moderateScale(14),
         paddingHorizontal: scale(18),
       },
+
+      languageItemDisabled: {
+        opacity: 0.65,
+      },
+
       selectedLanguage: {
         borderColor: selectedItemBorder,
         borderWidth: 1.8,
         backgroundColor: selectedItemBg,
       },
+
       languageName: {
         flex: 1,
         fontFamily: fonts.Medium,
@@ -224,10 +319,12 @@ const useOnboardingStyles = (
         color: palette.text,
         includeFontPadding: true,
       },
+
       selectedLanguageName: {
         color: selectedTextColor,
         fontFamily: fonts.SemiBold,
       },
+
       radio: {
         width: radioSize,
         height: radioSize,
@@ -241,17 +338,22 @@ const useOnboardingStyles = (
         justifyContent: 'center',
         flexShrink: 0,
       },
+
       radioSelected: {
-        backgroundColor: isDarkLike ? palette.secondary : palette.primary,
+        backgroundColor: isDarkLike
+          ? palette.secondary
+          : palette.primary,
         borderColor: palette.secondary,
         borderWidth: 2,
       },
+
       checkMark: {
         width: moderateScale(12),
         height: moderateScale(10),
         alignItems: 'center',
         justifyContent: 'center',
       },
+
       checkShort: {
         position: 'absolute',
         width: moderateScale(4),
@@ -262,6 +364,7 @@ const useOnboardingStyles = (
         top: moderateScale(5),
         transform: [{ rotate: '45deg' }],
       },
+
       checkLong: {
         position: 'absolute',
         width: moderateScale(8),
@@ -272,12 +375,18 @@ const useOnboardingStyles = (
         top: moderateScale(4),
         transform: [{ rotate: '-50deg' }],
       },
+
       languageFooter: {
         paddingTop: verticalScale(18),
         paddingBottom: verticalScale(8),
       },
     });
-  }, [isRTL, theme, language, width]);
+  }, [
+    isRTL,
+    theme,
+    baseLang,
+    width,
+  ]);
 };
 
 export default useOnboardingStyles;

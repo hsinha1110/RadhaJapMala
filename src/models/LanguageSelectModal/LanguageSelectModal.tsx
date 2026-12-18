@@ -1,4 +1,6 @@
-import React, { memo } from 'react';
+
+import { memo, useCallback, useMemo } from 'react';
+
 import {
     View,
     Text,
@@ -6,30 +8,42 @@ import {
     Pressable,
     TouchableOpacity,
 } from 'react-native';
+
 import { XMarkIcon } from 'react-native-heroicons/outline';
 
-import { ThemeType } from '@/styles/colors';
+import type { ThemeType } from '@/styles/colors';
+
 import { moderateScale } from '@/styles/scaling';
+
 import useLanguageSelectModalStyles from './styles';
 
 export interface LanguageOptionItem {
-    code: string;
-    label: string;
-    subtitle?: string;
+    readonly code: string;
+    readonly label: string;
+    readonly subtitle?: string;
 }
 
 export interface LanguageSelectModalProps {
-    visible: boolean;
-    title: string;
-    options: ReadonlyArray<LanguageOptionItem>;
-    selectedLanguage: string;
-    theme: ThemeType;
-    closeIconColor: string;
-    onSelect: (code: string) => void;
-    onClose: () => void;
+    readonly visible: boolean;
+    readonly title: string;
+    readonly options: ReadonlyArray<LanguageOptionItem>;
+    readonly selectedLanguage: string;
+    readonly theme: ThemeType;
+    readonly closeIconColor: string;
+    readonly onSelect: (code: string) => void;
+    readonly onClose: () => void;
 }
 
-const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
+const CLOSE_ICON_SIZE = moderateScale(20);
+
+const CLOSE_HIT_SLOP = {
+    top: 8,
+    bottom: 8,
+    left: 8,
+    right: 8,
+};
+
+const LanguageSelectModal = ({
     visible,
     title,
     options,
@@ -38,9 +52,35 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
     closeIconColor,
     onSelect,
     onClose,
-}) => {
-    const styles = useLanguageSelectModalStyles(theme, selectedLanguage);
-    const activeBaseLang = (selectedLanguage || 'hi').split('-')[0];
+}: LanguageSelectModalProps) => {
+    const styles = useLanguageSelectModalStyles(
+        theme,
+        selectedLanguage,
+    );
+
+    const activeBaseLang = useMemo(
+        () => (selectedLanguage || 'hi').split('-')[0].toLowerCase(),
+        [selectedLanguage],
+    );
+
+    const handleBackdropPress = useCallback(() => {
+        onClose();
+    }, [onClose]);
+
+    const handleCardPress = useCallback(() => {
+        // Prevent backdrop press from closing the modal.
+    }, []);
+
+    const handleClosePress = useCallback(() => {
+        onClose();
+    }, [onClose]);
+
+    const handleLanguageSelect = useCallback(
+        (code: string) => {
+            onSelect(code);
+        },
+        [onSelect],
+    );
 
     return (
         <Modal
@@ -49,44 +89,74 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
             animationType="fade"
             onRequestClose={onClose}
         >
-            <Pressable style={styles.modalBackdrop} onPress={onClose}>
-                <Pressable style={styles.modalCard} onPress={() => { }}>
+            <Pressable
+                style={styles.modalBackdrop}
+                onPress={handleBackdropPress}
+            >
+                <Pressable
+                    style={styles.modalCard}
+                    onPress={handleCardPress}
+                >
                     <View style={styles.modalHeader}>
-                        <Text style={styles.modalTitle}>{title}</Text>
+                        <Text style={styles.modalTitle}>
+                            {title}
+                        </Text>
+
                         <TouchableOpacity
-                            onPress={onClose}
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                            onPress={handleClosePress}
+                            hitSlop={CLOSE_HIT_SLOP}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                            accessibilityLabel="Close language selection"
                         >
                             <XMarkIcon
-                                size={moderateScale(20)}
+                                size={CLOSE_ICON_SIZE}
                                 color={closeIconColor}
                             />
                         </TouchableOpacity>
                     </View>
 
                     {options.map(option => {
-                        const isSelected = activeBaseLang === option.code;
+                        const isSelected =
+                            activeBaseLang ===
+                            option.code.toLowerCase();
+
                         return (
                             <TouchableOpacity
                                 key={option.code}
                                 style={[
                                     styles.languageOptionRow,
-                                    isSelected && styles.languageOptionRowSelected,
+                                    isSelected &&
+                                    styles.languageOptionRowSelected,
                                 ]}
                                 activeOpacity={0.75}
-                                onPress={() => onSelect(option.code)}
+                                onPress={() =>
+                                    handleLanguageSelect(option.code)
+                                }
+                                accessibilityRole="radio"
+                                accessibilityState={{
+                                    checked: isSelected,
+                                }}
+                                accessibilityLabel={option.label}
+                                accessibilityHint={option.subtitle}
                             >
-                                <View style={styles.languageOptionLeft}>
+                                <View
+                                    style={styles.languageOptionLeft}
+                                >
                                     <Text
                                         style={[
                                             styles.languageOptionText,
-                                            isSelected && styles.languageOptionTextSelected,
+                                            isSelected &&
+                                            styles.languageOptionTextSelected,
                                         ]}
                                     >
                                         {option.label}
                                     </Text>
+
                                     {!!option.subtitle && (
-                                        <Text style={styles.languageSubtitleText}>
+                                        <Text
+                                            style={styles.languageSubtitleText}
+                                        >
                                             {option.subtitle}
                                         </Text>
                                     )}
@@ -95,10 +165,15 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
                                 <View
                                     style={[
                                         styles.radioOuter,
-                                        isSelected && styles.radioOuterSelected,
+                                        isSelected &&
+                                        styles.radioOuterSelected,
                                     ]}
                                 >
-                                    {isSelected && <View style={styles.radioInner} />}
+                                    {isSelected && (
+                                        <View
+                                            style={styles.radioInner}
+                                        />
+                                    )}
                                 </View>
                             </TouchableOpacity>
                         );

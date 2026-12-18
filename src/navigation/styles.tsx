@@ -1,20 +1,29 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AppColors } from '@/styles/colors';
+import type { AppColors } from '@/styles/colors';
+
 import FontFamily from '@/styles/fontFamily';
+
 import {
     scale,
     verticalScale,
     moderateScale,
 } from '@/styles/scaling';
 
-const INDIC_LANGUAGES = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
+const INDIC_LANGUAGES = new Set([
+    'hi',
+    'mr',
+    'gu',
+    'ta',
+    'bn',
+]);
 
-type FontPair = {
+interface FontPair {
     regular: string;
     semiBold: string;
-};
+}
 
 const FONT_MAP: Record<string, FontPair> = {
     hi: {
@@ -43,10 +52,19 @@ const FONT_MAP: Record<string, FontPair> = {
     },
 };
 
-const getBaseLang = (language?: string): string =>
-    (language || 'hi').split('-')[0].trim().toLowerCase();
+const getBaseLang = (language?: string): string => {
+    const normalized = (language || 'hi')
+        .trim()
+        .toLowerCase()
+        .replace(/_/g, '-');
 
-// Precomputed tab dimensions
+    return normalized.split('-')[0] || 'hi';
+};
+
+const getFonts = (language: string): FontPair =>
+    FONT_MAP[language] ?? FONT_MAP.en;
+
+// Precomputed tab dimensions.
 const TAB_BASE_HEIGHT = verticalScale(50);
 const TAB_PAD_BOTTOM_MIN = verticalScale(3);
 const TAB_PAD_TOP = verticalScale(15);
@@ -64,7 +82,7 @@ const TAB_LABEL_SIZE_EN = moderateScale(9.5);
 const TAB_LABEL_LH_INDIC = moderateScale(12.5);
 const TAB_LABEL_LH_EN = moderateScale(12);
 
-// Precomputed drawer dimensions
+// Precomputed drawer dimensions.
 const LOGO_SIZE = scale(66);
 const LOGO_RADIUS = scale(33);
 const LOGO_IMG_SIZE = scale(50);
@@ -73,6 +91,10 @@ const HEADER_PAD_V = verticalScale(12);
 const HEADER_DIVIDER_H = verticalScale(56);
 const HEADER_DIVIDER_MX = scale(12);
 const DRAWER_WIDTH = scale(295);
+
+type BottomTabPalette = AppColors & {
+    purple?: string;
+};
 
 export const useBottomTabStyles = (
     palette: AppColors,
@@ -83,7 +105,7 @@ export const useBottomTabStyles = (
 
     return useMemo(() => {
         const isIndic = INDIC_LANGUAGES.has(baseLang);
-        const fonts = FONT_MAP[baseLang] ?? FONT_MAP.en;
+        const fonts = getFonts(baseLang);
 
         return StyleSheet.create({
             gradientContainer: {
@@ -93,22 +115,29 @@ export const useBottomTabStyles = (
                 bottom: 0,
                 left: 0,
             },
+
             topGoldBorder: {
                 height: 1.5,
                 width: '100%',
                 backgroundColor: palette.secondary,
             },
+
             gradientFill: {
                 flex: 1,
             },
+
             tabBar: {
                 height: TAB_BASE_HEIGHT + bottomInset,
-                paddingBottom: Math.max(bottomInset, TAB_PAD_BOTTOM_MIN),
+                paddingBottom: Math.max(
+                    bottomInset,
+                    TAB_PAD_BOTTOM_MIN,
+                ),
                 paddingTop: TAB_PAD_TOP,
                 backgroundColor: palette.transparent,
                 borderTopWidth: 0,
                 elevation: 0,
             },
+
             tabItemBox: {
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -117,6 +146,7 @@ export const useBottomTabStyles = (
                 borderRadius: TAB_BOX_RADIUS,
                 minWidth: TAB_BOX_MIN_W,
             },
+
             tabItemBoxActive: {
                 minHeight: TAB_ACTIVE_MIN_H,
                 minWidth: TAB_ACTIVE_MIN_W,
@@ -126,15 +156,21 @@ export const useBottomTabStyles = (
                 borderWidth: 1,
                 borderColor: palette.secondary,
             },
+
             tabLabel: {
                 marginTop: TAB_LABEL_MT,
                 fontFamily: fonts.regular,
-                fontSize: isIndic ? TAB_LABEL_SIZE_INDIC : TAB_LABEL_SIZE_EN,
-                lineHeight: isIndic ? TAB_LABEL_LH_INDIC : TAB_LABEL_LH_EN,
+                fontSize: isIndic
+                    ? TAB_LABEL_SIZE_INDIC
+                    : TAB_LABEL_SIZE_EN,
+                lineHeight: isIndic
+                    ? TAB_LABEL_LH_INDIC
+                    : TAB_LABEL_LH_EN,
                 color: palette.headerSubtitleText,
                 textAlign: 'center',
                 includeFontPadding: false,
             },
+
             tabLabelActive: {
                 fontFamily: fonts.semiBold,
                 color: palette.goldWaveStart,
@@ -155,21 +191,28 @@ const useDrawerStyles = (
         const isDarkSurface =
             palette.background === palette.black ||
             palette.background === palette.darkPurpleBg;
-        const accentColor =
-            (palette as Record<string, string>).purple ?? palette.primary;
-        const activeColor = isDarkSurface ? palette.secondary : accentColor;
-        const fonts = FONT_MAP[baseLang] ?? FONT_MAP.en;
+
+        const paletteExtras = palette as BottomTabPalette;
+
+        const accentColor = palette.purple ?? palette.primary;
+        const activeColor = isDarkSurface
+            ? palette.secondary
+            : accentColor;
+
+        const fonts = getFonts(baseLang);
 
         return StyleSheet.create({
             safeArea: {
                 flex: 1,
                 backgroundColor: palette.background,
             },
+
             headerWrapper: {
                 position: 'relative',
                 backgroundColor: palette.transparent,
                 paddingBottom: curveHeight + verticalScale(6),
             },
+
             headerBox: {
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -177,6 +220,7 @@ const useDrawerStyles = (
                 paddingTop: topInset + HEADER_PAD_V,
                 paddingBottom: HEADER_PAD_V,
             },
+
             logoRing: {
                 width: LOGO_SIZE,
                 height: LOGO_SIZE,
@@ -188,25 +232,30 @@ const useDrawerStyles = (
                 justifyContent: 'center',
                 overflow: 'hidden',
             },
+
             logoImage: {
                 width: LOGO_IMG_SIZE,
                 height: LOGO_IMG_SIZE,
             },
+
             headerDivider: {
                 width: 1,
                 height: HEADER_DIVIDER_H,
                 backgroundColor: palette.whiteOpacity60,
                 marginHorizontal: HEADER_DIVIDER_MX,
             },
+
             headerTextCol: {
                 flex: 1,
             },
+
             headerTitle: {
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(21),
                 fontWeight: '700',
                 color: palette.headerTitleText,
             },
+
             headerSubtitle: {
                 fontFamily: fonts.regular,
                 marginTop: verticalScale(2),
@@ -214,16 +263,19 @@ const useDrawerStyles = (
                 fontWeight: '500',
                 color: palette.headerSubtitleText,
             },
+
             mottoRow: {
                 flexDirection: 'row',
                 alignItems: 'center',
                 marginTop: verticalScale(7),
             },
+
             mottoLine: {
                 flex: 1,
                 height: 1,
                 backgroundColor: palette.goldWaveStart,
             },
+
             mottoText: {
                 fontFamily: fonts.semiBold,
                 marginHorizontal: scale(6),
@@ -231,18 +283,21 @@ const useDrawerStyles = (
                 fontWeight: '600',
                 color: palette.goldWaveStart,
             },
+
             scrollContent: {
                 flexGrow: 1,
                 paddingTop: verticalScale(10),
                 paddingHorizontal: HEADER_PAD_H,
                 paddingBottom: HEADER_PAD_V,
             },
+
             sectionHeaderRow: {
                 flexDirection: 'row',
                 alignItems: 'center',
                 marginBottom: HEADER_PAD_V,
                 paddingHorizontal: scale(4),
             },
+
             sectionTitle: {
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(15.5),
@@ -250,6 +305,7 @@ const useDrawerStyles = (
                 color: activeColor,
                 marginRight: scale(10),
             },
+
             sectionLine: {
                 flex: 1,
                 height: 1,
@@ -257,6 +313,7 @@ const useDrawerStyles = (
                     ? palette.gray200
                     : palette.lightPurpleTint,
             },
+
             navItem: {
                 minHeight: verticalScale(50),
                 flexDirection: 'row',
@@ -267,28 +324,35 @@ const useDrawerStyles = (
                 backgroundColor: palette.transparent,
                 overflow: 'hidden',
             },
+
             navItemActive: {
                 backgroundColor: isDarkSurface
                     ? palette.accent
                     : palette.lightPurpleTint,
             },
+
             navIcon: {
                 width: scale(26),
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginRight: HEADER_PAD_H,
             },
+
             navLabel: {
                 flex: 1,
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(16),
                 fontWeight: '600',
-                color: isDarkSurface ? palette.text : palette.charcoalDark,
+                color: isDarkSurface
+                    ? palette.text
+                    : palette.charcoalDark,
             },
+
             navLabelActive: {
                 fontWeight: '700',
                 color: activeColor,
             },
+
             activeRightBar: {
                 position: 'absolute',
                 right: 0,
@@ -298,6 +362,7 @@ const useDrawerStyles = (
                 borderRadius: scale(4),
                 backgroundColor: activeColor,
             },
+
             itemDivider: {
                 height: 1,
                 backgroundColor: isDarkSurface
@@ -306,13 +371,15 @@ const useDrawerStyles = (
                 marginHorizontal: scale(6),
                 marginVertical: verticalScale(4),
             },
+
             footerBox: {
                 paddingHorizontal: scale(20),
                 paddingTop: scale(6),
                 paddingBottom: verticalScale(18),
                 alignItems: 'center',
-                backgroundColor: palette.background,
+                backgroundColor: palette.white,
             },
+
             footerTopRule: {
                 width: '82%',
                 height: 1,
@@ -321,12 +388,14 @@ const useDrawerStyles = (
                     : palette.lightPurpleTint,
                 marginBottom: HEADER_PAD_V,
             },
+
             footerBlessing: {
                 fontFamily: fonts.semiBold,
                 fontSize: moderateScale(16),
                 fontWeight: '700',
                 color: activeColor,
             },
+
             footerVersion: {
                 fontFamily: fonts.regular,
                 marginTop: verticalScale(4),
@@ -334,19 +403,27 @@ const useDrawerStyles = (
                 fontWeight: '500',
                 color: palette.textSecondary,
             },
+
             sceneStyle: {
                 backgroundColor: palette.background,
             },
+
             drawerStyle: {
                 width: DRAWER_WIDTH,
                 backgroundColor: palette.background,
             },
+
             headerGoldTrim: {
                 height: verticalScale(3),
-                backgroundColor: palette.secondary ?? '#D4AF37',
+                backgroundColor: palette.secondary,
             },
         });
-    }, [palette, topInset, curveHeight, baseLang]);
+    }, [
+        palette,
+        topInset,
+        curveHeight,
+        baseLang,
+    ]);
 };
 
 export default useDrawerStyles;

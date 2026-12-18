@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import {
     FlatList,
     Text,
@@ -23,6 +30,10 @@ import {
 } from '@/utils/mantraStorage';
 import { MantraRowProps, normalizeLang } from '@/navigation/types';
 
+type MantraScreenProps = {
+    lang?: string;
+};
+
 const MantraRow = memo<MantraRowProps>(
     ({
         item,
@@ -35,14 +46,10 @@ const MantraRow = memo<MantraRowProps>(
         styles,
         onSelect,
     }) => {
-        const displayName = useMemo(
-            () => getLocalizedMantraName(item, language),
-            [item, language],
-        );
-        const displaySub = useMemo(
-            () => (item.fullLine ? getLocalizedMantraFullLine(item, language) : ''),
-            [item, language],
-        );
+        const displayName = getLocalizedMantraName(item, language);
+        const displaySub = item.fullLine
+            ? getLocalizedMantraFullLine(item, language)
+            : '';
 
         const handlePress = useCallback(() => {
             onSelect(item);
@@ -60,24 +67,31 @@ const MantraRow = memo<MantraRowProps>(
                         style={[
                             styles.badgeCircle,
                             {
-                                backgroundColor:
-                                    item.themeColor || fallbackBadgeColor,
+                                backgroundColor: item.themeColor || fallbackBadgeColor,
                             },
                         ]}
                     >
-                        <Text style={styles.badgeOm}>ॐ</Text>
+                        <Text style={styles.badgeOm} allowFontScaling={false}>
+                            ॐ
+                        </Text>
                     </View>
                     <View style={styles.mantraTextWrap}>
-                        <Text style={styles.mantraName}>{displayName}</Text>
+                        <Text style={styles.mantraName} allowFontScaling={false}>
+                            {displayName}
+                        </Text>
                         {!!displaySub && (
-                            <Text style={styles.mantraSub} numberOfLines={1}>
+                            <Text
+                                style={styles.mantraSub}
+                                numberOfLines={1}
+                                allowFontScaling={false}
+                            >
                                 {displaySub}
                             </Text>
                         )}
                     </View>
                 </View>
 
-                <Text style={styles.selectPill}>
+                <Text style={styles.selectPill} allowFontScaling={false}>
                     {isActive ? activeLabel : selectLabel}
                 </Text>
             </TouchableOpacity>
@@ -89,7 +103,7 @@ MantraRow.displayName = 'MantraRow';
 
 const keyExtractor = (item: MantraItem) => item.id;
 
-const Mantra: React.FC = () => {
+const Mantra: React.FC<MantraScreenProps> = ({ lang }) => {
     const { t, i18n } = useTranslation();
     const navigation = useNavigation();
     const colorScheme = useColorScheme();
@@ -101,24 +115,32 @@ const Mantra: React.FC = () => {
     );
 
     const [currentLang, setCurrentLang] = useState<string>(() =>
-        normalizeLang(i18n.resolvedLanguage || i18n.language),
+        normalizeLang(lang || i18n.resolvedLanguage || i18n.language),
     );
+    const activeLang = normalizeLang(
+        lang || currentLang || i18n.resolvedLanguage || i18n.language,
+    );
+    const langRef = useRef(activeLang);
+    langRef.current = activeLang;
 
     useEffect(() => {
         const syncLang = (lng?: string) => {
             const next = normalizeLang(
-                lng || i18n.resolvedLanguage || i18n.language,
+                lang || lng || i18n.resolvedLanguage || i18n.language,
             );
-            setCurrentLang(prev => (prev === next ? prev : next));
+            if (langRef.current !== next) {
+                langRef.current = next;
+                setCurrentLang(next);
+            }
         };
 
         i18n.on('languageChanged', syncLang);
         return () => {
             i18n.off('languageChanged', syncLang);
         };
-    }, [i18n]);
+    }, [i18n, lang]);
 
-    const styles = useMantraStyles(currentLang, theme);
+    const styles = useMantraStyles(activeLang, theme);
 
     const [mantras, setMantras] = useState<MantraItem[]>(DEFAULT_MANTRAS);
     const [activeId, setActiveId] = useState<string>('radhe-radhe');
@@ -126,6 +148,7 @@ const Mantra: React.FC = () => {
 
     const isMountedRef = useRef(true);
     const selectingRef = useRef(false);
+    const loadInFlightRef = useRef<Promise<void> | null>(null);
 
     useEffect(() => {
         isMountedRef.current = true;
@@ -135,21 +158,32 @@ const Mantra: React.FC = () => {
     }, []);
 
     const loadMantrasState = useCallback(async () => {
-        try {
-            const [list, active] = await Promise.all([
-                getSavedMantras(),
-                getActiveMantra(),
-            ]);
-            if (!isMountedRef.current) return;
-            if (Array.isArray(list) && list.length > 0) {
-                setMantras(list);
-            }
-            if (active?.id) {
-                setActiveId(active.id);
-            }
-        } catch {
-            // Fallback to DEFAULT_MANTRAS on storage read failure
+        if (loadInFlightRef.current) {
+            return loadInFlightRef.current;
         }
+
+        const task = (async () => {
+            try {
+                const [list, active] = await Promise.all([
+                    getSavedMantras(),
+                    getActiveMantra(),
+                ]);
+                if (!isMountedRef.current) return;
+                if (Array.isArray(list) && list.length > 0) {
+                    setMantras(list);
+                }
+                if (active?.id) {
+                    setActiveId(active.id);
+                }
+            } catch {
+                // Fallback to DEFAULT_MANTRAS on storage read failure
+            } finally {
+                loadInFlightRef.current = null;
+            }
+        })();
+
+        loadInFlightRef.current = task;
+        return task;
     }, []);
 
     useFocusEffect(
@@ -157,35 +191,36 @@ const Mantra: React.FC = () => {
             void loadMantrasState();
         }, [loadMantrasState]),
     );
+
     const screenStrings = useMemo(
         () => ({
             headerTitle: String(
                 t('mantras.headerTitle', {
-                    lng: currentLang,
-                    defaultValue: currentLang === 'hi' ? 'मंत्र' : 'Mantras',
+                    lng: activeLang,
+                    defaultValue: activeLang === 'hi' ? 'मंत्र' : 'Mantras',
                 }),
             ),
             listTitle: String(
                 t('mantras.listTitle', {
-                    lng: currentLang,
+                    lng: activeLang,
                     defaultValue:
-                        currentLang === 'hi' ? 'मंत्र चुनें' : 'Select a Mantra',
+                        activeLang === 'hi' ? 'मंत्र चुनें' : 'Select a Mantra',
                 }),
             ),
             activeLabel: String(
                 t('mantras.active', {
-                    lng: currentLang,
-                    defaultValue: currentLang === 'hi' ? 'सक्रिय' : 'Active',
+                    lng: activeLang,
+                    defaultValue: activeLang === 'hi' ? 'सक्रिय' : 'Active',
                 }),
             ),
             selectLabel: String(
                 t('mantras.select', {
-                    lng: currentLang,
-                    defaultValue: currentLang === 'hi' ? 'चुनें' : 'Select',
+                    lng: activeLang,
+                    defaultValue: activeLang === 'hi' ? 'चुनें' : 'Select',
                 }),
             ),
         }),
-        [t, currentLang],
+        [t, activeLang],
     );
 
     const handleSelectMantra = useCallback(
@@ -195,11 +230,8 @@ const Mantra: React.FC = () => {
             setIsSelecting(true);
 
             try {
-                const localizedName = getLocalizedMantraName(item, currentLang);
-                const localizedFullLine = getLocalizedMantraFullLine(
-                    item,
-                    currentLang,
-                );
+                const localizedName = getLocalizedMantraName(item, activeLang);
+                const localizedFullLine = getLocalizedMantraFullLine(item, activeLang);
 
                 await setActiveMantra({
                     ...item,
@@ -221,21 +253,23 @@ const Mantra: React.FC = () => {
                 }
             }
         },
-        [currentLang, navigation],
+        [activeLang, navigation],
     );
 
     const handleBackPress = useCallback(() => {
         if (navigation.canGoBack()) {
             navigation.goBack();
         } else {
-            (navigation as { navigate: (name: string) => void }).navigate(
-                'HomeTab',
-            );
+            (navigation as { navigate: (name: string) => void }).navigate('HomeTab');
         }
     }, [navigation]);
 
     const listHeader = useMemo(
-        () => <Text style={styles.listTitle}>{screenStrings.listTitle}</Text>,
+        () => (
+            <Text style={styles.listTitle} allowFontScaling={false}>
+                {screenStrings.listTitle}
+            </Text>
+        ),
         [styles.listTitle, screenStrings.listTitle],
     );
 
@@ -245,7 +279,7 @@ const Mantra: React.FC = () => {
                 item={item}
                 isActive={item.id === activeId}
                 isDisabled={isSelecting}
-                language={currentLang}
+                language={activeLang}
                 fallbackBadgeColor={palette.secondary}
                 activeLabel={screenStrings.activeLabel}
                 selectLabel={screenStrings.selectLabel}
@@ -256,7 +290,7 @@ const Mantra: React.FC = () => {
         [
             activeId,
             isSelecting,
-            currentLang,
+            activeLang,
             palette.secondary,
             screenStrings.activeLabel,
             screenStrings.selectLabel,
@@ -273,7 +307,7 @@ const Mantra: React.FC = () => {
                 onBackPress={handleBackPress}
                 gradientKey="japCounter"
                 theme={theme}
-                language={currentLang}
+                language={activeLang}
             />
 
             <FlatList

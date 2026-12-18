@@ -43,12 +43,21 @@
     "malaMode": "माला मोड",
     "mantra": "मंत्र",
     "aarti": "आरतियाँ",
-    "bhaktiDiary": "भक्ति डायरी"
+    "bhaktiDiary": "भक्ति डायरी",
+    "manual": "मैनुअल",
+    "automatic": "ऑटो",
+    "auto": "ऑटो",
+    "resume": "फिर शुरू करें",
+    "resumeAuto": "ऑटो फिर शुरू करें",
+    "resumeAutomatic": "ऑटो मोड फिर शुरू करें"
   },
   "japCounter": {
     "title": "जप काउंटर",
     "malaModeTitle": "माला मोड",
     "manual": "मैनुअल",
+    "automatic": "ऑटो",
+    "auto": "ऑटो",
+    "automaticMode": "ऑटो मोड",
     "malaMode": "माला मोड",
     "defaultMantra": "राधा",
     "radhaAccent": "राधा",
@@ -56,6 +65,8 @@
     "spokenNaam": "राधा",
     "tapToCount": "जप गिनें",
     "manualStepHint": "+ / − से गिनें",
+    "autoRunningHint": "ऑटो जप चल रहा है...",
+    "autoPausedHint": "ऑटो जप रुका हुआ है",
     "counts": "काउंट्स",
     "todayCount": "जप संख्या",
     "rounds": "माला",
@@ -65,7 +76,11 @@
     "resetConfirmMessage": "क्या आप वर्तमान जप गिनती रीसेट करना चाहते हैं?",
     "settings": "सेटिंग्स",
     "sound": "ध्वनि",
-    "vibration": "वाइब्रेशन"
+    "vibration": "वाइब्रेशन",
+    "pause": "रोकें",
+    "resume": "फिर शुरू करें",
+    "resumeAuto": "ऑटो फिर शुरू करें",
+    "resumeAutomatic": "ऑटो मोड फिर शुरू करें"
   },
   "shortcuts": {
     "japCounter": "जप काउंटर",

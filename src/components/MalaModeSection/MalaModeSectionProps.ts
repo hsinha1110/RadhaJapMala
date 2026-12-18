@@ -1,5 +1,5 @@
 export interface VibrationIconProps {
-    size: number;
-    color: string;
-    vibrating: boolean;
+    readonly size: number;
+    readonly color: string;
+    readonly vibrating: boolean;
 }

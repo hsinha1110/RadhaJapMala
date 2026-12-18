@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Text,
@@ -9,22 +9,24 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '@/components/AppHeader/AppHeader';
-import AartiLyricsModal, {
-  AartiDataItem,
-  AartiLangCode,
-  LocalizedAartiText,
-} from '@/components/AartiLyricsModal/AartiLyricsModal';
+
 import { ThemeType } from '@/styles/colors';
 import { AARTIS_DATA, SUPPORTED_LANGUAGES } from '@/constants/data';
 import { AartiRowProps } from '@/navigation/types';
 import useAartisStyles from '@/screens/main/Aartiyaan/styles';
+import { AartiDataItem, AartiLangCode, LocalizedAartiText } from '@/components/AartiLyricsModal/AartiLyricsModalProps';
+import AartiLyricsModal from '@/components/AartiLyricsModal/AartiLyricsModal';
+
+type AartiyaanProps = {
+  lang?: string;
+};
 
 const SUPPORTED_LANG_SET = new Set<string>(
   Array.from(SUPPORTED_LANGUAGES as Iterable<string>),
 );
 
 const normalizeLang = (lng?: string): AartiLangCode => {
-  const base = (lng || 'hi').split('-')[0].toLowerCase();
+  const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
   return SUPPORTED_LANG_SET.has(base) ? (base as AartiLangCode) : 'hi';
 };
 
@@ -48,6 +50,9 @@ const AartiRow = memo<AartiRowProps>(({ item, language, styles, onSelect }) => {
     onSelect(item);
   }, [onSelect, item]);
 
+  const title = getLocalizedText(item.title, language);
+  const subtitle = getLocalizedText(item.subtitle, language);
+
   return (
     <TouchableOpacity
       style={styles.card}
@@ -55,21 +60,25 @@ const AartiRow = memo<AartiRowProps>(({ item, language, styles, onSelect }) => {
       onPress={handlePress}
     >
       <View style={styles.cardTextWrap}>
-        <Text style={styles.cardTitle}>
-          {getLocalizedText(item.title, language)}
+        <Text style={styles.cardTitle} allowFontScaling={false}>
+          {title}
         </Text>
-        <Text style={styles.cardSubtitle}>
-          {getLocalizedText(item.subtitle, language)}
+        <Text style={styles.cardSubtitle} allowFontScaling={false}>
+          {subtitle}
         </Text>
       </View>
-      <Text style={styles.cardChevron}>›</Text>
+      <Text style={styles.cardChevron} allowFontScaling={false}>
+        ›
+      </Text>
     </TouchableOpacity>
   );
 });
 
+AartiRow.displayName = 'AartiRow';
+
 const keyExtractor = (item: AartiDataItem) => item.id;
 
-const Aartiyaan: React.FC = () => {
+const Aartiyaan: React.FC<AartiyaanProps> = ({ lang }) => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<{
     canGoBack: () => boolean;
@@ -80,26 +89,36 @@ const Aartiyaan: React.FC = () => {
   const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
 
   const [currentLang, setCurrentLang] = useState<AartiLangCode>(() =>
-    normalizeLang(i18n.resolvedLanguage || i18n.language),
+    normalizeLang(lang || i18n.resolvedLanguage || i18n.language),
   );
+  const activeLang = normalizeLang(
+    lang || currentLang || i18n.resolvedLanguage || i18n.language,
+  );
+  const langRef = useRef<AartiLangCode>(activeLang);
+  langRef.current = activeLang;
+
   const [selectedAarti, setSelectedAarti] = useState<AartiDataItem | null>(
     null,
   );
 
   useEffect(() => {
     const handleLangChange = (lng?: string) => {
-      const next = normalizeLang(lng || i18n.resolvedLanguage || i18n.language);
-      setCurrentLang(prev => (prev === next ? prev : next));
+      const next = normalizeLang(
+        lang || lng || i18n.resolvedLanguage || i18n.language,
+      );
+      if (langRef.current !== next) {
+        langRef.current = next;
+        setCurrentLang(next);
+      }
     };
 
     i18n.on('languageChanged', handleLangChange);
     return () => {
       i18n.off('languageChanged', handleLangChange);
     };
-  }, [i18n]);
+  }, [i18n, lang]);
 
-  const styles = useAartisStyles(currentLang, theme);
-  const listData = useMemo(() => [...AARTIS_DATA], []);
+  const styles = useAartisStyles(activeLang, theme);
 
   const handleBackPress = useCallback(() => {
     if (selectedAarti) {
@@ -125,12 +144,12 @@ const Aartiyaan: React.FC = () => {
     ({ item }: { item: AartiDataItem }) => (
       <AartiRow
         item={item}
-        language={currentLang}
+        language={activeLang}
         styles={styles}
         onSelect={handleSelectAarti}
       />
     ),
-    [currentLang, handleSelectAarti, styles],
+    [activeLang, handleSelectAarti, styles],
   );
 
   const localizedSelectedAarti = useMemo<AartiDataItem | null>(() => {
@@ -141,25 +160,25 @@ const Aartiyaan: React.FC = () => {
       ...selectedAarti,
       title: {
         ...selectedAarti.title,
-        [currentLang]: getLocalizedText(selectedAarti.title, currentLang),
+        [activeLang]: getLocalizedText(selectedAarti.title, activeLang),
       },
       subtitle: {
         ...selectedAarti.subtitle,
-        [currentLang]: getLocalizedText(selectedAarti.subtitle, currentLang),
+        [activeLang]: getLocalizedText(selectedAarti.subtitle, activeLang),
       },
       summary: {
         ...selectedAarti.summary,
-        [currentLang]: getLocalizedText(selectedAarti.summary, currentLang),
+        [activeLang]: getLocalizedText(selectedAarti.summary, activeLang),
       },
       lyrics: {
         ...selectedAarti.lyrics,
-        [currentLang]: getLocalizedText(selectedAarti.lyrics, currentLang),
+        [activeLang]: getLocalizedText(selectedAarti.lyrics, activeLang),
       },
     };
-  }, [selectedAarti, currentLang]);
+  }, [selectedAarti, activeLang]);
 
-  const headerTitle = t('aartiyaan.headerTitle', { lng: currentLang });
-  const closeLabel = t('common.close', { lng: currentLang });
+  const headerTitle = t('aartiyaan.headerTitle', { lng: activeLang });
+  const closeLabel = t('common.close', { lng: activeLang });
 
   return (
     <View style={styles.container}>
@@ -169,11 +188,11 @@ const Aartiyaan: React.FC = () => {
         onBackPress={handleBackPress}
         gradientKey="japCounter"
         theme={theme}
-        language={currentLang}
+        language={activeLang}
       />
 
       <FlatList
-        data={listData}
+        data={AARTIS_DATA}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
@@ -187,7 +206,7 @@ const Aartiyaan: React.FC = () => {
       <AartiLyricsModal
         visible={Boolean(localizedSelectedAarti)}
         aarti={localizedSelectedAarti}
-        language={currentLang}
+        language={activeLang}
         theme={theme}
         closeLabel={closeLabel}
         onClose={handleCloseLyrics}

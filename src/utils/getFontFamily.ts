@@ -1,30 +1,50 @@
 
 import FontFamily from '@/styles/fontFamily';
 
-type FontWeight = 'Regular' | 'Medium' | 'SemiBold' | 'Bold';
+type FontWeight =
+  | 'Regular'
+  | 'Medium'
+  | 'SemiBold'
+  | 'Bold';
+
+type FontFamilyKey = keyof typeof FontFamily;
 
 const getFontFamily = (
-  language: string,
+  language: string = 'hi',
   weight: FontWeight = 'Regular',
-) => {
-  switch (language) {
+): string => {
+  const lang = language
+    .trim()
+    .toLowerCase()
+    .split(/[-_]/)[0];
+
+  let fontKey: FontFamilyKey;
+
+  switch (lang) {
     case 'hi':
     case 'mr':
-      return FontFamily[`NotoSansDevanagari${weight}`];
+      fontKey = `NotoSansDevanagari${weight}` as FontFamilyKey;
+      break;
 
     case 'ta':
-      return FontFamily[`NotoSansTamil${weight}`];
+      fontKey = `NotoSansTamil${weight}` as FontFamilyKey;
+      break;
 
     case 'gu':
-      return FontFamily[`NotoSansGujarati${weight}`];
+      fontKey = `NotoSansGujarati${weight}` as FontFamilyKey;
+      break;
 
     case 'bn':
-      return FontFamily[`NotoSansBengali${weight}`];
+      fontKey = `NotoSansBengali${weight}` as FontFamilyKey;
+      break;
 
     case 'en':
     default:
-      return FontFamily[`Inter${weight}`];
+      fontKey = `Inter${weight}` as FontFamilyKey;
+      break;
   }
+
+  return FontFamily[fontKey];
 };
 
 export default getFontFamily;

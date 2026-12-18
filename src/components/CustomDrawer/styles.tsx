@@ -1,12 +1,74 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AppColors } from '@/styles/colors';
+
 import {
     scale,
     verticalScale,
     moderateScale,
 } from '@/styles/scaling';
+
+// Precomputed dimensions
+const HEADER_PADDING_H = scale(12);
+const HEADER_PADDING_TOP = verticalScale(10);
+const HEADER_PADDING_BOTTOM = verticalScale(12);
+
+const LOGO_SIZE = scale(52);
+const LOGO_RADIUS = scale(26);
+const LOGO_IMAGE_SIZE = scale(46);
+
+const HEADER_DIVIDER_HEIGHT = verticalScale(44);
+const HEADER_DIVIDER_MARGIN = scale(10);
+
+const HEADER_TITLE_SIZE = moderateScale(18);
+const HEADER_SUBTITLE_SIZE = moderateScale(11);
+const HEADER_SUBTITLE_MARGIN = verticalScale(1);
+
+const MOTTO_MARGIN_TOP = verticalScale(4);
+const MOTTO_TEXT_MARGIN = scale(6);
+const MOTTO_TEXT_SIZE = moderateScale(10.5);
+
+const HEADER_TRIM_HEIGHT = verticalScale(3);
+
+const SCROLL_PADDING_TOP = verticalScale(8);
+const SCROLL_PADDING_H = scale(12);
+const SCROLL_PADDING_BOTTOM = verticalScale(6);
+
+const SECTION_MARGIN_BOTTOM = verticalScale(6);
+const SECTION_PADDING_H = scale(4);
+const SECTION_TITLE_SIZE = moderateScale(14);
+const SECTION_TITLE_MARGIN = scale(8);
+
+const NAV_ITEM_MIN_HEIGHT = verticalScale(28);
+const NAV_ITEM_PADDING_V = verticalScale(2);
+const NAV_ITEM_PADDING_H = scale(10);
+const NAV_ITEM_RADIUS = moderateScale(8);
+
+const NAV_ICON_WIDTH = scale(20);
+const NAV_ICON_MARGIN = scale(10);
+
+const NAV_LABEL_SIZE = moderateScale(14);
+
+const ACTIVE_BAR_TOP = verticalScale(4);
+const ACTIVE_BAR_WIDTH = scale(3);
+const ACTIVE_BAR_RADIUS = scale(4);
+
+const ITEM_DIVIDER_MARGIN = scale(6);
+
+const FOOTER_PADDING_H = scale(16);
+const FOOTER_PADDING_TOP = verticalScale(4);
+const FOOTER_PADDING_BOTTOM = verticalScale(10);
+const FOOTER_RULE_MARGIN_BOTTOM = verticalScale(8);
+
+const FOOTER_BLESSING_SIZE = moderateScale(14.5);
+const FOOTER_VERSION_MARGIN_TOP = verticalScale(2);
+const FOOTER_VERSION_SIZE = moderateScale(11);
+
+const DRAWER_WIDTH = scale(290);
+
+const DRAWER_WHITE = '#FFFFFF';
 
 const useDrawerStyles = (palette: AppColors) => {
     return useMemo(
@@ -14,7 +76,7 @@ const useDrawerStyles = (palette: AppColors) => {
             StyleSheet.create({
                 safeArea: {
                     flex: 1,
-                    backgroundColor: palette.purple,
+                    backgroundColor: DRAWER_WHITE,
                 },
 
                 // Header
@@ -25,34 +87,34 @@ const useDrawerStyles = (palette: AppColors) => {
                 headerBox: {
                     flexDirection: 'row',
                     alignItems: 'center',
-                    paddingHorizontal: scale(12),
-                    paddingTop: verticalScale(10),
-                    paddingBottom: verticalScale(12),
+                    paddingHorizontal: HEADER_PADDING_H,
+                    paddingTop: HEADER_PADDING_TOP,
+                    paddingBottom: HEADER_PADDING_BOTTOM,
                     backgroundColor: palette.purple,
                 },
 
                 logoRing: {
-                    width: scale(52),
-                    height: scale(52),
-                    borderRadius: scale(26),
+                    width: LOGO_SIZE,
+                    height: LOGO_SIZE,
+                    borderRadius: LOGO_RADIUS,
                     borderWidth: 2,
                     borderColor: palette.secondary,
-                    backgroundColor: palette.white,
+                    backgroundColor: DRAWER_WHITE,
                     alignItems: 'center',
                     justifyContent: 'center',
                     overflow: 'hidden',
                 },
 
                 logoImage: {
-                    width: scale(46),
-                    height: scale(46),
+                    width: LOGO_IMAGE_SIZE,
+                    height: LOGO_IMAGE_SIZE,
                 },
 
                 headerDivider: {
                     width: 1,
-                    height: verticalScale(44),
+                    height: HEADER_DIVIDER_HEIGHT,
                     backgroundColor: palette.whiteOpacity60,
-                    marginHorizontal: scale(10),
+                    marginHorizontal: HEADER_DIVIDER_MARGIN,
                 },
 
                 headerTextCol: {
@@ -60,15 +122,15 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 headerTitle: {
-                    fontSize: moderateScale(18),
+                    fontSize: HEADER_TITLE_SIZE,
                     fontWeight: '700',
                     color: palette.white,
                     includeFontPadding: false,
                 },
 
                 headerSubtitle: {
-                    marginTop: verticalScale(1),
-                    fontSize: moderateScale(11),
+                    marginTop: HEADER_SUBTITLE_MARGIN,
+                    fontSize: HEADER_SUBTITLE_SIZE,
                     fontWeight: '500',
                     color: palette.accent,
                     includeFontPadding: false,
@@ -77,7 +139,7 @@ const useDrawerStyles = (palette: AppColors) => {
                 mottoRow: {
                     flexDirection: 'row',
                     alignItems: 'center',
-                    marginTop: verticalScale(4),
+                    marginTop: MOTTO_MARGIN_TOP,
                 },
 
                 mottoLine: {
@@ -87,39 +149,40 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 mottoText: {
-                    marginHorizontal: scale(6),
-                    fontSize: moderateScale(10.5),
+                    marginHorizontal: MOTTO_TEXT_MARGIN,
+                    fontSize: MOTTO_TEXT_SIZE,
                     fontWeight: '600',
                     color: palette.secondary,
                     includeFontPadding: false,
                 },
 
                 headerGoldTrim: {
-                    height: verticalScale(3),
+                    height: HEADER_TRIM_HEIGHT,
                     backgroundColor: palette.secondary,
                 },
 
                 // Menu Scroll
                 scrollContent: {
                     flexGrow: 1,
-                    paddingTop: verticalScale(8),
-                    paddingHorizontal: scale(12),
-                    paddingBottom: verticalScale(6),
-                    backgroundColor: palette.white,
+                    paddingTop: SCROLL_PADDING_TOP,
+                    paddingHorizontal: SCROLL_PADDING_H,
+                    paddingBottom: SCROLL_PADDING_BOTTOM,
+                    backgroundColor: DRAWER_WHITE,
                 },
 
                 sectionHeaderRow: {
                     flexDirection: 'row',
                     alignItems: 'center',
-                    marginBottom: verticalScale(6),
-                    paddingHorizontal: scale(4),
+                    marginBottom: SECTION_MARGIN_BOTTOM,
+                    paddingHorizontal: SECTION_PADDING_H,
+                    backgroundColor: DRAWER_WHITE,
                 },
 
                 sectionTitle: {
-                    fontSize: moderateScale(14),
+                    fontSize: SECTION_TITLE_SIZE,
                     fontWeight: '700',
                     color: palette.primary,
-                    marginRight: scale(8),
+                    marginRight: SECTION_TITLE_MARGIN,
                     includeFontPadding: false,
                 },
 
@@ -129,15 +192,15 @@ const useDrawerStyles = (palette: AppColors) => {
                     backgroundColor: palette.gray200,
                 },
 
-                // Nav Items
+                // Navigation Items
                 navItem: {
-                    minHeight: verticalScale(28),
+                    minHeight: NAV_ITEM_MIN_HEIGHT,
                     flexDirection: 'row',
                     alignItems: 'center',
-                    paddingVertical: verticalScale(2),
-                    paddingHorizontal: scale(10),
-                    borderRadius: moderateScale(8),
-                    backgroundColor: palette.transparent,
+                    paddingVertical: NAV_ITEM_PADDING_V,
+                    paddingHorizontal: NAV_ITEM_PADDING_H,
+                    borderRadius: NAV_ITEM_RADIUS,
+                    backgroundColor: DRAWER_WHITE,
                     overflow: 'hidden',
                 },
 
@@ -146,17 +209,17 @@ const useDrawerStyles = (palette: AppColors) => {
                 },
 
                 navIcon: {
-                    width: scale(20),
+                    width: NAV_ICON_WIDTH,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    marginRight: scale(10),
+                    marginRight: NAV_ICON_MARGIN,
                 },
 
                 navLabel: {
                     flex: 1,
-                    fontSize: moderateScale(14),
+                    fontSize: NAV_LABEL_SIZE,
                     fontWeight: '600',
-                    color: palette.text,
+                    color: '#292929',
                     includeFontPadding: false,
                 },
 
@@ -168,46 +231,46 @@ const useDrawerStyles = (palette: AppColors) => {
                 activeRightBar: {
                     position: 'absolute',
                     right: 0,
-                    top: verticalScale(4),
-                    bottom: verticalScale(4),
-                    width: scale(3),
-                    borderRadius: scale(4),
+                    top: ACTIVE_BAR_TOP,
+                    bottom: ACTIVE_BAR_TOP,
+                    width: ACTIVE_BAR_WIDTH,
+                    borderRadius: ACTIVE_BAR_RADIUS,
                     backgroundColor: palette.primary,
                 },
 
                 itemDivider: {
                     height: 1,
                     backgroundColor: palette.gray200,
-                    marginHorizontal: scale(6),
+                    marginHorizontal: ITEM_DIVIDER_MARGIN,
                     marginVertical: 0,
                 },
 
                 // Footer
                 footerBox: {
-                    paddingHorizontal: scale(16),
-                    paddingTop: verticalScale(4),
-                    paddingBottom: verticalScale(10),
+                    paddingHorizontal: FOOTER_PADDING_H,
+                    paddingTop: FOOTER_PADDING_TOP,
+                    paddingBottom: FOOTER_PADDING_BOTTOM,
                     alignItems: 'center',
-                    backgroundColor: palette.background,
+                    backgroundColor: DRAWER_WHITE,
                 },
 
                 footerTopRule: {
                     width: '82%',
                     height: 1,
                     backgroundColor: palette.gray200,
-                    marginBottom: verticalScale(8),
+                    marginBottom: FOOTER_RULE_MARGIN_BOTTOM,
                 },
 
                 footerBlessing: {
-                    fontSize: moderateScale(14.5),
+                    fontSize: FOOTER_BLESSING_SIZE,
                     fontWeight: '700',
                     color: palette.primary,
                     includeFontPadding: false,
                 },
 
                 footerVersion: {
-                    marginTop: verticalScale(2),
-                    fontSize: moderateScale(11),
+                    marginTop: FOOTER_VERSION_MARGIN_TOP,
+                    fontSize: FOOTER_VERSION_SIZE,
                     fontWeight: '500',
                     color: palette.textSecondary,
                     includeFontPadding: false,
@@ -215,12 +278,12 @@ const useDrawerStyles = (palette: AppColors) => {
 
                 // Drawer & Scene
                 sceneStyle: {
-                    backgroundColor: palette.white,
+                    backgroundColor: DRAWER_WHITE,
                 },
 
                 drawerStyle: {
-                    width: scale(290),
-                    backgroundColor: palette.white,
+                    width: DRAWER_WIDTH,
+                    backgroundColor: DRAWER_WHITE,
                 },
             }),
         [palette],

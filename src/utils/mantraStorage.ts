@@ -1,6 +1,13 @@
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export type MantraLangCode = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
+export type MantraLangCode =
+    | 'hi'
+    | 'en'
+    | 'mr'
+    | 'gu'
+    | 'bn'
+    | 'ta';
 
 export interface MantraItem {
     id: string;
@@ -21,13 +28,23 @@ export interface MantraProgress {
 
 const MANTRA_LIST_KEY = '@radha_jap_mantra_list_v1';
 const ACTIVE_MANTRA_KEY = '@radha_jap_active_mantra_v1';
-const MANTRA_PROGRESS_MAP_KEY = '@radha_jap_mantra_progress_map_v1';
+const MANTRA_PROGRESS_MAP_KEY =
+    '@radha_jap_mantra_progress_map_v1';
 
 export const DEFAULT_MANTRA_PROGRESS: MantraProgress = {
     count: 0,
     completedMalas: 0,
     totalJap: 0,
 };
+
+const SUPPORTED_LANGUAGES = new Set<MantraLangCode>([
+    'hi',
+    'en',
+    'mr',
+    'gu',
+    'bn',
+    'ta',
+]);
 
 export const DEFAULT_MANTRAS: MantraItem[] = [
     {
@@ -170,29 +187,86 @@ export const DEFAULT_MANTRAS: MantraItem[] = [
     },
 ];
 
-const normalizeLang = (lng?: string): MantraLangCode => {
-    const base = (lng || 'hi').split('-')[0].toLowerCase();
-    if (
-        base === 'hi' ||
-        base === 'en' ||
-        base === 'mr' ||
-        base === 'gu' ||
-        base === 'bn' ||
-        base === 'ta'
-    ) {
-        return base;
-    }
-    return 'hi';
+/**
+ * Normalize supported language.
+ */
+const normalizeLang = (
+    lng?: string,
+): MantraLangCode => {
+    const base = (lng || 'hi')
+        .trim()
+        .toLowerCase()
+        .split(/[-_]/)[0];
+
+    return SUPPORTED_LANGUAGES.has(base as MantraLangCode)
+        ? (base as MantraLangCode)
+        : 'hi';
 };
 
+/**
+ * Validate positive integer.
+ */
+const normalizePositiveInteger = (
+    value: unknown,
+    fallback: number,
+): number => {
+    const parsed = Number(value);
+
+    if (
+        !Number.isFinite(parsed) ||
+        !Number.isInteger(parsed) ||
+        parsed <= 0
+    ) {
+        return fallback;
+    }
+
+    return parsed;
+};
+
+/**
+ * Normalize non-negative integer.
+ */
+const normalizeCount = (value: unknown): number => {
+    const parsed = Number(value);
+
+    if (!Number.isFinite(parsed) || parsed < 0) {
+        return 0;
+    }
+
+    return Math.floor(parsed);
+};
+
+/**
+ * Validate a mantra item.
+ */
+const isValidMantra = (item: unknown): item is MantraItem => {
+    if (!item || typeof item !== 'object') {
+        return false;
+    }
+
+    const mantra = item as Partial<MantraItem>;
+
+    return (
+        typeof mantra.id === 'string' &&
+        mantra.id.trim().length > 0 &&
+        typeof mantra.name === 'string' &&
+        mantra.name.trim().length > 0
+    );
+};
+
+/**
+ * Localized mantra name.
+ */
 export const getLocalizedMantraName = (
     item: MantraItem,
     language?: string,
 ): string => {
     const code = normalizeLang(language);
+
     if (item.isCustom) {
         return item.name;
     }
+
     return (
         item.localizedNames?.[code] ||
         item.localizedNames?.hi ||
@@ -200,14 +274,19 @@ export const getLocalizedMantraName = (
     );
 };
 
+/**
+ * Localized mantra full line.
+ */
 export const getLocalizedMantraFullLine = (
     item: MantraItem,
     language?: string,
 ): string => {
     const code = normalizeLang(language);
+
     if (item.isCustom) {
         return item.fullLine || item.name;
     }
+
     return (
         item.localizedFullLines?.[code] ||
         item.localizedFullLines?.hi ||
@@ -216,132 +295,326 @@ export const getLocalizedMantraFullLine = (
     );
 };
 
+/**
+ * Merge default mantra data with saved data.
+ */
+const mergeDefaultMantra = (
+    item: MantraItem,
+): MantraItem => {
+    if (item.isCustom) {
+        return {
+            ...item,
+            name: item.name.trim(),
+            fullLine: item.fullLine || item.name,
+            dailyTarget: normalizePositiveInteger(
+                item.dailyTarget,
+                108,
+            ),
+        };
+    }
+
+    const defaultMatch = DEFAULT_MANTRAS.find(
+        mantra => mantra.id === item.id,
+    );
+
+    if (!defaultMatch) {
+        return item;
+    }
+
+    return {
+        ...defaultMatch,
+        ...item,
+        localizedNames: {
+            ...defaultMatch.localizedNames,
+            ...item.localizedNames,
+        },
+        localizedFullLines: {
+            ...defaultMatch.localizedFullLines,
+            ...item.localizedFullLines,
+        },
+    };
+};
+
+/**
+ * Get saved mantras.
+ */
 export const getSavedMantras = async (): Promise<MantraItem[]> => {
     try {
         const raw = await AsyncStorage.getItem(MANTRA_LIST_KEY);
-        if (!raw) return DEFAULT_MANTRAS;
-        const parsed = JSON.parse(raw) as MantraItem[];
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-            return DEFAULT_MANTRAS;
+
+        if (!raw) {
+            return [...DEFAULT_MANTRAS];
         }
-        return parsed.map(item => {
-            const defaultMatch = DEFAULT_MANTRAS.find(d => d.id === item.id);
-            if (!defaultMatch || item.isCustom) return item;
-            return {
-                ...defaultMatch,
-                ...item,
-                localizedNames:
-                    item.localizedNames || defaultMatch.localizedNames,
-                localizedFullLines:
-                    item.localizedFullLines || defaultMatch.localizedFullLines,
-            };
-        });
-    } catch {
-        return DEFAULT_MANTRAS;
+
+        const parsed: unknown = JSON.parse(raw);
+
+        if (!Array.isArray(parsed)) {
+            return [...DEFAULT_MANTRAS];
+        }
+
+        const validItems = parsed.filter(isValidMantra);
+
+        if (validItems.length === 0) {
+            return [...DEFAULT_MANTRAS];
+        }
+
+        const mergedItems = validItems.map(mergeDefaultMantra);
+
+        /**
+         * Ensure newly added default mantras are not lost
+         * when an older saved list exists.
+         */
+        const savedIds = new Set(
+            mergedItems.map(item => item.id),
+        );
+
+        const missingDefaults = DEFAULT_MANTRAS.filter(
+            item => !savedIds.has(item.id),
+        );
+
+        return [...mergedItems, ...missingDefaults];
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to load saved mantras:', error);
+        }
+
+        return [...DEFAULT_MANTRAS];
     }
 };
 
+/**
+ * Add a custom mantra.
+ */
 export const addCustomMantra = async (
     item: Omit<MantraItem, 'id' | 'isCustom'>,
 ): Promise<MantraItem[]> => {
+    const name = item.name?.trim();
+
+    if (!name) {
+        throw new Error('Mantra name is required.');
+    }
+
     const existing = await getSavedMantras();
+
     const newItem: MantraItem = {
         ...item,
-        id: `custom-${Date.now()}`,
+        name,
+        fullLine: item.fullLine?.trim() || name,
+        dailyTarget: normalizePositiveInteger(
+            item.dailyTarget,
+            108,
+        ),
+        id: `custom-${Date.now()}-${Math.random()
+            .toString(36)
+            .slice(2, 8)}`,
         isCustom: true,
     };
+
     const updated = [newItem, ...existing];
-    await AsyncStorage.setItem(MANTRA_LIST_KEY, JSON.stringify(updated));
+
+    await AsyncStorage.setItem(
+        MANTRA_LIST_KEY,
+        JSON.stringify(updated),
+    );
+
     await setActiveMantra(newItem);
+
     return updated;
 };
 
-export const setActiveMantra = async (mantra: MantraItem): Promise<void> => {
-    await AsyncStorage.setItem(ACTIVE_MANTRA_KEY, JSON.stringify(mantra));
-};
-
-export const getActiveMantra = async (): Promise<MantraItem | null> => {
-    try {
-        const raw = await AsyncStorage.getItem(ACTIVE_MANTRA_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as MantraItem;
-        if (!parsed || parsed.isCustom) return parsed;
-        const defaultMatch = DEFAULT_MANTRAS.find(d => d.id === parsed.id);
-        if (!defaultMatch) return parsed;
-        return {
-            ...defaultMatch,
-            ...parsed,
-            localizedNames:
-                parsed.localizedNames || defaultMatch.localizedNames,
-            localizedFullLines:
-                parsed.localizedFullLines || defaultMatch.localizedFullLines,
-        };
-    } catch {
-        return null;
+/**
+ * Set active mantra.
+ */
+export const setActiveMantra = async (
+    mantra: MantraItem,
+): Promise<void> => {
+    if (!isValidMantra(mantra)) {
+        throw new Error('Invalid mantra selected.');
     }
+
+    await AsyncStorage.setItem(
+        ACTIVE_MANTRA_KEY,
+        JSON.stringify(mantra),
+    );
 };
 
-let progressMapCache: Record<string, MantraProgress> | null = null;
+/**
+ * Get active mantra.
+ */
+export const getActiveMantra =
+    async (): Promise<MantraItem | null> => {
+        try {
+            const raw = await AsyncStorage.getItem(ACTIVE_MANTRA_KEY);
+
+            if (!raw) {
+                return null;
+            }
+
+            const parsed: unknown = JSON.parse(raw);
+
+            if (!isValidMantra(parsed)) {
+                return null;
+            }
+
+            return mergeDefaultMantra(parsed);
+        } catch (error) {
+            if (__DEV__) {
+                console.warn('Unable to load active mantra:', error);
+            }
+
+            return null;
+        }
+    };
+
+/**
+ * Progress cache.
+ */
+let progressMapCache: Record<string, MantraProgress> | null =
+    null;
+
+let progressLoadPromise: Promise<
+    Record<string, MantraProgress>
+> | null = null;
+
 let progressWriteQueue: Promise<void> = Promise.resolve();
 
-const getProgressMap = async (): Promise<Record<string, MantraProgress>> => {
-    if (progressMapCache) {
-        return progressMapCache;
+/**
+ * Normalize a single progress item.
+ */
+const normalizeProgress = (
+    value: unknown,
+): MantraProgress => {
+    if (!value || typeof value !== 'object') {
+        return { ...DEFAULT_MANTRA_PROGRESS };
     }
-    try {
-        const raw = await AsyncStorage.getItem(MANTRA_PROGRESS_MAP_KEY);
-        if (!raw) {
-            progressMapCache = {};
-            return progressMapCache;
-        }
-        const parsed = JSON.parse(raw) as Record<string, MantraProgress>;
-        progressMapCache =
-            parsed && typeof parsed === 'object' ? parsed : {};
-        return progressMapCache;
-    } catch {
-        progressMapCache = {};
-        return progressMapCache;
-    }
-};
 
-export const getMantraProgress = async (
-    mantraKey: string,
-): Promise<MantraProgress> => {
-    if (!mantraKey) return DEFAULT_MANTRA_PROGRESS;
-    const map = await getProgressMap();
-    const saved = map[mantraKey];
-    if (!saved) return DEFAULT_MANTRA_PROGRESS;
+    const saved = value as Partial<MantraProgress>;
+
     return {
-        count: typeof saved.count === 'number' ? saved.count : 0,
-        completedMalas:
-            typeof saved.completedMalas === 'number' ? saved.completedMalas : 0,
-        totalJap: typeof saved.totalJap === 'number' ? saved.totalJap : 0,
+        count: normalizeCount(saved.count),
+        completedMalas: normalizeCount(saved.completedMalas),
+        totalJap: normalizeCount(saved.totalJap),
     };
 };
 
+/**
+ * Load progress map.
+ * Concurrent loads share the same promise.
+ */
+const getProgressMap = async (): Promise<
+    Record<string, MantraProgress>
+> => {
+    if (progressMapCache) {
+        return progressMapCache;
+    }
+
+    if (progressLoadPromise) {
+        return progressLoadPromise;
+    }
+
+    progressLoadPromise = (async () => {
+        try {
+            const raw = await AsyncStorage.getItem(
+                MANTRA_PROGRESS_MAP_KEY,
+            );
+
+            if (!raw) {
+                progressMapCache = {};
+                return progressMapCache;
+            }
+
+            const parsed: unknown = JSON.parse(raw);
+
+            if (
+                !parsed ||
+                typeof parsed !== 'object' ||
+                Array.isArray(parsed)
+            ) {
+                progressMapCache = {};
+                return progressMapCache;
+            }
+
+            const normalizedMap: Record<string, MantraProgress> = {};
+
+            Object.entries(parsed).forEach(([key, value]) => {
+                if (key.trim()) {
+                    normalizedMap[key] = normalizeProgress(value);
+                }
+            });
+
+            progressMapCache = normalizedMap;
+
+            return progressMapCache;
+        } catch (error) {
+            if (__DEV__) {
+                console.warn('Unable to load mantra progress:', error);
+            }
+
+            progressMapCache = {};
+            return progressMapCache;
+        } finally {
+            progressLoadPromise = null;
+        }
+    })();
+
+    return progressLoadPromise;
+};
+
+/**
+ * Get progress for a specific mantra.
+ */
+export const getMantraProgress = async (
+    mantraKey: string,
+): Promise<MantraProgress> => {
+    if (!mantraKey?.trim()) {
+        return { ...DEFAULT_MANTRA_PROGRESS };
+    }
+
+    const map = await getProgressMap();
+
+    const saved = map[mantraKey];
+
+    return saved
+        ? { ...saved }
+        : { ...DEFAULT_MANTRA_PROGRESS };
+};
+
+/**
+ * Save progress for a specific mantra.
+ * Writes are serialized to prevent lost updates.
+ */
 export const saveMantraProgress = async (
     mantraKey: string,
     progress: MantraProgress,
 ): Promise<void> => {
-    if (!mantraKey) return;
+    if (!mantraKey?.trim()) {
+        return;
+    }
 
-    const cleanProgress: MantraProgress = {
-        count: Math.max(0, Number(progress.count) || 0),
-        completedMalas: Math.max(0, Number(progress.completedMalas) || 0),
-        totalJap: Math.max(0, Number(progress.totalJap) || 0),
-    };
+    const cleanProgress = normalizeProgress(progress);
 
-    progressWriteQueue = progressWriteQueue
+    const operation = progressWriteQueue
         .catch(() => undefined)
         .then(async () => {
             const map = await getProgressMap();
-            map[mantraKey] = cleanProgress;
-            progressMapCache = map;
+
+            const updatedMap = {
+                ...map,
+                [mantraKey]: cleanProgress,
+            };
+
             await AsyncStorage.setItem(
                 MANTRA_PROGRESS_MAP_KEY,
-                JSON.stringify(map),
+                JSON.stringify(updatedMap),
             );
+
+            /**
+             * Update cache only after successful storage write.
+             */
+            progressMapCache = updatedMap;
         });
 
-    return progressWriteQueue;
+    progressWriteQueue = operation;
+
+    return operation;
 };

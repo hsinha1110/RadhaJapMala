@@ -1,3 +1,4 @@
+
 import React, {
     memo,
     useCallback,
@@ -6,6 +7,7 @@ import React, {
     useRef,
     useState,
 } from 'react';
+
 import {
     Alert,
     Text,
@@ -13,18 +15,29 @@ import {
     useColorScheme,
     View,
 } from 'react-native';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
-import { Colors, ThemeType } from '@/styles/colors';
-import { SettingsScreenProps } from '@/navigation/types';
+import { Colors } from '@/styles/colors';
+import type { ThemeType } from '@/styles/colors';
+import type { SettingsScreenProps } from '@/navigation/types';
 import { useDataBackupStyles } from '@/screens/main/DataBackup/styles';
 
-const APP_STORAGE_PREFIXES = ['@radha_naam_jap', '@radhanaamjap'];
+const APP_STORAGE_PREFIXES = [
+    '@radha_naam_jap',
+    '@radhanaamjap',
+] as const;
 
-export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'ta' | 'gu' | 'mr';
+export type SupportedLanguage =
+    | 'hi'
+    | 'en'
+    | 'bn'
+    | 'ta'
+    | 'gu'
+    | 'mr';
 
 const SUPPORTED_LANGUAGES = new Set<SupportedLanguage>([
     'hi',
@@ -36,7 +49,11 @@ const SUPPORTED_LANGUAGES = new Set<SupportedLanguage>([
 ]);
 
 const normalizeLanguage = (lng?: string): SupportedLanguage => {
-    const base = (lng || 'hi').toLowerCase().split(/[-_]/)[0];
+    const base = (lng || 'hi')
+        .split(/[-_]/)[0]
+        .trim()
+        .toLowerCase();
+
     return SUPPORTED_LANGUAGES.has(base as SupportedLanguage)
         ? (base as SupportedLanguage)
         : 'hi';
@@ -45,43 +62,30 @@ const normalizeLanguage = (lng?: string): SupportedLanguage => {
 const isAppStorageKey = (key: string): boolean =>
     APP_STORAGE_PREFIXES.some(prefix => key.startsWith(prefix));
 
-const DataBackup: React.FC<SettingsScreenProps> = ({
+const DataBackup = ({
     navigation,
     theme: controlledTheme,
-}) => {
+}: SettingsScreenProps) => {
     const { t, i18n } = useTranslation();
     const systemScheme = useColorScheme();
 
     const activeTheme: ThemeType =
-        controlledTheme ?? (systemScheme === 'dark' ? 'dark' : 'light');
+        controlledTheme ??
+        (systemScheme === 'dark' ? 'dark' : 'light');
 
-    const palette = useMemo(
-        () => Colors[activeTheme] ?? Colors.light,
-        [activeTheme],
+    const palette = Colors[activeTheme] ?? Colors.light;
+
+    const currentLang = normalizeLanguage(
+        i18n.resolvedLanguage || i18n.language,
     );
-
-    const [currentLang, setCurrentLang] = useState<SupportedLanguage>(() =>
-        normalizeLanguage(i18n.resolvedLanguage || i18n.language),
-    );
-
-    useEffect(() => {
-        const syncLanguage = (lng?: string) => {
-            const next = normalizeLanguage(
-                lng || i18n.resolvedLanguage || i18n.language,
-            );
-            setCurrentLang(prev => (prev === next ? prev : next));
-        };
-
-        i18n.on('languageChanged', syncLanguage);
-        return () => {
-            i18n.off('languageChanged', syncLanguage);
-        };
-    }, [i18n]);
 
     const styles = useDataBackupStyles(palette, currentLang);
 
     const strings = useMemo(() => {
-        const tr = (key: string, params?: Record<string, string | number>) =>
+        const tr = (
+            key: string,
+            params?: Record<string, string | number>,
+        ): string =>
             String(t(key, { lng: currentLang, ...params }));
 
         return {
@@ -108,11 +112,13 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
     const [lastVerified, setLastVerified] = useState<string | null>(null);
     const [isChecking, setIsChecking] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
+
     const busyRef = useRef(false);
     const isMountedRef = useRef(true);
 
     useEffect(() => {
         isMountedRef.current = true;
+
         return () => {
             isMountedRef.current = false;
         };
@@ -122,6 +128,7 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
 
     const getAppKeys = useCallback(async (): Promise<string[]> => {
         const allKeys = await AsyncStorage.getAllKeys();
+
         return allKeys.filter(isAppStorageKey);
     }, []);
 
@@ -133,22 +140,33 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
         if (busyRef.current) {
             return;
         }
+
         busyRef.current = true;
         setIsChecking(true);
+
         try {
             const appKeys = await getAppKeys();
-            const checkedAt = new Date().toLocaleTimeString();
-            if (isMountedRef.current) {
-                setLastVerified(checkedAt);
+
+            if (!isMountedRef.current) {
+                return;
             }
+
+            setLastVerified(new Date().toLocaleTimeString());
+
             Alert.alert(
                 strings.verifiedTitle,
                 strings.formatVerifiedMsg(appKeys.length),
             );
         } catch {
-            Alert.alert(strings.errorTitle, strings.backupError);
+            if (isMountedRef.current) {
+                Alert.alert(
+                    strings.errorTitle,
+                    strings.backupError,
+                );
+            }
         } finally {
             busyRef.current = false;
+
             if (isMountedRef.current) {
                 setIsChecking(false);
             }
@@ -159,46 +177,67 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
         if (busyRef.current) {
             return;
         }
-        Alert.alert(strings.resetConfirmTitle, strings.resetConfirmMsg, [
-            { text: strings.cancel, style: 'cancel' },
-            {
-                text: strings.resetAction,
-                style: 'destructive',
-                onPress: async () => {
-                    if (busyRef.current) {
-                        return;
-                    }
-                    busyRef.current = true;
-                    setIsResetting(true);
-                    try {
-                        const appKeys = await getAppKeys();
-                        if (appKeys.length > 0) {
-                            await Promise.all(appKeys.map(key => AsyncStorage.removeItem(key)));
-                        }
-                        if (isMountedRef.current) {
-                            setLastVerified(null);
-                        }
-                        Alert.alert(
-                            strings.resetDoneTitle,
-                            strings.resetDoneMsg,
-                        );
-                    } catch {
-                        Alert.alert(strings.errorTitle, strings.backupError);
-                    } finally {
-                        busyRef.current = false;
-                        if (isMountedRef.current) {
-                            setIsResetting(false);
-                        }
-                    }
+
+        Alert.alert(
+            strings.resetConfirmTitle,
+            strings.resetConfirmMsg,
+            [
+                {
+                    text: strings.cancel,
+                    style: 'cancel',
                 },
-            },
-        ]);
+                {
+                    text: strings.resetAction,
+                    style: 'destructive',
+                    onPress: async () => {
+                        if (busyRef.current) {
+                            return;
+                        }
+
+                        busyRef.current = true;
+                        setIsResetting(true);
+
+                        try {
+                            const appKeys = await getAppKeys();
+
+                            if (appKeys.length > 0) {
+                                await Promise.all(
+                                    appKeys.map(key => AsyncStorage.removeItem(key)),
+                                );
+                            }
+                            if (!isMountedRef.current) {
+                                return;
+                            }
+
+                            setLastVerified(null);
+
+                            Alert.alert(
+                                strings.resetDoneTitle,
+                                strings.resetDoneMsg,
+                            );
+                        } catch {
+                            if (isMountedRef.current) {
+                                Alert.alert(
+                                    strings.errorTitle,
+                                    strings.backupError,
+                                );
+                            }
+                        } finally {
+                            busyRef.current = false;
+
+                            if (isMountedRef.current) {
+                                setIsResetting(false);
+                            }
+                        }
+                    },
+                },
+            ],
+        );
     }, [getAppKeys, strings]);
 
-    const verifiedLabel = useMemo(
-        () => (lastVerified ? `${strings.lastChecked} ${lastVerified}` : null),
-        [lastVerified, strings.lastChecked],
-    );
+    const verifiedLabel = lastVerified
+        ? `${strings.lastChecked} ${lastVerified}`
+        : null;
 
     return (
         <View style={styles.container}>
@@ -213,12 +252,18 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
 
             <View style={styles.content}>
                 <View style={styles.card}>
-                    <Text style={styles.title}>{strings.localStorageTitle}</Text>
+                    <Text style={styles.title}>
+                        {strings.localStorageTitle}
+                    </Text>
 
-                    <Text style={styles.desc}>{strings.explanation}</Text>
+                    <Text style={styles.desc}>
+                        {strings.explanation}
+                    </Text>
 
-                    {verifiedLabel && (
-                        <Text style={styles.verifiedText}>{verifiedLabel}</Text>
+                    {verifiedLabel !== null && (
+                        <Text style={styles.verifiedText}>
+                            {verifiedLabel}
+                        </Text>
                     )}
 
                     <PrimaryButton
@@ -235,6 +280,7 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
                         disabled={isBusy}
                         onPress={handleResetData}
                         accessibilityRole="button"
+                        accessibilityState={{ disabled: isBusy }}
                     >
                         <Text style={styles.dangerBtnText}>
                             {strings.resetAppData}

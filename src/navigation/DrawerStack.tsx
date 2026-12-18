@@ -1,19 +1,14 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity, useColorScheme } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     DrawerContentScrollView,
-    DrawerContentComponentProps,
     createDrawerNavigator,
 } from '@react-navigation/drawer';
+import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useTranslation } from 'react-i18next';
 
-import {
-    AboutUs,
-    DivyaBhaktiYatra,
-    Settings,
-    YourProgress,
-} from '@/screens';
+import { AboutUs, DivyaBhaktiYatra, Settings, YourProgress } from '@/screens';
 import { Colors, ThemeType } from '@/styles/colors';
 import { verticalScale } from '@/styles/scaling';
 import DrawerHeaderBanner from '@/components/DrawerHeaderBanner/DrawerHeaderBanner';
@@ -22,28 +17,18 @@ import DrawerFooter from '@/components/DrawerFooter/DrawerFooter';
 import BottomStack from '@/navigation/BottomStack';
 import useDrawerStyles from '@/navigation/styles';
 import { DRAWER_MENU_OPTIONS, TAB_SHORTCUT_MAP } from '@/constants/data';
-import { DrawerParamList } from './types';
+import type { DrawerParamList } from './types';
+import { DrawerNavRowProps } from './DrawerNavRowProps';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
+
 const SAFE_AREA_EDGES = ['left', 'bottom'] as const;
 const CURVE_HEIGHT = verticalScale(22);
-const SUPPORTED_LANGS = new Set(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
+const ACTIVE_OPACITY = 0.78;
+const DEFAULT_MENU_TITLE = 'मेनू';
 
-const normalizeLang = (lng?: string): string => {
-    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
-    return SUPPORTED_LANGS.has(base) ? base : 'hi';
-};
-
-type DrawerStyles = ReturnType<typeof useDrawerStyles>;
-
-interface DrawerNavRowProps {
-    item: (typeof DRAWER_MENU_OPTIONS)[number];
-    isActive: boolean;
-    showDivider: boolean;
-    iconColor: string;
-    label: string;
-    styles: DrawerStyles;
-    onSelect: (routeName: keyof DrawerParamList | string) => void;
+interface CustomDrawerContentProps extends DrawerContentComponentProps {
+    theme: ThemeType;
 }
 
 const DrawerNavRow = memo<DrawerNavRowProps>(
@@ -57,21 +42,25 @@ const DrawerNavRow = memo<DrawerNavRowProps>(
                 <TouchableOpacity
                     style={[styles.navItem, isActive && styles.navItemActive]}
                     onPress={handlePress}
-                    activeOpacity={0.78}
+                    activeOpacity={ACTIVE_OPACITY}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                 >
                     <View style={styles.navIcon}>
                         <DrawerMenuIcon name={item.key} color={iconColor} />
                     </View>
+
                     <Text
                         style={[styles.navLabel, isActive && styles.navLabelActive]}
                         numberOfLines={1}
+                        allowFontScaling={false}
                     >
                         {label}
                     </Text>
+
                     {isActive && <View style={styles.activeRightBar} />}
                 </TouchableOpacity>
+
                 {showDivider && <View style={styles.itemDivider} />}
             </>
         );
@@ -80,132 +69,118 @@ const DrawerNavRow = memo<DrawerNavRowProps>(
 
 DrawerNavRow.displayName = 'DrawerNavRow';
 
-const CustomDrawerContent: React.FC<
-    DrawerContentComponentProps & { theme: ThemeType }
-> = memo(({ navigation, state, theme, ...rest }) => {
-    const { t, i18n } = useTranslation();
-    const insets = useSafeAreaInsets();
+const CustomDrawerContent = memo<CustomDrawerContentProps>(
+    ({ navigation, state, theme, ...rest }) => {
+        const { t, i18n } = useTranslation();
+        const insets = useSafeAreaInsets();
+        const topInset = insets.top;
 
-    const [activeLang, setActiveLang] = useState<string>(() =>
-        normalizeLang(i18n.resolvedLanguage || i18n.language),
-    );
+        const palette = Colors[theme] ?? Colors.light;
+        const styles = useDrawerStyles(palette, topInset, CURVE_HEIGHT);
 
-    useEffect(() => {
-        const onLangChange = (lng?: string) => {
-            const next = normalizeLang(lng || i18n.resolvedLanguage || i18n.language);
-            setActiveLang(prev => (prev === next ? prev : next));
-        };
+        const activeLanguage = i18n.resolvedLanguage || i18n.language || 'hi';
+        const activeRouteName = state.routes[state.index]?.name;
+        const routeNamesKey = state.routeNames.join('|');
 
-        i18n.on('languageChanged', onLangChange);
-        return () => {
-            i18n.off('languageChanged', onLangChange);
-        };
-    }, [i18n]);
+        const handleSelectRoute = useCallback(
+            (routeName: keyof DrawerParamList | string) => {
+                navigation.closeDrawer();
 
-    const palette = useMemo(
-        () => Colors[theme] ?? Colors.light,
-        [theme],
-    );
+                const targetTab = TAB_SHORTCUT_MAP[routeName];
+                if (targetTab) {
+                    navigation.navigate('Home', { screen: targetTab } as never);
+                    return;
+                }
 
-    const styles = useDrawerStyles(palette, insets.top, CURVE_HEIGHT);
-    const activeRouteName = state.routes[state.index]?.name;
+                const routeSet = new Set(routeNamesKey.split('|'));
+                if (routeSet.has(routeName)) {
+                    navigation.navigate(routeName as never);
+                    return;
+                }
 
-    const routeNameSet = useMemo(
-        () => new Set<string>(state.routeNames as string[]),
-        [state.routeNames],
-    );
+                navigation.getParent()?.navigate(routeName as never);
+            },
+            [navigation, routeNamesKey],
+        );
 
-    const handleSelectRoute = useCallback(
-        (routeName: keyof DrawerParamList | string) => {
-            navigation.closeDrawer();
+        const menuTitle = useMemo(
+            () =>
+                String(
+                    t('drawer.menu', {
+                        lng: activeLanguage,
+                        defaultValue: DEFAULT_MENU_TITLE,
+                    }),
+                ),
+            [t, activeLanguage],
+        );
 
-            const targetTab = TAB_SHORTCUT_MAP[routeName];
-            if (targetTab) {
-                navigation.navigate('Home', { screen: targetTab } as never);
-                return;
-            }
+        const menuItems = useMemo(
+            () =>
+                DRAWER_MENU_OPTIONS.map((item, index) => ({
+                    item,
+                    isActive: activeRouteName === item.routeName,
+                    showDivider:
+                        index < DRAWER_MENU_OPTIONS.length - 1 &&
+                        activeRouteName !== item.routeName,
+                    label: String(
+                        t(item.labelKey, {
+                            lng: activeLanguage,
+                            defaultValue: item.fallbackLabel,
+                        }),
+                    ),
+                })),
+            [activeRouteName, activeLanguage, t],
+        );
 
-            if (routeNameSet.has(routeName)) {
-                navigation.navigate(routeName as never);
-                return;
-            }
+        return (
+            <SafeAreaView style={styles.safeArea} edges={SAFE_AREA_EDGES}>
+                <DrawerHeaderBanner
+                    palette={palette}
+                    topInset={topInset}
+                    curveHeight={CURVE_HEIGHT}
+                />
 
-            const parentNav = navigation.getParent() as
-                | { navigate?: (name: string) => void }
-                | undefined;
-            parentNav?.navigate?.(routeName);
-        },
-        [navigation, routeNameSet],
-    );
+                <DrawerContentScrollView
+                    {...rest}
+                    style={{ backgroundColor: '#FFFFFF' }}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={styles.scrollContent}
+                >
+                    <View style={styles.sectionHeaderRow}>
+                        <Text style={styles.sectionTitle} allowFontScaling={false}>
+                            {menuTitle}
+                        </Text>
+                        <View style={styles.sectionLine} />
+                    </View>
 
-    const menuTitle = useMemo(
-        () => String(t('drawer.menu', { lng: activeLang, defaultValue: 'मेनू' })),
-        [t, activeLang],
-    );
-
-    const activeIconColor = palette.purple;
-    const defaultIconColor = palette.text;
-
-    return (
-        <SafeAreaView style={styles.safeArea} edges={SAFE_AREA_EDGES}>
-            <DrawerHeaderBanner
-                palette={palette}
-                topInset={insets.top}
-                curveHeight={CURVE_HEIGHT}
-            />
-
-            <DrawerContentScrollView
-                {...rest}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
-                <View style={styles.sectionHeaderRow}>
-                    <Text style={styles.sectionTitle}>{menuTitle}</Text>
-                    <View style={styles.sectionLine} />
-                </View>
-
-                {DRAWER_MENU_OPTIONS.map((item, idx) => {
-                    const isActive = activeRouteName === item.routeName;
-                    const showDivider =
-                        idx < DRAWER_MENU_OPTIONS.length - 1 && !isActive;
-
-                    return (
+                    {menuItems.map(({ item, isActive, showDivider, label }) => (
                         <DrawerNavRow
                             key={item.key}
                             item={item}
                             isActive={isActive}
                             showDivider={showDivider}
-                            iconColor={isActive ? activeIconColor : defaultIconColor}
-                            label={String(
-                                t(item.labelKey, {
-                                    lng: activeLang,
-                                    defaultValue: item.fallbackLabel,
-                                }),
-                            )}
+                            iconColor={isActive ? palette.purple : palette.text}
+                            label={label}
                             styles={styles}
                             onSelect={handleSelectRoute}
                         />
-                    );
-                })}
-            </DrawerContentScrollView>
+                    ))}
+                </DrawerContentScrollView>
 
-            <DrawerFooter palette={palette} />
-        </SafeAreaView>
-    );
-});
+                <DrawerFooter palette={palette} />
+            </SafeAreaView>
+        );
+    },
+);
 
 CustomDrawerContent.displayName = 'CustomDrawerContent';
 
 const DrawerStack: React.FC = () => {
     const colorScheme = useColorScheme();
+    const insets = useSafeAreaInsets();
     const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
-
-    const palette = useMemo(
-        () => Colors[theme] ?? Colors.light,
-        [theme],
-    );
-
-    const styles = useDrawerStyles(palette);
+    const palette = Colors[theme] ?? Colors.light;
+    const styles = useDrawerStyles(palette, insets.top, CURVE_HEIGHT);
 
     const screenOptions = useMemo(
         () => ({
@@ -219,7 +194,7 @@ const DrawerStack: React.FC = () => {
         [styles.sceneStyle, styles.drawerStyle, palette.blackOpacity60],
     );
 
-    const renderDrawerContentComponent = useCallback(
+    const renderDrawerContent = useCallback(
         (props: DrawerContentComponentProps) => (
             <CustomDrawerContent {...props} theme={theme} />
         ),
@@ -229,7 +204,7 @@ const DrawerStack: React.FC = () => {
     return (
         <Drawer.Navigator
             initialRouteName="Home"
-            drawerContent={renderDrawerContentComponent}
+            drawerContent={renderDrawerContent}
             screenOptions={screenOptions}
         >
             <Drawer.Screen name="Home" component={BottomStack} />
@@ -240,5 +215,7 @@ const DrawerStack: React.FC = () => {
         </Drawer.Navigator>
     );
 };
+
+DrawerStack.displayName = 'DrawerStack';
 
 export default memo(DrawerStack);

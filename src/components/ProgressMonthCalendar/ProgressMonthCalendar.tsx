@@ -1,9 +1,20 @@
-import React, { memo, useCallback } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { CalendarDayCellProps, ProgressMonthCalendarProps } from '@/components/ProgressMonthCalendar/ProgressMonthCalendarProps';
 
-const CalendarDayCell = memo<CalendarDayCellProps>(
-    ({ day, isActive, isSelected, onSelectDay, styles }) => {
+import { memo, useCallback } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+
+import type {
+    CalendarDayCellProps,
+    ProgressMonthCalendarProps,
+} from '@/components/ProgressMonthCalendar/ProgressMonthCalendarProps';
+
+const CalendarDayCell = memo(
+    ({
+        day,
+        isActive,
+        isSelected,
+        onSelectDay,
+        styles,
+    }: CalendarDayCellProps) => {
         const handlePress = useCallback(() => {
             if (day !== null) {
                 onSelectDay(day);
@@ -21,6 +32,11 @@ const CalendarDayCell = memo<CalendarDayCellProps>(
                             isActive && styles.dayCircleActive,
                             isSelected && styles.dayCircleSelected,
                         ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Day ${day}`}
+                        accessibilityState={{
+                            selected: isSelected,
+                        }}
                     >
                         <Text
                             style={[
@@ -40,36 +56,48 @@ const CalendarDayCell = memo<CalendarDayCellProps>(
 
 CalendarDayCell.displayName = 'CalendarDayCell';
 
-const ProgressMonthCalendar: React.FC<ProgressMonthCalendarProps> = ({
+const ProgressMonthCalendar = ({
     weekdayHeaders,
     cells,
     activeDaysSet,
     selectedDay,
     onSelectDay,
     styles,
-}) => (
-    <View style={styles.mainCard}>
-        <View style={styles.weekRow}>
-            {weekdayHeaders.map((day, idx) => (
-                <Text key={`${day}-${idx}`} style={styles.weekDayText}>
-                    {day}
-                </Text>
-            ))}
+}: ProgressMonthCalendarProps) => {
+    return (
+        <View style={styles.mainCard}>
+            <View style={styles.weekRow}>
+                {weekdayHeaders.map((day, index) => (
+                    <Text
+                        key={`${day}-${index}`}
+                        style={styles.weekDayText}
+                    >
+                        {day}
+                    </Text>
+                ))}
+            </View>
+
+            <View style={styles.calendarGrid}>
+                {cells.map((day, index) => (
+                    <CalendarDayCell
+                        key={
+                            day !== null
+                                ? `day-${day}`
+                                : `empty-${index}`
+                        }
+                        day={day}
+                        isActive={
+                            day !== null && activeDaysSet.has(day)
+                        }
+                        isSelected={day === selectedDay}
+                        onSelectDay={onSelectDay}
+                        styles={styles}
+                    />
+                ))}
+            </View>
         </View>
-        <View style={styles.calendarGrid}>
-            {cells.map((day, idx) => (
-                <CalendarDayCell
-                    key={day !== null ? `day-${day}` : `empty-${idx}`}
-                    day={day}
-                    isActive={day !== null ? activeDaysSet.has(day) : false}
-                    isSelected={day === selectedDay}
-                    onSelectDay={onSelectDay}
-                    styles={styles}
-                />
-            ))}
-        </View>
-    </View>
-);
+    );
+};
 
 ProgressMonthCalendar.displayName = 'ProgressMonthCalendar';
 

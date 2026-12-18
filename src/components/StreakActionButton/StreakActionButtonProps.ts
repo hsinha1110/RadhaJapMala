@@ -1,13 +1,18 @@
-import { StyleProp, TextStyle, ViewStyle } from "react-native";
+
+import type {
+    StyleProp,
+    TextStyle,
+    ViewStyle,
+} from 'react-native';
 
 export interface StreakActionButtonProps {
-    label: string;
-    onPress: () => void;
-    disabled?: boolean;
-    iconColor: string;
-    iconSize?: number;
-    buttonStyle?: StyleProp<ViewStyle>;
-    disabledStyle?: StyleProp<ViewStyle>;
-    textStyle?: StyleProp<TextStyle>;
-    testID?: string;
+    readonly label: string;
+    readonly onPress: () => void;
+    readonly disabled?: boolean;
+    readonly iconColor: string;
+    readonly iconSize?: number;
+    readonly buttonStyle?: StyleProp<ViewStyle>;
+    readonly disabledStyle?: StyleProp<ViewStyle>;
+    readonly textStyle?: StyleProp<TextStyle>;
+    readonly testID?: string;
 }

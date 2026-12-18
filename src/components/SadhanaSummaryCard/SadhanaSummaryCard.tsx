@@ -17,41 +17,60 @@ import {
     MalaProgressData,
     subscribeMalaProgress,
 } from '@/utils/malaStorage';
-import useSadhanaSummaryCardStyles from './styles';
+import useSadhanaSummaryCardStyles from '@/components/SadhanaSummaryCard/styles';
 
 const CARD_ACTIVE_OPACITY = 0.85;
 
-const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
+type SadhanaSummaryCardExtendedProps = SadhanaSummaryCardProps & {
+    lang?: string;
+};
+
+const SadhanaSummaryCard: React.FC<SadhanaSummaryCardExtendedProps> = ({
     title,
     todayJapCount = 0,
     completedMalas = 0,
     streakDays = 0,
     theme = 'light',
+    lang,
     onPress,
 }) => {
     const { t, i18n } = useTranslation();
 
-    const [activeLanguage, setActiveLanguage] = useState<string>(
-        () => i18n.resolvedLanguage || i18n.language || 'hi',
+    const [currentLang, setCurrentLang] = useState<string>(
+        () => lang || i18n.resolvedLanguage || i18n.language || 'hi',
     );
+
+    const activeLanguage = lang || currentLang;
+    const langRef = useRef(activeLanguage);
+    langRef.current = activeLanguage;
 
     useEffect(() => {
         const handleLangChange = (lng?: string) => {
-            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
-            setActiveLanguage(prev => (prev === next ? prev : next));
+            const next =
+                lang || lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            if (langRef.current !== next) {
+                langRef.current = next;
+                setCurrentLang(next);
+            }
         };
 
-        handleLangChange();
         i18n.on('languageChanged', handleLangChange);
         return () => {
             i18n.off('languageChanged', handleLangChange);
         };
-    }, [i18n]);
+    }, [i18n, lang]);
 
     const baseLang = activeLanguage.split(/[-_]/)[0].toLowerCase();
     const isEn = baseLang === 'en';
 
     const styles = useSadhanaSummaryCardStyles(theme, activeLanguage);
+
+    const latestPropsRef = useRef({
+        todayJapCount,
+        completedMalas,
+        streakDays,
+    });
+    latestPropsRef.current = { todayJapCount, completedMalas, streakDays };
 
     const [malaProgress, setMalaProgress] = useState<MalaProgressData>(() => ({
         ...DEFAULT_MALA_PROGRESS,
@@ -64,6 +83,7 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
 
     const isMountedRef = useRef<boolean>(true);
     const syncSeqRef = useRef<number>(0);
+    const inFlightSyncRef = useRef<Promise<void> | null>(null);
 
     useEffect(() => {
         isMountedRef.current = true;
@@ -72,58 +92,83 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
         };
     }, []);
 
-    const syncSummary = useCallback(
-        async (sourceData?: MalaProgressData) => {
+    const applyProgressAndStreak = useCallback(
+        async (sourceData?: MalaProgressData, forceStorageRead = false) => {
             const seq = ++syncSeqRef.current;
-            const stored = sourceData ?? (await loadMalaProgress());
+            const stored =
+                sourceData ??
+                (forceStorageRead ? await loadMalaProgress() : DEFAULT_MALA_PROGRESS);
+
             if (!isMountedRef.current || seq !== syncSeqRef.current) {
                 return;
             }
+
+            const {
+                todayJapCount: propJap,
+                completedMalas: propMalas,
+                streakDays: propStreak,
+            } = latestPropsRef.current;
 
             const activeStored = stored.updatedAt > 0;
 
             if (activeStored) {
                 setHasPersistedData(true);
                 setMalaProgress(stored);
-            } else {
+            } else if (forceStorageRead) {
                 setMalaProgress(prev => ({
                     ...prev,
-                    count: todayJapCount,
-                    completedRounds: completedMalas,
-                    totalMalas: completedMalas,
+                    count: propJap,
+                    completedRounds: propMalas,
+                    totalMalas: propMalas,
                 }));
             }
 
             const totalActiveJap = activeStored
                 ? stored.totalMalas * stored.targetCount + stored.count
-                : todayJapCount;
+                : propJap;
 
             const computedStreak = await loadOrUpdateSadhanaStreak(
-                totalActiveJap > 0 || (streakDays ?? 0) > 0,
+                totalActiveJap > 0 || (propStreak ?? 0) > 0,
             );
 
             if (!isMountedRef.current || seq !== syncSeqRef.current) {
                 return;
             }
 
-            setPersistedStreak(
-                computedStreak > 0 ? computedStreak : (streakDays ?? 0),
-            );
+            setPersistedStreak(computedStreak > 0 ? computedStreak : (propStreak ?? 0));
         },
-        [todayJapCount, completedMalas, streakDays],
+        [],
     );
 
+    const syncSummary = useCallback(() => {
+        if (inFlightSyncRef.current) {
+            return inFlightSyncRef.current;
+        }
+
+        const task = applyProgressAndStreak(undefined, true).finally(() => {
+            if (inFlightSyncRef.current === task) {
+                inFlightSyncRef.current = null;
+            }
+        });
+
+        inFlightSyncRef.current = task;
+        return task;
+    }, [applyProgressAndStreak]);
+
     useEffect(() => {
-        syncSummary();
+        void syncSummary();
         const unsubscribe = subscribeMalaProgress(next => {
-            syncSummary(next);
+            if (!isMountedRef.current) {
+                return;
+            }
+            void applyProgressAndStreak(next, false);
         });
         return unsubscribe;
-    }, [syncSummary]);
+    }, [syncSummary, applyProgressAndStreak]);
 
     useFocusEffect(
         useCallback(() => {
-            syncSummary();
+            void syncSummary();
         }, [syncSummary]),
     );
 

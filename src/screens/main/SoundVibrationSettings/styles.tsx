@@ -2,7 +2,8 @@
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AppColors } from '@/styles/colors';
+import type { AppColors } from '@/styles/colors';
+
 import FontFamily from '@/styles/fontFamily';
 
 import {
@@ -11,8 +12,22 @@ import {
     verticalScale,
 } from '@/styles/scaling';
 
-const resolveFont = (language: string) => {
-    const baseLang = (language || 'hi').toLowerCase().split('-')[0];
+type SoundVibrationFontConfig = {
+    regular: string;
+    semiBold: string;
+    isIndic: boolean;
+};
+
+const normalizeLanguage = (language: string): string =>
+    (language || 'hi')
+        .trim()
+        .toLowerCase()
+        .split(/[-_]/)[0];
+
+const resolveFont = (
+    language: string,
+): SoundVibrationFontConfig => {
+    const baseLang = normalizeLanguage(language);
 
     switch (baseLang) {
         case 'hi':
@@ -58,12 +73,14 @@ export const useSoundVibrationStyles = (
     palette: AppColors,
     language: string,
 ) => {
+    const baseLang = normalizeLanguage(language);
+
     return useMemo(() => {
         const {
             regular,
             semiBold,
             isIndic,
-        } = resolveFont(language);
+        } = resolveFont(baseLang);
 
         return StyleSheet.create({
             container: {
@@ -112,20 +129,30 @@ export const useSoundVibrationStyles = (
 
             title: {
                 fontFamily: semiBold,
-                fontSize: moderateScale(isIndic ? 16 : 15.5),
-                lineHeight: moderateScale(isIndic ? 24 : 22),
+                fontSize: moderateScale(
+                    isIndic ? 16 : 15.5,
+                ),
+                lineHeight: moderateScale(
+                    isIndic ? 24 : 22,
+                ),
                 color: palette.text,
+                includeFontPadding: false,
             },
 
             subtitle: {
                 fontFamily: regular,
-                fontSize: moderateScale(isIndic ? 13 : 12.5),
-                lineHeight: moderateScale(isIndic ? 20 : 18),
+                fontSize: moderateScale(
+                    isIndic ? 13 : 12.5,
+                ),
+                lineHeight: moderateScale(
+                    isIndic ? 20 : 18,
+                ),
                 color: palette.textSecondary,
                 marginTop: verticalScale(2),
+                includeFontPadding: false,
             },
         });
-    }, [palette, language]);
+    }, [palette, baseLang]);
 };
 
 export default useSoundVibrationStyles;

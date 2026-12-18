@@ -1,5 +1,5 @@
-import { AppColors } from "@/styles/colors";
-import { StyleProp, TextStyle, ViewStyle } from "react-native";
+import { AppColors } from '@/styles/colors';
+import { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 export type MalaControlStyleMap = {
     togglesRow?: StyleProp<ViewStyle>;
@@ -19,6 +19,7 @@ export interface MalaControlsRowProps {
     resetLabel: string;
     palette: AppColors;
     styles: MalaControlStyleMap;
+    lang?: string;
     onToggleSound: () => void;
     onToggleVibration: () => void;
     onReset: () => void;

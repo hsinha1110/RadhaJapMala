@@ -1,4 +1,5 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+
+import React, { memo, useCallback, useMemo } from 'react';
 import {
     Image,
     Share,
@@ -10,55 +11,43 @@ import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
-import { Colors, ThemeType } from '@/styles/colors';
-import { SettingsScreenProps } from '@/navigation/types';
+import { Colors } from '@/styles/colors';
+import type { ThemeType } from '@/styles/colors';
+import type { SettingsScreenProps } from '@/navigation/types';
 import { useAboutUsStyles } from '@/screens/main/AboutUs/styles';
 import { ICONS } from '@/assets/icons/index';
 
 const PLAY_STORE_URL =
     'https://play.google.com/store/apps/details?id=com.radhanaamjap.counter';
+
 const APP_NAME_FALLBACK = 'Radha Naam Jap Counter';
 
 interface AboutUsProps extends SettingsScreenProps {
     onPressShare?: () => void;
 }
 
-const AboutUs: React.FC<AboutUsProps> = ({
+const AboutUs = ({
     navigation,
     theme: controlledTheme,
     onPressShare,
-}) => {
+}: AboutUsProps) => {
     const { t, i18n } = useTranslation();
     const systemScheme = useColorScheme();
 
     const activeTheme: ThemeType =
         controlledTheme ?? (systemScheme === 'dark' ? 'dark' : 'light');
 
-    const palette = useMemo(
-        () => Colors[activeTheme] ?? Colors.light,
-        [activeTheme],
-    );
+    const language = useMemo(() => {
+        const currentLanguage =
+            i18n.resolvedLanguage || i18n.language || 'hi';
 
-    const [activeLng, setActiveLng] = useState<string>(
-        () => i18n.resolvedLanguage || i18n.language || 'hi',
-    );
+        return currentLanguage
+            .split(/[-_]/)[0]
+            .trim()
+            .toLowerCase();
+    }, [i18n.resolvedLanguage, i18n.language]);
 
-    useEffect(() => {
-        const syncLanguage = (lng?: string) => {
-            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
-            setActiveLng(prev => (prev === next ? prev : next));
-        };
-
-        i18n.on('languageChanged', syncLanguage);
-        return () => {
-            i18n.off('languageChanged', syncLanguage);
-        };
-    }, [i18n]);
-
-    const language = useMemo(
-        () => (activeLng || 'hi').split(/[-_]/)[0].toLowerCase(),
-        [activeLng],
-    );
+    const palette = Colors[activeTheme] ?? Colors.light;
 
     const styles = useAboutUsStyles(palette, language);
 
@@ -97,6 +86,7 @@ const AboutUs: React.FC<AboutUsProps> = ({
             strings.appName ||
             APP_NAME_FALLBACK
         ).trim();
+
         const fullShareMessage = `${bodyText}\n${PLAY_STORE_URL}`;
 
         try {
@@ -106,9 +96,14 @@ const AboutUs: React.FC<AboutUsProps> = ({
                 url: PLAY_STORE_URL,
             });
         } catch {
-            // Share dismissed or unavailable.
+            // Share operation failed.
         }
-    }, [onPressShare, strings.appName, strings.shareMessage, strings.shareTitle]);
+    }, [
+        onPressShare,
+        strings.appName,
+        strings.shareMessage,
+        strings.shareTitle,
+    ]);
 
     return (
         <View style={styles.container}>
@@ -129,11 +124,17 @@ const AboutUs: React.FC<AboutUsProps> = ({
                         resizeMode="cover"
                     />
 
-                    <Text style={styles.title}>{strings.appName}</Text>
+                    <Text style={styles.title}>
+                        {strings.appName}
+                    </Text>
 
-                    <Text style={styles.subtitle}>{strings.taglineVersion}</Text>
+                    <Text style={styles.subtitle}>
+                        {strings.taglineVersion}
+                    </Text>
 
-                    <Text style={styles.description}>{strings.description}</Text>
+                    <Text style={styles.description}>
+                        {strings.description}
+                    </Text>
 
                     <PrimaryButton
                         title={strings.shareButton}

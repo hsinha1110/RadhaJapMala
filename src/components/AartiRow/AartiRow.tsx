@@ -2,15 +2,21 @@ import React, { memo, useCallback, useMemo } from 'react';
 import { Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import {
-    AartiDataItem,
-    AartiLangCode,
-    LocalizedAartiText,
-} from '@/components/AartiLyricsModal/AartiLyricsModal';
 import { ThemeType } from '@/styles/colors';
 import useAartiRowStyles from './styles';
 import { AartiRowProps } from '@/navigation/types';
+import { AartiLangCode, LocalizedAartiText } from '@/components/AartiLyricsModal/AartiLyricsModalProps';
 
+type AartiRowExtendedProps = AartiRowProps & {
+    lang?: AartiLangCode | string;
+};
+
+const SUPPORTED_LANGS = new Set<AartiLangCode>(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
+
+const normalizeRowLang = (lng?: string): AartiLangCode => {
+    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase() as AartiLangCode;
+    return SUPPORTED_LANGS.has(base) ? base : 'hi';
+};
 
 const getLocalizedText = (
     content: Partial<LocalizedAartiText> | undefined,
@@ -27,30 +33,45 @@ const getLocalizedText = (
     );
 };
 
-const AartiRow = memo<AartiRowProps>(
-    ({ item, language, theme: controlledTheme, onSelect }) => {
-        const { t } = useTranslation();
+const AartiRow = memo<AartiRowExtendedProps>(
+    ({ item, language, lang, theme: controlledTheme, onSelect }) => {
+        const { t, i18n } = useTranslation();
         const systemScheme = useColorScheme();
         const theme: ThemeType =
             controlledTheme ?? (systemScheme === 'dark' ? 'dark' : 'light');
 
-        const styles = useAartiRowStyles(language, theme);
+        const resolvedLang = useMemo(
+            () =>
+                normalizeRowLang(
+                    lang ||
+                    language ||
+                    i18n.resolvedLanguage ||
+                    i18n.language ||
+                    'hi',
+                ),
+            [lang, language, i18n.resolvedLanguage, i18n.language],
+        );
+
+        const styles = useAartiRowStyles(resolvedLang, theme);
 
         const title = useMemo(
             () =>
-                getLocalizedText(item.title, language) ||
-                t('aartiyaan.untitled', { lng: language, defaultValue: '' }),
-            [item.title, language, t],
+                getLocalizedText(item.title, resolvedLang) ||
+                t('aartiyaan.untitled', {
+                    lng: resolvedLang,
+                    defaultValue: '',
+                }),
+            [item.title, resolvedLang, t],
         );
 
         const subtitle = useMemo(
             () =>
-                getLocalizedText(item.subtitle, language) ||
+                getLocalizedText(item.subtitle, resolvedLang) ||
                 t('aartiyaan.subtitleFallback', {
-                    lng: language,
+                    lng: resolvedLang,
                     defaultValue: '',
                 }),
-            [item.subtitle, language, t],
+            [item.subtitle, resolvedLang, t],
         );
 
         const handlePress = useCallback(() => {
@@ -66,16 +87,26 @@ const AartiRow = memo<AartiRowProps>(
                 accessibilityLabel={title}
             >
                 <View style={styles.cardTextWrap}>
-                    <Text style={styles.cardTitle} numberOfLines={2}>
+                    <Text
+                        style={styles.cardTitle}
+                        numberOfLines={2}
+                        allowFontScaling={false}
+                    >
                         {title}
                     </Text>
                     {!!subtitle && (
-                        <Text style={styles.cardSubtitle} numberOfLines={2}>
+                        <Text
+                            style={styles.cardSubtitle}
+                            numberOfLines={2}
+                            allowFontScaling={false}
+                        >
                             {subtitle}
                         </Text>
                     )}
                 </View>
-                <Text style={styles.cardChevron}>›</Text>
+                <Text style={styles.cardChevron} allowFontScaling={false}>
+                    ›
+                </Text>
             </TouchableOpacity>
         );
     },

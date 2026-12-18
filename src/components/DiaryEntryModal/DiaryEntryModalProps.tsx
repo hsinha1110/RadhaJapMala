@@ -1,15 +1,16 @@
-import { AppColors } from "@/styles/colors";
+import { TextStyle, ViewStyle } from 'react-native';
+import { AppColors } from '@/styles/colors';
 
 export interface DiaryEntryModalStyles {
-    modalBackdrop: any;
-    modalCard: any;
-    modalTitle: any;
-    bodyText: any;
-    inputBox: any;
-    modalActions: any;
-    cancelBtn: any;
-    cancelText: any;
-    saveBtnWrap: any;
+    modalBackdrop: ViewStyle;
+    modalCard: ViewStyle;
+    modalTitle: TextStyle;
+    bodyText: TextStyle;
+    inputBox: ViewStyle;
+    modalActions: ViewStyle;
+    cancelBtn: ViewStyle;
+    cancelText: TextStyle;
+    saveBtnWrap: ViewStyle;
 }
 
 export interface DiaryEntryModalProps {
@@ -18,6 +19,7 @@ export interface DiaryEntryModalProps {
     isSaving: boolean;
     palette: AppColors;
     styles: DiaryEntryModalStyles;
+    lang?: string;
     language?: string;
     onChangeNote: (text: string) => void;
     onClose: () => void;

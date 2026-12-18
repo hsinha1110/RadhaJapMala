@@ -16,21 +16,22 @@ const DrawerMenuIcon: React.FC<DrawerMenuIconProps> = ({
     size = DEFAULT_ICON_SIZE,
 }) => {
     const scaledSize = useMemo(() => scale(size), [size]);
+    const keyName = String(name);
     const paths = DRAWER_ICON_PATHS[name] ?? DRAWER_ICON_PATHS.about;
-    const fillRule = EVEN_ODD_ICONS.has(String(name)) ? 'evenodd' : undefined;
+    const fillRule = EVEN_ODD_ICONS.has(keyName) ? 'evenodd' : undefined;
 
     const renderedPaths = useMemo(
         () =>
             paths.map((d, idx) => (
                 <Path
-                    key={`${String(name)}-${idx}`}
+                    key={`${keyName}-${idx}`}
                     d={d}
                     fill={color}
                     fillRule={fillRule}
                     clipRule={fillRule}
                 />
             )),
-        [paths, name, color, fillRule],
+        [paths, keyName, color, fillRule],
     );
 
     return (

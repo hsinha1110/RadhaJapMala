@@ -1,11 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+
+import { useMemo } from 'react';
 import { StyleSheet, TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import FontFamily from '@/styles/fontFamily';
-import { moderateScale, scale, verticalScale } from '@/styles/scaling';
+import {
+    moderateScale,
+    scale,
+    verticalScale,
+} from '@/styles/scaling';
 
-export type MalaRingSupportedLanguage = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
+export type MalaRingSupportedLanguage =
+    | 'hi'
+    | 'en'
+    | 'mr'
+    | 'gu'
+    | 'bn'
+    | 'ta';
 
 interface FloatingNaamStyleSet {
     readonly hintText: TextStyle;
@@ -13,59 +24,56 @@ interface FloatingNaamStyleSet {
     readonly belowMantraText: TextStyle;
 }
 
-const SUPPORTED_LANGUAGES = new Set<MalaRingSupportedLanguage>([
-    'hi',
-    'en',
-    'mr',
-    'gu',
-    'bn',
-    'ta',
+const SUPPORTED_LANGUAGES = new Set<string>([
+    'hi', 'en', 'mr', 'gu', 'bn', 'ta',
 ]);
 
 const FALLBACK_FONT = FontFamily.InterRegular || 'System';
 const BOLD_FALLBACK_FONT = FontFamily.InterBold || 'System';
-const MEDIUM_FALLBACK_FONT = FontFamily.InterMedium || FALLBACK_FONT;
+const MEDIUM_FALLBACK_FONT =
+    FontFamily.InterMedium || FALLBACK_FONT;
 
-const normalizeLanguage = (lng?: string): MalaRingSupportedLanguage => {
+const normalizeLanguage = (
+    lng?: string,
+): MalaRingSupportedLanguage => {
     const base = (lng || 'hi')
         .split(/[-_]/)[0]
         .trim()
-        .toLowerCase() as MalaRingSupportedLanguage;
-    return SUPPORTED_LANGUAGES.has(base) ? base : 'hi';
+        .toLowerCase();
+
+    return SUPPORTED_LANGUAGES.has(base)
+        ? (base as MalaRingSupportedLanguage)
+        : 'hi';
 };
 
-const resolveRegularFont = (lang: MalaRingSupportedLanguage): string => {
-    switch (lang) {
-        case 'hi':
-        case 'mr':
-            return FontFamily.NotoSansDevanagariRegular || FALLBACK_FONT;
-        case 'ta':
-            return FontFamily.NotoSansTamilRegular || FALLBACK_FONT;
-        case 'gu':
-            return FontFamily.NotoSansGujaratiRegular || FALLBACK_FONT;
-        case 'bn':
-            return FontFamily.NotoSansBengaliRegular || FALLBACK_FONT;
-        case 'en':
-        default:
-            return FALLBACK_FONT;
-    }
-};
-
-const resolveBoldFont = (lang: MalaRingSupportedLanguage): string => {
-    switch (lang) {
-        case 'hi':
-        case 'mr':
-            return FontFamily.NotoSansDevanagariBold || BOLD_FALLBACK_FONT;
-        case 'ta':
-            return FontFamily.NotoSansTamilBold || BOLD_FALLBACK_FONT;
-        case 'gu':
-            return FontFamily.NotoSansGujaratiBold || BOLD_FALLBACK_FONT;
-        case 'bn':
-            return FontFamily.NotoSansBengaliBold || BOLD_FALLBACK_FONT;
-        case 'en':
-        default:
-            return BOLD_FALLBACK_FONT;
-    }
+const FONT_MAP: Record<
+    MalaRingSupportedLanguage,
+    { regular: string; bold: string }
+> = {
+    hi: {
+        regular: FontFamily.NotoSansDevanagariRegular || FALLBACK_FONT,
+        bold: FontFamily.NotoSansDevanagariBold || BOLD_FALLBACK_FONT,
+    },
+    mr: {
+        regular: FontFamily.NotoSansDevanagariRegular || FALLBACK_FONT,
+        bold: FontFamily.NotoSansDevanagariBold || BOLD_FALLBACK_FONT,
+    },
+    en: {
+        regular: FALLBACK_FONT,
+        bold: BOLD_FALLBACK_FONT,
+    },
+    ta: {
+        regular: FontFamily.NotoSansTamilRegular || FALLBACK_FONT,
+        bold: FontFamily.NotoSansTamilBold || BOLD_FALLBACK_FONT,
+    },
+    gu: {
+        regular: FontFamily.NotoSansGujaratiRegular || FALLBACK_FONT,
+        bold: FontFamily.NotoSansGujaratiBold || BOLD_FALLBACK_FONT,
+    },
+    bn: {
+        regular: FontFamily.NotoSansBengaliRegular || FALLBACK_FONT,
+        bold: FontFamily.NotoSansBengaliBold || BOLD_FALLBACK_FONT,
+    },
 };
 
 const BASE_STYLES = StyleSheet.create({
@@ -114,17 +122,17 @@ const getLanguageTextStyles = (
     lang: MalaRingSupportedLanguage,
 ): FloatingNaamStyleSet => {
     const cached = LANGUAGE_STYLE_CACHE.get(lang);
+
     if (cached) {
         return cached;
     }
 
     const isIndic = lang !== 'en';
-    const regularFont = resolveRegularFont(lang);
-    const boldFont = resolveBoldFont(lang);
+    const fonts = FONT_MAP[lang];
 
     const created = StyleSheet.create({
         hintText: {
-            fontFamily: regularFont,
+            fontFamily: fonts.regular,
             fontSize: moderateScale(isIndic ? 11.5 : 11),
             lineHeight: moderateScale(isIndic ? 17 : 16),
             marginTop: verticalScale(4),
@@ -135,14 +143,14 @@ const getLanguageTextStyles = (
         floatingNaam: {
             position: 'absolute',
             top: -moderateScale(26),
-            fontFamily: boldFont,
+            fontFamily: fonts.bold,
             fontSize: moderateScale(isIndic ? 15.5 : 15),
             lineHeight: moderateScale(isIndic ? 24 : 22),
             textAlign: 'center',
             includeFontPadding: false,
         },
         belowMantraText: {
-            fontFamily: regularFont,
+            fontFamily: fonts.regular,
             fontSize: moderateScale(isIndic ? 18.5 : 18),
             lineHeight: moderateScale(isIndic ? 27 : 25),
             marginTop: verticalScale(10),
@@ -152,53 +160,31 @@ const getLanguageTextStyles = (
     });
 
     LANGUAGE_STYLE_CACHE.set(lang, created);
+
     return created;
 };
 
-export const useMalaRingStyles = (controlledLanguage?: string) => {
+export const useMalaRingStyles = (
+    controlledLanguage?: string,
+) => {
     const { i18n } = useTranslation();
 
-    const [activeLang, setActiveLang] = useState<MalaRingSupportedLanguage>(() =>
-        normalizeLanguage(
-            controlledLanguage || i18n.resolvedLanguage || i18n.language,
-        ),
+    const language = normalizeLanguage(
+        controlledLanguage ||
+        i18n.resolvedLanguage ||
+        i18n.language,
     );
 
-    useEffect(() => {
-        if (controlledLanguage) {
-            const next = normalizeLanguage(controlledLanguage);
-            setActiveLang(prev => (prev === next ? prev : next));
-            return;
-        }
-
-        const handleLanguageChanged = (lng?: string) => {
-            const next = normalizeLanguage(
-                lng || i18n.resolvedLanguage || i18n.language,
-            );
-            setActiveLang(prev => (prev === next ? prev : next));
-        };
-
-        handleLanguageChanged();
-        i18n.on('languageChanged', handleLanguageChanged);
-        return () => {
-            i18n.off('languageChanged', handleLanguageChanged);
-        };
-    }, [controlledLanguage, i18n]);
-
     return useMemo(() => {
-        const langStyles = getLanguageTextStyles(activeLang);
+        const langStyles = getLanguageTextStyles(language);
+
         return {
-            wrapper: BASE_STYLES.wrapper,
-            ringContainer: BASE_STYLES.ringContainer,
-            svgOverflow: BASE_STYLES.svgOverflow,
-            centerContent: BASE_STYLES.centerContent,
-            countNumber: BASE_STYLES.countNumber,
-            targetText: BASE_STYLES.targetText,
+            ...BASE_STYLES,
             hintText: langStyles.hintText,
             floatingNaam: langStyles.floatingNaam,
             belowMantraText: langStyles.belowMantraText,
         };
-    }, [activeLang]);
+    }, [language]);
 };
 
 export default useMalaRingStyles;

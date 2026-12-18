@@ -2,40 +2,52 @@ import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import useJapCounterStyles from '@/screens/main/JapCounter/styles';
-import { JapStatsRowProps } from '@/navigation/types';
+import { JapStatsRowProps, normalizeLang } from '@/navigation/types';
+
+type JapStatsRowExtendedProps = JapStatsRowProps & {
+    lang?: string;
+};
 
 const DEFAULT_COUNTS_LABEL = 'काउंट्स';
 const DEFAULT_ROUNDS_LABEL = 'माला';
 const DEFAULT_TOTAL_MALAS_LABEL = 'कुल माला';
 
-const JapStatsRow: React.FC<JapStatsRowProps> = ({
+const JapStatsRow: React.FC<JapStatsRowExtendedProps> = ({
     palette,
     language: controlledLanguage,
+    lang,
     count,
     completedRounds,
     totalMalas,
 }) => {
     const { t, i18n } = useTranslation();
 
-    const [activeLang, setActiveLang] = useState<string>(
+    const explicitLang = lang ?? controlledLanguage;
+
+    const fallbackLang = useMemo(
         () =>
-            controlledLanguage ||
-            i18n.resolvedLanguage ||
-            i18n.language ||
-            'hi',
+            normalizeLang(
+                i18n.resolvedLanguage || i18n.language || 'hi',
+            ),
+        [i18n.resolvedLanguage, i18n.language],
+    );
+
+    const [activeLang, setActiveLang] = useState<string>(() =>
+        normalizeLang(explicitLang || fallbackLang),
     );
 
     useEffect(() => {
-        if (controlledLanguage) {
-            setActiveLang(prev =>
-                prev === controlledLanguage ? prev : controlledLanguage,
-            );
-            return;
-        }
+        const nextLang = normalizeLang(explicitLang || fallbackLang);
+        setActiveLang(prev => (prev === nextLang ? prev : nextLang));
+    }, [explicitLang, fallbackLang]);
+
+    useEffect(() => {
+        if (explicitLang) return;
 
         const handleLanguageChanged = (lng?: string) => {
-            const next =
-                lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            const next = normalizeLang(
+                lng || i18n.resolvedLanguage || i18n.language || 'hi',
+            );
             setActiveLang(prev => (prev === next ? prev : next));
         };
 
@@ -43,7 +55,7 @@ const JapStatsRow: React.FC<JapStatsRowProps> = ({
         return () => {
             i18n.off('languageChanged', handleLanguageChanged);
         };
-    }, [controlledLanguage, i18n]);
+    }, [explicitLang, i18n]);
 
     const styles = useJapCounterStyles(palette, activeLang);
 
@@ -74,28 +86,52 @@ const JapStatsRow: React.FC<JapStatsRowProps> = ({
     return (
         <View style={styles.statsRow}>
             <View style={styles.statCard}>
-                <Text style={styles.statValue} numberOfLines={1}>
+                <Text
+                    style={styles.statValue}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {count}
                 </Text>
-                <Text style={styles.statLabel} numberOfLines={1}>
+                <Text
+                    style={styles.statLabel}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {countsLabel}
                 </Text>
             </View>
 
             <View style={styles.statCard}>
-                <Text style={styles.statValue} numberOfLines={1}>
+                <Text
+                    style={styles.statValue}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {completedRounds}
                 </Text>
-                <Text style={styles.statLabel} numberOfLines={1}>
+                <Text
+                    style={styles.statLabel}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {roundsLabel}
                 </Text>
             </View>
 
             <View style={styles.statCard}>
-                <Text style={styles.statValue} numberOfLines={1}>
+                <Text
+                    style={styles.statValue}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {totalMalas}
                 </Text>
-                <Text style={styles.statLabel} numberOfLines={1}>
+                <Text
+                    style={styles.statLabel}
+                    numberOfLines={1}
+                    allowFontScaling={false}
+                >
                     {totalMalasLabel}
                 </Text>
             </View>

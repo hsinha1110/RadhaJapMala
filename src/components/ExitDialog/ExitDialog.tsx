@@ -25,6 +25,7 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
     message,
     cancelLabel,
     confirmLabel,
+    lang,
     language,
 }) => {
     const { t, i18n } = useTranslation();
@@ -37,13 +38,15 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
         [theme],
     );
 
+    const explicitLng = lang ?? language;
+
     const [activeLng, setActiveLng] = useState<string>(
-        () => language || i18n.resolvedLanguage || i18n.language || 'hi',
+        () => explicitLng || i18n.resolvedLanguage || i18n.language || 'hi',
     );
 
     useEffect(() => {
-        if (language) {
-            setActiveLng(prev => (prev === language ? prev : language));
+        if (explicitLng) {
+            setActiveLng(prev => (prev === explicitLng ? prev : explicitLng));
             return;
         }
 
@@ -58,7 +61,7 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
         return () => {
             i18n.off('languageChanged', handleLanguageChanged);
         };
-    }, [language, i18n]);
+    }, [explicitLng, i18n]);
 
     const currentLang = useMemo(
         () => normalizeLanguage(activeLng),
@@ -126,16 +129,25 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
         >
             <Pressable style={styles.backdrop} onPress={handleBackdropPress}>
                 <Pressable style={styles.card} onPress={CARD_STOP_PROPAGATION}>
-                    <Text style={styles.title}>{resolvedTitle}</Text>
-                    <Text style={styles.message}>{resolvedMessage}</Text>
+                    <Text style={styles.title} allowFontScaling={false}>
+                        {resolvedTitle}
+                    </Text>
+                    <Text style={styles.message} allowFontScaling={false}>
+                        {resolvedMessage}
+                    </Text>
 
                     <View style={styles.actionsRow}>
                         <Pressable
                             onPress={onCancel}
                             accessibilityRole="button"
+                            accessibilityLabel={resolvedCancel}
                             style={secondaryBtnStyle}
                         >
-                            <Text numberOfLines={1} style={styles.secondaryBtnText}>
+                            <Text
+                                numberOfLines={1}
+                                allowFontScaling={false}
+                                style={styles.secondaryBtnText}
+                            >
                                 {resolvedCancel}
                             </Text>
                         </Pressable>
@@ -143,6 +155,7 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
                         <Pressable
                             onPress={onConfirmExit}
                             accessibilityRole="button"
+                            accessibilityLabel={resolvedConfirm}
                             style={primaryBtnStyle}
                         >
                             <LinearGradient
@@ -151,7 +164,11 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
                                 end={GRADIENT_END}
                                 style={styles.gradientBtn}
                             >
-                                <Text numberOfLines={1} style={styles.primaryBtnText}>
+                                <Text
+                                    numberOfLines={1}
+                                    allowFontScaling={false}
+                                    style={styles.primaryBtnText}
+                                >
                                     {resolvedConfirm}
                                 </Text>
                             </LinearGradient>

@@ -11,7 +11,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { SankalpCardProps } from '@/navigation/types';
-import { AppColors, Colors, commonColors, ThemeType } from '@/styles/colors';
+import { AppColors, Colors, commonColors } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
 import useSankalpCardStyles from '@/components/SankalpCard/styles';
 import {
@@ -27,51 +27,66 @@ const RING_BASE_SIZE = 78;
 const STROKE_BASE_WIDTH = 5;
 const SAFE_PADDING = 2;
 
-const SankalpCard: React.FC<SankalpCardProps> = ({
+type SankalpCardExtendedProps = SankalpCardProps & {
+    lang?: string;
+};
+
+const SankalpCard: React.FC<SankalpCardExtendedProps> = ({
     label,
     targetText,
     mantraTitle,
     currentCount = 0,
     targetCount = DEFAULT_TARGET_COUNT,
     theme = 'light',
+    lang,
     onPress,
 }) => {
     const { t, i18n } = useTranslation();
 
     const [currentLang, setCurrentLang] = useState<string>(
-        () => i18n.resolvedLanguage || i18n.language || 'hi',
+        () => lang || i18n.resolvedLanguage || i18n.language || 'hi',
     );
+
+    const language = lang || currentLang;
+    const baseLang = language.split(/[-_]/)[0].toLowerCase();
+    const isRTL = I18nManager.isRTL;
+
+    const langRef = useRef(language);
+    langRef.current = language;
 
     useEffect(() => {
         const syncLang = (lng?: string) => {
-            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
-            setCurrentLang(prev => (prev === next ? prev : next));
+            const next =
+                lang || lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            if (langRef.current !== next) {
+                langRef.current = next;
+                setCurrentLang(next);
+            }
         };
 
-        syncLang();
         i18n.on('languageChanged', syncLang);
-
         return () => {
             i18n.off('languageChanged', syncLang);
         };
-    }, [i18n]);
-
-    const language = currentLang;
-    const baseLang = language.split(/[-_]/)[0].toLowerCase();
-    const isRTL = I18nManager.isRTL;
+    }, [i18n, lang]);
 
     const palette = (Colors[theme] ?? Colors.light) as AppColors;
     const styles = useSankalpCardStyles(isRTL, theme, language);
 
+    const safePropTarget = targetCount > 0 ? targetCount : DEFAULT_TARGET_COUNT;
+    const latestPropsRef = useRef({ currentCount, safePropTarget });
+    latestPropsRef.current = { currentCount, safePropTarget };
+
     const [malaProgress, setMalaProgress] = useState<MalaProgressData>(() => ({
         ...DEFAULT_MALA_PROGRESS,
         count: currentCount,
-        targetCount: targetCount > 0 ? targetCount : DEFAULT_TARGET_COUNT,
+        targetCount: safePropTarget,
     }));
     const [hasPersistedData, setHasPersistedData] = useState<boolean>(false);
 
     const isMountedRef = useRef<boolean>(true);
     const syncSeqRef = useRef<number>(0);
+    const inFlightSyncRef = useRef<Promise<void> | null>(null);
 
     useEffect(() => {
         isMountedRef.current = true;
@@ -81,26 +96,43 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
     }, []);
 
     const syncProgress = useCallback(async () => {
-        const seq = ++syncSeqRef.current;
-        const stored = await loadMalaProgress();
-        if (!isMountedRef.current || seq !== syncSeqRef.current) {
-            return;
+        if (inFlightSyncRef.current) {
+            return inFlightSyncRef.current;
         }
 
-        if (stored.updatedAt > 0) {
-            setHasPersistedData(true);
-            setMalaProgress(stored);
-        } else {
-            setMalaProgress(prev => ({
-                ...prev,
-                count: currentCount,
-                targetCount: targetCount > 0 ? targetCount : DEFAULT_TARGET_COUNT,
-            }));
-        }
-    }, [currentCount, targetCount]);
+        const seq = ++syncSeqRef.current;
+        const runSync = async () => {
+            const stored = await loadMalaProgress();
+            if (!isMountedRef.current || seq !== syncSeqRef.current) {
+                return;
+            }
+
+            if (stored.updatedAt > 0) {
+                setHasPersistedData(true);
+                setMalaProgress(stored);
+            } else {
+                const { currentCount: propCount, safePropTarget: propTarget } =
+                    latestPropsRef.current;
+                setMalaProgress(prev => ({
+                    ...prev,
+                    count: propCount,
+                    targetCount: propTarget,
+                }));
+            }
+        };
+
+        const task = runSync().finally(() => {
+            if (inFlightSyncRef.current === task) {
+                inFlightSyncRef.current = null;
+            }
+        });
+
+        inFlightSyncRef.current = task;
+        return task;
+    }, []);
 
     useEffect(() => {
-        syncProgress();
+        void syncProgress();
         const unsubscribe = subscribeMalaProgress(next => {
             if (!isMountedRef.current) {
                 return;
@@ -113,19 +145,18 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
 
     useFocusEffect(
         useCallback(() => {
-            syncProgress();
+            void syncProgress();
         }, [syncProgress]),
     );
 
     const activeCount = hasPersistedData ? malaProgress.count : currentCount;
     const activeTarget = hasPersistedData
         ? malaProgress.targetCount
-        : targetCount;
+        : safePropTarget;
     const completedMalas = malaProgress.completedRounds;
     const totalMalas = malaProgress.totalMalas;
 
-    const safeTarget =
-        activeTarget > 0 ? activeTarget : DEFAULT_TARGET_COUNT;
+    const safeTarget = activeTarget > 0 ? activeTarget : DEFAULT_TARGET_COUNT;
     const safeCount = Math.max(0, activeCount);
 
     const resolvedLabel = useMemo(
@@ -146,11 +177,7 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
             return targetText;
         }
         const defaultUnit =
-            baseLang === 'en'
-                ? 'Times'
-                : baseLang === 'gu'
-                    ? 'વાર'
-                    : 'बार';
+            baseLang === 'en' ? 'Times' : baseLang === 'gu' ? 'વાર' : 'बार';
         const unit = t('home.timesUnit', {
             lng: language,
             defaultValue: defaultUnit,
@@ -195,39 +222,42 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
         return `${roundsLabel}: ${completedMalas} · ${totalMalasLabel}: ${totalMalas}`;
     }, [t, language, baseLang, completedMalas, totalMalas]);
 
-    const ringMetrics = useMemo(() => {
+    const ringGeometry = useMemo(() => {
         const ringSize = Math.round(moderateScale(RING_BASE_SIZE));
         const strokeWidth = Math.round(moderateScale(STROKE_BASE_WIDTH));
         const radius = (ringSize - strokeWidth - SAFE_PADDING * 2) / 2;
         const center = ringSize / 2;
         const circumference = 2 * Math.PI * radius;
 
-        const progressRatio =
-            safeTarget > 0
-                ? Math.max(0, Math.min(safeCount / safeTarget, 1))
-                : 0;
-
         return {
             ringSize,
             strokeWidth,
             radius,
             center,
+            circumference,
             viewBox: `0 0 ${ringSize} ${ringSize}`,
             dasharray: `${circumference} ${circumference}`,
-            dashoffset: circumference * (1 - progressRatio),
             rotateTransform: `rotate(-90 ${center} ${center})`,
         };
-    }, [safeCount, safeTarget]);
+    }, []);
 
-    const paletteExt = palette as Record<string, string | undefined>;
-    const trackStroke = palette.gray300 ?? palette.secondary;
-    const gradientStart = palette.buttonPrimary ?? palette.primary;
-    const gradientMid = palette.secondary;
-    const gradientEnd =
-        paletteExt.goldWaveEnd ??
-        paletteExt.headerGoldTrim ??
-        palette.warning ??
-        commonColors.goldWaveEnd;
+    const progressRatio =
+        safeTarget > 0 ? Math.max(0, Math.min(safeCount / safeTarget, 1)) : 0;
+    const dashoffset = ringGeometry.circumference * (1 - progressRatio);
+
+    const ringColors = useMemo(() => {
+        const paletteExt = palette as Record<string, string | undefined>;
+        return {
+            trackStroke: palette.gray300 ?? palette.secondary,
+            gradientStart: palette.buttonPrimary ?? palette.primary,
+            gradientMid: palette.secondary,
+            gradientEnd:
+                paletteExt.goldWaveEnd ??
+                paletteExt.headerGoldTrim ??
+                palette.warning ??
+                commonColors.goldWaveEnd,
+        };
+    }, [palette]);
 
     const countText = `${safeCount}/${safeTarget}`;
 
@@ -281,9 +311,9 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
 
             <View style={styles.progressWrapper}>
                 <Svg
-                    width={ringMetrics.ringSize}
-                    height={ringMetrics.ringSize}
-                    viewBox={ringMetrics.viewBox}
+                    width={ringGeometry.ringSize}
+                    height={ringGeometry.ringSize}
+                    viewBox={ringGeometry.viewBox}
                     style={styles.svgOverflow}
                     accessible={false}
                 >
@@ -297,42 +327,42 @@ const SankalpCard: React.FC<SankalpCardProps> = ({
                         >
                             <Stop
                                 offset="0%"
-                                stopColor={gradientStart}
+                                stopColor={ringColors.gradientStart}
                                 stopOpacity="1"
                             />
                             <Stop
                                 offset="55%"
-                                stopColor={gradientMid}
+                                stopColor={ringColors.gradientMid}
                                 stopOpacity="1"
                             />
                             <Stop
                                 offset="100%"
-                                stopColor={gradientEnd}
+                                stopColor={ringColors.gradientEnd}
                                 stopOpacity="1"
                             />
                         </LinearGradient>
                     </Defs>
 
                     <Circle
-                        stroke={trackStroke}
+                        stroke={ringColors.trackStroke}
                         fill="none"
-                        cx={ringMetrics.center}
-                        cy={ringMetrics.center}
-                        r={ringMetrics.radius}
-                        strokeWidth={ringMetrics.strokeWidth}
+                        cx={ringGeometry.center}
+                        cy={ringGeometry.center}
+                        r={ringGeometry.radius}
+                        strokeWidth={ringGeometry.strokeWidth}
                         opacity={0.45}
                     />
                     <Circle
                         stroke="url(#sankalpProgressGradient)"
                         fill="none"
-                        cx={ringMetrics.center}
-                        cy={ringMetrics.center}
-                        r={ringMetrics.radius}
-                        strokeWidth={ringMetrics.strokeWidth}
-                        strokeDasharray={ringMetrics.dasharray}
-                        strokeDashoffset={ringMetrics.dashoffset}
+                        cx={ringGeometry.center}
+                        cy={ringGeometry.center}
+                        r={ringGeometry.radius}
+                        strokeWidth={ringGeometry.strokeWidth}
+                        strokeDasharray={ringGeometry.dasharray}
+                        strokeDashoffset={dashoffset}
                         strokeLinecap="round"
-                        transform={ringMetrics.rotateTransform}
+                        transform={ringGeometry.rotateTransform}
                     />
                 </Svg>
 

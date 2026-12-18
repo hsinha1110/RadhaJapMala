@@ -1,59 +1,94 @@
+
 import { useMemo } from 'react';
+
 import { StyleSheet } from 'react-native';
 
-import { AppColors, Colors, ThemeType } from '@/styles/colors';
+import {
+    AppColors,
+    Colors,
+    ThemeType,
+} from '@/styles/colors';
+
 import FontFamily from '@/styles/fontFamily';
+
 import {
     moderateScale,
     scale,
     verticalScale,
 } from '@/styles/scaling';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+const INDIC_LANGUAGES = new Set([
+    'hi',
+    'mr',
+    'gu',
+    'ta',
+    'bn',
+]);
 
-const resolveModalFonts = (baseLang: string) => {
-    switch (baseLang) {
-        case 'hi':
-        case 'mr':
-            return {
-                regular: FontFamily.NotoSansDevanagariRegular,
-                medium: FontFamily.NotoSansDevanagariMedium,
-                semiBold: FontFamily.NotoSansDevanagariSemiBold,
-            };
-        case 'ta':
-            return {
-                regular: FontFamily.NotoSansTamilRegular,
-                medium: FontFamily.NotoSansTamilMedium,
-                semiBold: FontFamily.NotoSansTamilSemiBold,
-            };
-        case 'gu':
-            return {
-                regular: FontFamily.NotoSansGujaratiRegular,
-                medium: FontFamily.NotoSansGujaratiMedium,
-                semiBold: FontFamily.NotoSansGujaratiSemiBold,
-            };
-        case 'bn':
-            return {
-                regular: FontFamily.NotoSansBengaliRegular,
-                medium: FontFamily.NotoSansBengaliMedium,
-                semiBold: FontFamily.NotoSansBengaliSemiBold,
-            };
-        case 'en':
-        default:
-            return {
-                regular: FontFamily.InterRegular,
-                medium: FontFamily.InterMedium,
-                semiBold: FontFamily.InterSemiBold,
-            };
-    }
+const FONT_MAP = {
+    hi: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        medium: FontFamily.NotoSansDevanagariMedium,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+    },
+    mr: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        medium: FontFamily.NotoSansDevanagariMedium,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+    },
+    ta: {
+        regular: FontFamily.NotoSansTamilRegular,
+        medium: FontFamily.NotoSansTamilMedium,
+        semiBold: FontFamily.NotoSansTamilSemiBold,
+    },
+    gu: {
+        regular: FontFamily.NotoSansGujaratiRegular,
+        medium: FontFamily.NotoSansGujaratiMedium,
+        semiBold: FontFamily.NotoSansGujaratiSemiBold,
+    },
+    bn: {
+        regular: FontFamily.NotoSansBengaliRegular,
+        medium: FontFamily.NotoSansBengaliMedium,
+        semiBold: FontFamily.NotoSansBengaliSemiBold,
+    },
+    en: {
+        regular: FontFamily.InterRegular,
+        medium: FontFamily.InterMedium,
+        semiBold: FontFamily.InterSemiBold,
+    },
+} as const;
+
+type SupportedLanguage = keyof typeof FONT_MAP;
+
+const normalizeLanguage = (
+    language: string,
+): SupportedLanguage => {
+    const baseLang = (language || 'hi')
+        .split('-')[0]
+        .toLowerCase();
+
+    return Object.prototype.hasOwnProperty.call(
+        FONT_MAP,
+        baseLang,
+    )
+        ? (baseLang as SupportedLanguage)
+        : 'en';
 };
 
-const useLanguageSelectModalStyles = (theme: ThemeType, language: string) => {
+const useLanguageSelectModalStyles = (
+    theme: ThemeType,
+    language: string,
+) => {
+    const baseLang = normalizeLanguage(language);
+
     return useMemo(() => {
-        const palette = (Colors[theme] ?? Colors.light) as AppColors;
-        const baseLang = (language || 'hi').split('-')[0];
-        const isIndic = INDIC_LANGUAGES.includes(baseLang);
-        const fonts = resolveModalFonts(baseLang);
+        const palette = (
+            Colors[theme] ?? Colors.light
+        ) as AppColors;
+
+        const isIndic = INDIC_LANGUAGES.has(baseLang);
+
+        const fonts = FONT_MAP[baseLang];
 
         return StyleSheet.create({
             modalBackdrop: {
@@ -147,7 +182,7 @@ const useLanguageSelectModalStyles = (theme: ThemeType, language: string) => {
                 backgroundColor: palette.primary,
             },
         });
-    }, [theme, language]);
+    }, [theme, baseLang]);
 };
 
 export default useLanguageSelectModalStyles;

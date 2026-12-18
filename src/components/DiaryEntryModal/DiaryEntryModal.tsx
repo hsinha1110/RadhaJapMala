@@ -12,24 +12,26 @@ import {
 import { useTranslation } from 'react-i18next';
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
 import { DiaryEntryModalProps } from '@/components/DiaryEntryModal/DiaryEntryModalProps';
+
 export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'mr' | 'gu' | 'ta';
-export const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
+
+export const SUPPORTED_LANGUAGES = new Set<SupportedLanguage>([
     'hi',
     'en',
     'bn',
     'mr',
     'gu',
     'ta',
-];
+]);
 
 export const normalizeLanguage = (lang?: string): SupportedLanguage => {
-    const base = (lang || 'hi').toLowerCase().split(/[-_]/)[0];
-    if (SUPPORTED_LANGUAGES.includes(base as SupportedLanguage)) {
-        return base as SupportedLanguage;
-    }
-    return 'hi';
+    const base = (lang || 'hi').toLowerCase().split(/[-_]/)[0] as SupportedLanguage;
+    return SUPPORTED_LANGUAGES.has(base) ? base : 'hi';
 };
 
+const KEYBOARD_AVOIDING_STYLE = { width: '100%' as const };
+const NOOP_PRESS = () => undefined;
+const KEYBOARD_BEHAVIOR = Platform.OS === 'ios' ? ('padding' as const) : undefined;
 
 const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
     visible,
@@ -37,6 +39,7 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
     isSaving,
     palette,
     styles,
+    lang,
     language,
     onChangeNote,
     onClose,
@@ -45,8 +48,15 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
     const { t, i18n } = useTranslation();
 
     const currentLang = useMemo(
-        () => normalizeLanguage(language || i18n.language),
-        [language, i18n.language],
+        () =>
+            normalizeLanguage(
+                lang ||
+                language ||
+                i18n.resolvedLanguage ||
+                i18n.language ||
+                'hi',
+            ),
+        [lang, language, i18n.resolvedLanguage, i18n.language],
     );
 
     const tr = useCallback(
@@ -68,12 +78,28 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
         }
     }, [isSaving, onChangeNote, onClose]);
 
+    const isNoteEmpty = !noteInput.trim();
+    const isSaveDisabled = isNoteEmpty || isSaving;
+
     const handleSavePress = useCallback(() => {
-        if (!noteInput.trim() || isSaving) {
+        if (isSaveDisabled) {
             return;
         }
         onSave();
-    }, [noteInput, isSaving, onSave]);
+    }, [isSaveDisabled, onSave]);
+
+    const titleText = tr('diary.newEntryTitle', 'नई डायरी प्रविष्टि');
+    const placeholderText = tr(
+        'diary.notePlaceholder',
+        'आज का भाव, जप अनुभव या संकल्प लिखें...',
+    );
+    const cancelText = tr('common.cancel', 'रद्द करें');
+    const saveText = tr('diary.saveNote', 'सेव करें');
+
+    const inputStyles = useMemo(
+        () => [styles.bodyText, styles.inputBox],
+        [styles.bodyText, styles.inputBox],
+    );
 
     return (
         <Modal
@@ -85,26 +111,27 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
             <TouchableWithoutFeedback onPress={handleRequestClose}>
                 <View style={styles.modalBackdrop}>
                     <KeyboardAvoidingView
-                        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                        style={{ width: '100%' }}
+                        behavior={KEYBOARD_BEHAVIOR}
+                        style={KEYBOARD_AVOIDING_STYLE}
                     >
-                        <TouchableWithoutFeedback onPress={() => undefined}>
+                        <TouchableWithoutFeedback onPress={NOOP_PRESS}>
                             <View style={styles.modalCard}>
-                                <Text style={styles.modalTitle}>
-                                    {tr('diary.newEntryTitle', 'नई डायरी प्रविष्टि')}
+                                <Text
+                                    style={styles.modalTitle}
+                                    allowFontScaling={false}
+                                >
+                                    {titleText}
                                 </Text>
 
                                 <TextInput
                                     value={noteInput}
                                     onChangeText={onChangeNote}
-                                    placeholder={tr(
-                                        'diary.notePlaceholder',
-                                        'आज का भाव, जप अनुभव या संकल्प लिखें...',
-                                    )}
+                                    placeholder={placeholderText}
                                     placeholderTextColor={palette.gray600}
                                     multiline
                                     editable={!isSaving}
-                                    style={[styles.bodyText, styles.inputBox]}
+                                    allowFontScaling={false}
+                                    style={inputStyles}
                                 />
 
                                 <View style={styles.modalActions}>
@@ -113,17 +140,21 @@ const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
                                         disabled={isSaving}
                                         style={styles.cancelBtn}
                                         accessibilityRole="button"
+                                        accessibilityLabel={cancelText}
                                     >
-                                        <Text style={styles.cancelText}>
-                                            {tr('common.cancel', 'रद्द करें')}
+                                        <Text
+                                            style={styles.cancelText}
+                                            allowFontScaling={false}
+                                        >
+                                            {cancelText}
                                         </Text>
                                     </TouchableOpacity>
 
                                     <View style={styles.saveBtnWrap}>
                                         <PrimaryButton
-                                            title={tr('diary.saveNote', 'सेव करें')}
+                                            title={saveText}
                                             onPress={handleSavePress}
-                                            disabled={!noteInput.trim() || isSaving}
+                                            disabled={isSaveDisabled}
                                             loading={isSaving}
                                         />
                                     </View>

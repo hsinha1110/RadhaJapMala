@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import { useTranslation } from 'react-i18next';
 
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
@@ -153,36 +152,8 @@ const useSadhanaSummaryCardStyles = (
     theme: ThemeType,
     controlledLanguage?: string,
 ) => {
-    const { i18n } = useTranslation();
-
-    const [activeLang, setActiveLang] = useState<SadhanaSupportedLanguage>(() =>
-        normalizeLanguage(
-            controlledLanguage || i18n.resolvedLanguage || i18n.language,
-        ),
-    );
-
-    useEffect(() => {
-        if (controlledLanguage) {
-            const next = normalizeLanguage(controlledLanguage);
-            setActiveLang(prev => (prev === next ? prev : next));
-            return;
-        }
-
-        const handleLanguageChanged = (lng?: string) => {
-            const next = normalizeLanguage(
-                lng || i18n.resolvedLanguage || i18n.language,
-            );
-            setActiveLang(prev => (prev === next ? prev : next));
-        };
-
-        handleLanguageChanged();
-        i18n.on('languageChanged', handleLanguageChanged);
-        return () => {
-            i18n.off('languageChanged', handleLanguageChanged);
-        };
-    }, [controlledLanguage, i18n]);
-
-    return useMemo(() => buildStyles(theme, activeLang), [theme, activeLang]);
+    const normalized = normalizeLanguage(controlledLanguage);
+    return useMemo(() => buildStyles(theme, normalized), [theme, normalized]);
 };
 
 export default useSadhanaSummaryCardStyles;

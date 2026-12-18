@@ -6,5 +6,6 @@ export interface ExitDialogProps {
     message?: string;
     cancelLabel?: string;
     confirmLabel?: string;
+    lang?: string;
     language?: string;
 }

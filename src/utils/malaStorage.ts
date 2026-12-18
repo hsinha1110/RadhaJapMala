@@ -1,3 +1,4 @@
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface MalaProgressData {
@@ -19,9 +20,14 @@ export interface SadhanaStreakState {
     lastActiveDateKey: string | null;
 }
 
-export const MALA_PROGRESS_STORAGE_KEY = '@radhanaamjap/mala_progress_v1';
-export const STREAK_STORAGE_KEY = '@radhanaamjap/sadhana_streak_v1';
-export const GOAL_STORAGE_KEY = '@radha_naam_jap_daily_goal_v1';
+export const MALA_PROGRESS_STORAGE_KEY =
+    '@radhanaamjap/mala_progress_v1';
+
+export const STREAK_STORAGE_KEY =
+    '@radhanaamjap/sadhana_streak_v1';
+
+export const GOAL_STORAGE_KEY =
+    '@radha_naam_jap_daily_goal_v1';
 
 export const DEFAULT_MALA_PROGRESS: MalaProgressData = {
     count: 0,
@@ -38,99 +44,238 @@ export const DEFAULT_MALA_PROGRESS: MalaProgressData = {
 };
 
 type Listener = (data: MalaProgressData) => void;
+
 const listeners = new Set<Listener>();
 
 let cachedProgress: MalaProgressData | null = null;
-let writeQueue: Promise<MalaProgressData> = Promise.resolve(
-    DEFAULT_MALA_PROGRESS,
-);
 
+let writeQueue: Promise<MalaProgressData> = Promise.resolve({
+    ...DEFAULT_MALA_PROGRESS,
+});
+
+const DEFAULT_STREAK_STATE: SadhanaStreakState = {
+    streakDays: 0,
+    lastActiveDateKey: null,
+};
+
+/**
+ * Safely convert a value into a non-negative integer.
+ */
+const toSafeInteger = (
+    value: unknown,
+    fallback = 0,
+): number => {
+    const parsed = Number(value);
+
+    if (!Number.isFinite(parsed) || parsed < 0) {
+        return fallback;
+    }
+
+    return Math.floor(parsed);
+};
+
+/**
+ * Validate a positive integer.
+ */
+const toPositiveInteger = (
+    value: unknown,
+    fallback: number,
+): number => {
+    const parsed = Number(value);
+
+    if (
+        !Number.isFinite(parsed) ||
+        !Number.isInteger(parsed) ||
+        parsed <= 0
+    ) {
+        return fallback;
+    }
+
+    return parsed;
+};
+
+/**
+ * Validate date key format: YYYY-MM-DD.
+ */
+const isValidDateKey = (value: unknown): value is string => {
+    if (typeof value !== 'string') {
+        return false;
+    }
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+    if (!match) {
+        return false;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+
+    const date = new Date(year, month - 1, day);
+
+    return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+    );
+};
+
+/**
+ * Get local date key.
+ */
 function getTodayDateKey(now = new Date()): string {
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
+
     return `${year}-${month}-${day}`;
 }
 
+/**
+ * Get yesterday's local date key.
+ */
 function getYesterdayDateKey(now = new Date()): string {
     const yesterday = new Date(now);
+
     yesterday.setDate(yesterday.getDate() - 1);
+
     return getTodayDateKey(yesterday);
 }
 
+/**
+ * Parse JSON safely.
+ */
+const parseJSON = <T,>(raw: string | null): T | null => {
+    if (!raw) {
+        return null;
+    }
+
+    try {
+        return JSON.parse(raw) as T;
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * Get saved daily goal override.
+ */
 async function getSavedGoalOverride(): Promise<number | null> {
     try {
         const raw = await AsyncStorage.getItem(GOAL_STORAGE_KEY);
-        if (!raw) return null;
+
+        if (raw === null || raw.trim() === '') {
+            return null;
+        }
+
         const parsed = Number(raw);
-        return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-    } catch {
+
+        if (
+            !Number.isFinite(parsed) ||
+            !Number.isInteger(parsed) ||
+            parsed <= 0
+        ) {
+            return null;
+        }
+
+        return parsed;
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to load saved goal:', error);
+        }
+
         return null;
     }
 }
 
+/**
+ * Load Sadhana streak state.
+ */
 export async function getSadhanaStreakState(): Promise<SadhanaStreakState> {
     try {
         const raw = await AsyncStorage.getItem(STREAK_STORAGE_KEY);
-        if (!raw) {
-            return { streakDays: 0, lastActiveDateKey: null };
+
+        const parsed = parseJSON<Partial<SadhanaStreakState>>(raw);
+
+        if (!parsed) {
+            return { ...DEFAULT_STREAK_STATE };
         }
-        const parsed = JSON.parse(raw) as Partial<SadhanaStreakState>;
+
         return {
-            streakDays:
-                typeof parsed.streakDays === 'number' && parsed.streakDays >= 0
-                    ? parsed.streakDays
-                    : 0,
-            lastActiveDateKey:
-                typeof parsed.lastActiveDateKey === 'string'
-                    ? parsed.lastActiveDateKey
-                    : null,
+            streakDays: toSafeInteger(parsed.streakDays),
+            lastActiveDateKey: isValidDateKey(parsed.lastActiveDateKey)
+                ? parsed.lastActiveDateKey
+                : null,
         };
-    } catch {
-        return { streakDays: 0, lastActiveDateKey: null };
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to load Sadhana streak:', error);
+        }
+
+        return { ...DEFAULT_STREAK_STATE };
     }
 }
 
+/**
+ * Save streak state directly.
+ */
 export async function setSadhanaStreakDirect(
     streakDays: number,
     lastActiveDateKey: string | null = getTodayDateKey(),
 ): Promise<SadhanaStreakState> {
-    const safeStreak = Math.max(0, Math.floor(streakDays));
+    const safeStreak = toSafeInteger(streakDays);
+
+    const safeDateKey = isValidDateKey(lastActiveDateKey)
+        ? lastActiveDateKey
+        : null;
+
     const nextState: SadhanaStreakState = {
         streakDays: safeStreak,
-        lastActiveDateKey,
+        lastActiveDateKey: safeDateKey,
     };
+
     try {
-        await AsyncStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(nextState));
-    } catch {
-        // Ignore streak storage write errors
+        await AsyncStorage.setItem(
+            STREAK_STORAGE_KEY,
+            JSON.stringify(nextState),
+        );
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to save Sadhana streak:', error);
+        }
     }
+
     return nextState;
 }
 
+/**
+ * Load and normalize Mala progress.
+ */
 export async function loadMalaProgress(): Promise<MalaProgressData> {
     try {
-        const [rawProgress, streakState, goalOverride] = await Promise.all([
-            AsyncStorage.getItem(MALA_PROGRESS_STORAGE_KEY),
-            getSadhanaStreakState(),
-            getSavedGoalOverride(),
-        ]);
+        const [rawProgress, streakState, goalOverride] =
+            await Promise.all([
+                AsyncStorage.getItem(MALA_PROGRESS_STORAGE_KEY),
+                getSadhanaStreakState(),
+                getSavedGoalOverride(),
+            ]);
 
-        const parsed: Partial<MalaProgressData> = rawProgress
-            ? (JSON.parse(rawProgress) as Partial<MalaProgressData>)
-            : {};
+        const parsed =
+            parseJSON<Partial<MalaProgressData>>(rawProgress) ?? {};
 
         const todayKey = getTodayDateKey();
         const yesterdayKey = getYesterdayDateKey();
-        const rawLastDate =
-            typeof parsed.lastJapDate === 'string' && parsed.lastJapDate
-                ? parsed.lastJapDate
-                : (streakState.lastActiveDateKey ?? '');
 
-        let derivedStreak =
-            typeof parsed.streakDays === 'number' && parsed.streakDays >= 0
-                ? Math.max(parsed.streakDays, streakState.streakDays)
-                : streakState.streakDays;
+        const rawLastDate = isValidDateKey(parsed.lastJapDate)
+            ? parsed.lastJapDate
+            : streakState.lastActiveDateKey ?? '';
+
+        const parsedStreak = toSafeInteger(parsed.streakDays);
+        const derivedStreak = Math.max(
+            parsedStreak,
+            streakState.streakDays,
+        );
 
         const isBrokenByGap =
             Boolean(rawLastDate) &&
@@ -138,65 +283,77 @@ export async function loadMalaProgress(): Promise<MalaProgressData> {
             rawLastDate !== yesterdayKey &&
             derivedStreak > 0;
 
-        if (isBrokenByGap) {
-            derivedStreak = 0;
-        }
+        const resolvedStreak = isBrokenByGap
+            ? 0
+            : derivedStreak;
 
         const derivedBest = Math.max(
-            typeof parsed.bestStreakDays === 'number' && parsed.bestStreakDays >= 0
-                ? parsed.bestStreakDays
-                : 0,
-            derivedStreak,
+            toSafeInteger(parsed.bestStreakDays),
+            resolvedStreak,
         );
 
         const resolvedTarget =
-            typeof goalOverride === 'number' && goalOverride > 0
-                ? goalOverride
-                : typeof parsed.targetCount === 'number' && parsed.targetCount > 0
-                    ? parsed.targetCount
-                    : 108;
+            goalOverride ??
+            toPositiveInteger(parsed.targetCount, 108);
 
-        const rawCount =
-            typeof parsed.count === 'number' && parsed.count >= 0
-                ? parsed.count
-                : 0;
-        const normalizedCount = rawCount >= resolvedTarget ? 0 : rawCount;
+        const rawCount = toSafeInteger(parsed.count);
+
+        /**
+         * Counter resets when the target is completed.
+         * Completed rounds and total malas are preserved.
+         */
+        const normalizedCount =
+            rawCount >= resolvedTarget ? 0 : rawCount;
 
         const hydrated: MalaProgressData = {
             count: normalizedCount,
             targetCount: resolvedTarget,
-            completedRounds:
-                typeof parsed.completedRounds === 'number' &&
-                    parsed.completedRounds >= 0
-                    ? parsed.completedRounds
-                    : 0,
-            totalMalas:
-                typeof parsed.totalMalas === 'number' && parsed.totalMalas >= 0
-                    ? parsed.totalMalas
-                    : 0,
-            updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
-            streakDays: derivedStreak,
+
+            completedRounds: toSafeInteger(
+                parsed.completedRounds,
+            ),
+
+            totalMalas: toSafeInteger(parsed.totalMalas),
+
+            updatedAt: toSafeInteger(parsed.updatedAt),
+
+            streakDays: resolvedStreak,
+
             bestStreakDays: derivedBest,
-            streakBroken: Boolean(parsed.streakBroken) || isBrokenByGap,
-            streakRestoresUsed:
-                typeof parsed.streakRestoresUsed === 'number' &&
-                    parsed.streakRestoresUsed >= 0
-                    ? parsed.streakRestoresUsed
-                    : 0,
+
+            streakBroken:
+                Boolean(parsed.streakBroken) || isBrokenByGap,
+
+            streakRestoresUsed: toSafeInteger(
+                parsed.streakRestoresUsed,
+            ),
+
             restoreWeekKey:
                 typeof parsed.restoreWeekKey === 'string'
                     ? parsed.restoreWeekKey
                     : '',
+
             lastJapDate: rawLastDate,
         };
 
         cachedProgress = hydrated;
+
         return hydrated;
-    } catch {
-        return cachedProgress ?? DEFAULT_MALA_PROGRESS;
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to load Mala progress:', error);
+        }
+
+        return cachedProgress ?? { ...DEFAULT_MALA_PROGRESS };
     }
 }
 
+/**
+ * Save Mala progress.
+ *
+ * Writes are serialized to prevent overlapping AsyncStorage
+ * operations from overwriting newer progress.
+ */
 export async function saveMalaProgress(
     next: Partial<MalaProgressData> &
         Pick<MalaProgressData, 'count' | 'totalMalas'> & {
@@ -204,145 +361,213 @@ export async function saveMalaProgress(
             completedRounds?: number;
         },
 ): Promise<MalaProgressData> {
-    writeQueue = writeQueue.catch(() => DEFAULT_MALA_PROGRESS).then(async () => {
-        const existing = cachedProgress ?? (await loadMalaProgress());
-        const goalOverride = await getSavedGoalOverride();
+    const operation = writeQueue
+        .catch(() => cachedProgress ?? { ...DEFAULT_MALA_PROGRESS })
+        .then(async () => {
+            const existing =
+                cachedProgress ?? (await loadMalaProgress());
 
-        const resolvedStreak =
-            typeof next.streakDays === 'number' && next.streakDays >= 0
-                ? next.streakDays
-                : (existing.streakDays ?? 0);
+            const goalOverride = await getSavedGoalOverride();
 
-        const resolvedBest = Math.max(
-            existing.bestStreakDays ?? 0,
-            next.bestStreakDays ?? 0,
-            resolvedStreak,
-        );
+            const resolvedStreak =
+                typeof next.streakDays === 'number' &&
+                    Number.isFinite(next.streakDays)
+                    ? toSafeInteger(next.streakDays)
+                    : toSafeInteger(existing.streakDays);
 
-        const todayKey = getTodayDateKey();
-        const resolvedLastDate =
-            typeof next.lastJapDate === 'string' && next.lastJapDate
-                ? next.lastJapDate
-                : resolvedStreak > 0
-                    ? todayKey
-                    : (existing.lastJapDate ?? '');
-
-        const resolvedTarget =
-            typeof next.targetCount === 'number' && next.targetCount > 0
-                ? next.targetCount
-                : typeof goalOverride === 'number' && goalOverride > 0
-                    ? goalOverride
-                    : existing.targetCount > 0
-                        ? existing.targetCount
-                        : 108;
-
-        const cleanCount = Math.max(0, next.count);
-        const normalizedCount = cleanCount >= resolvedTarget ? 0 : cleanCount;
-
-        const payload: MalaProgressData = {
-            ...existing,
-            ...next,
-            count: normalizedCount,
-            targetCount: resolvedTarget,
-            completedRounds:
-                typeof next.completedRounds === 'number' &&
-                    next.completedRounds >= 0
-                    ? next.completedRounds
-                    : existing.completedRounds,
-            totalMalas: Math.max(0, next.totalMalas),
-            streakDays: resolvedStreak,
-            bestStreakDays: resolvedBest,
-            streakBroken: Boolean(next.streakBroken),
-            streakRestoresUsed:
-                typeof next.streakRestoresUsed === 'number' &&
-                    next.streakRestoresUsed >= 0
-                    ? next.streakRestoresUsed
-                    : (existing.streakRestoresUsed ?? 0),
-            restoreWeekKey:
-                typeof next.restoreWeekKey === 'string'
-                    ? next.restoreWeekKey
-                    : (existing.restoreWeekKey ?? ''),
-            lastJapDate: resolvedLastDate,
-            updatedAt: Date.now(),
-        };
-
-        cachedProgress = payload;
-
-        try {
-            await AsyncStorage.setItem(
-                MALA_PROGRESS_STORAGE_KEY,
-                JSON.stringify(payload),
+            const resolvedBest = Math.max(
+                toSafeInteger(existing.bestStreakDays),
+                toSafeInteger(next.bestStreakDays),
+                resolvedStreak,
             );
-            if (typeof next.streakDays === 'number' && next.streakDays >= 0) {
-                await setSadhanaStreakDirect(
-                    resolvedStreak,
-                    resolvedLastDate || todayKey,
+
+            const todayKey = getTodayDateKey();
+
+            const resolvedLastDate =
+                typeof next.lastJapDate === 'string' &&
+                    isValidDateKey(next.lastJapDate)
+                    ? next.lastJapDate
+                    : resolvedStreak > 0
+                        ? todayKey
+                        : existing.lastJapDate ?? '';
+
+            const resolvedTarget =
+                typeof next.targetCount === 'number' &&
+                    Number.isInteger(next.targetCount) &&
+                    next.targetCount > 0
+                    ? next.targetCount
+                    : goalOverride ??
+                    toPositiveInteger(existing.targetCount, 108);
+
+            const cleanCount = toSafeInteger(next.count);
+
+            const normalizedCount =
+                cleanCount >= resolvedTarget ? 0 : cleanCount;
+
+            const payload: MalaProgressData = {
+                ...existing,
+                ...next,
+
+                count: normalizedCount,
+
+                targetCount: resolvedTarget,
+
+                completedRounds:
+                    typeof next.completedRounds === 'number' &&
+                        Number.isFinite(next.completedRounds)
+                        ? toSafeInteger(next.completedRounds)
+                        : toSafeInteger(existing.completedRounds),
+
+                totalMalas: toSafeInteger(next.totalMalas),
+
+                streakDays: resolvedStreak,
+
+                bestStreakDays: resolvedBest,
+
+                streakBroken:
+                    typeof next.streakBroken === 'boolean'
+                        ? next.streakBroken
+                        : Boolean(existing.streakBroken),
+
+                streakRestoresUsed:
+                    typeof next.streakRestoresUsed === 'number' &&
+                        Number.isFinite(next.streakRestoresUsed)
+                        ? toSafeInteger(next.streakRestoresUsed)
+                        : toSafeInteger(existing.streakRestoresUsed),
+
+                restoreWeekKey:
+                    typeof next.restoreWeekKey === 'string'
+                        ? next.restoreWeekKey
+                        : existing.restoreWeekKey ?? '',
+
+                lastJapDate: resolvedLastDate,
+
+                updatedAt: Date.now(),
+            };
+
+            try {
+                await AsyncStorage.setItem(
+                    MALA_PROGRESS_STORAGE_KEY,
+                    JSON.stringify(payload),
                 );
+
+                if (
+                    typeof next.streakDays === 'number' &&
+                    Number.isFinite(next.streakDays)
+                ) {
+                    await setSadhanaStreakDirect(
+                        resolvedStreak,
+                        resolvedLastDate || todayKey,
+                    );
+                }
+
+                cachedProgress = payload;
+
+                listeners.forEach(listener => {
+                    try {
+                        listener(payload);
+                    } catch (error) {
+                        if (__DEV__) {
+                            console.warn('Progress listener error:', error);
+                        }
+                    }
+                });
+            } catch (error) {
+                if (__DEV__) {
+                    console.warn('Unable to save Mala progress:', error);
+                }
+
+                throw error;
             }
-        } catch {
-            // Ignore storage write errors in V1
-        }
 
-        listeners.forEach(fn => fn(payload));
-        return payload;
-    });
+            return payload;
+        });
 
-    return writeQueue;
+    writeQueue = operation;
+
+    return operation;
 }
 
-export function subscribeMalaProgress(listener: Listener): () => void {
+/**
+ * Subscribe to Mala progress changes.
+ */
+export function subscribeMalaProgress(
+    listener: Listener,
+): () => void {
     listeners.add(listener);
+
     return () => {
         listeners.delete(listener);
     };
 }
 
+/**
+ * Update Sadhana streak based on today's activity.
+ *
+ * Rules:
+ * - Activity today: retain today's streak.
+ * - Activity after yesterday: increment streak.
+ * - Activity after a gap: restart at 1.
+ * - No activity after a gap: reset streak to 0.
+ */
 export async function loadOrUpdateSadhanaStreak(
     hasActivityToday: boolean,
 ): Promise<number> {
     try {
-        const raw = await AsyncStorage.getItem(STREAK_STORAGE_KEY);
-        const parsed: SadhanaStreakState = raw
-            ? (JSON.parse(raw) as SadhanaStreakState)
-            : { streakDays: 0, lastActiveDateKey: null };
+        const currentState = await getSadhanaStreakState();
 
         const todayKey = getTodayDateKey();
         const yesterdayKey = getYesterdayDateKey();
 
-        let nextStreak =
-            typeof parsed.streakDays === 'number' && parsed.streakDays >= 0
-                ? parsed.streakDays
-                : 0;
-        let nextDateKey = parsed.lastActiveDateKey ?? null;
+        const previousStreak = currentState.streakDays;
+        const previousDateKey = currentState.lastActiveDateKey;
+
+        let nextStreak = previousStreak;
+        let nextDateKey = previousDateKey;
 
         if (hasActivityToday) {
-            if (nextDateKey === todayKey) {
-                nextStreak = Math.max(1, nextStreak);
-            } else if (nextDateKey === yesterdayKey) {
-                nextStreak = Math.max(1, nextStreak + 1);
+            if (previousDateKey === todayKey) {
+                // Already active today. Do not increment again.
+                nextStreak = Math.max(1, previousStreak);
+            } else if (previousDateKey === yesterdayKey) {
+                // Consecutive active day.
+                nextStreak = previousStreak + 1;
                 nextDateKey = todayKey;
             } else {
-                nextStreak = Math.max(1, nextStreak);
+                // First activity or streak broken by a gap.
+                nextStreak = 1;
                 nextDateKey = todayKey;
             }
-
-            await AsyncStorage.setItem(
-                STREAK_STORAGE_KEY,
-                JSON.stringify({
-                    streakDays: nextStreak,
-                    lastActiveDateKey: nextDateKey,
-                }),
-            );
         } else if (
-            nextDateKey &&
-            nextDateKey !== todayKey &&
-            nextDateKey !== yesterdayKey
+            previousDateKey &&
+            previousDateKey !== todayKey &&
+            previousDateKey !== yesterdayKey
         ) {
+            // Streak expired due to missed days.
             nextStreak = 0;
         }
 
+        const nextState: SadhanaStreakState = {
+            streakDays: nextStreak,
+            lastActiveDateKey: nextDateKey,
+        };
+
+        if (
+            nextStreak !== previousStreak ||
+            nextDateKey !== previousDateKey
+        ) {
+            await AsyncStorage.setItem(
+                STREAK_STORAGE_KEY,
+                JSON.stringify(nextState),
+            );
+        }
+
         return nextStreak;
-    } catch {
+    } catch (error) {
+        if (__DEV__) {
+            console.warn('Unable to update Sadhana streak:', error);
+        }
+
         return hasActivityToday ? 1 : 0;
     }
 }

@@ -1,17 +1,42 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AppColors, Colors, ThemeType } from '@/styles/colors';
+import { Colors } from '@/styles/colors';
+import type {
+    AppColors,
+    ThemeType,
+} from '@/styles/colors';
+
 import FontFamily from '@/styles/fontFamily';
+
 import {
     moderateScale,
     scale,
     verticalScale,
 } from '@/styles/scaling';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+const INDIC_LANGUAGES = new Set([
+    'hi',
+    'mr',
+    'gu',
+    'ta',
+    'bn',
+]);
 
-const resolveFontPair = (baseLang: string) => {
+type FontPair = {
+    regular: string;
+    medium: string;
+    semiBold: string;
+};
+
+const normalizeLang = (language?: string): string =>
+    (language || 'hi')
+        .trim()
+        .toLowerCase()
+        .split(/[-_]/)[0];
+
+const resolveFontPair = (baseLang: string): FontPair => {
     switch (baseLang) {
         case 'hi':
         case 'mr':
@@ -20,24 +45,28 @@ const resolveFontPair = (baseLang: string) => {
                 medium: FontFamily.NotoSansDevanagariMedium,
                 semiBold: FontFamily.NotoSansDevanagariSemiBold,
             };
+
         case 'ta':
             return {
                 regular: FontFamily.NotoSansTamilRegular,
                 medium: FontFamily.NotoSansTamilMedium,
                 semiBold: FontFamily.NotoSansTamilSemiBold,
             };
+
         case 'gu':
             return {
                 regular: FontFamily.NotoSansGujaratiRegular,
                 medium: FontFamily.NotoSansGujaratiMedium,
                 semiBold: FontFamily.NotoSansGujaratiSemiBold,
             };
+
         case 'bn':
             return {
                 regular: FontFamily.NotoSansBengaliRegular,
                 medium: FontFamily.NotoSansBengaliMedium,
                 semiBold: FontFamily.NotoSansBengaliSemiBold,
             };
+
         case 'en':
         default:
             return {
@@ -48,11 +77,18 @@ const resolveFontPair = (baseLang: string) => {
     }
 };
 
-const useSettingsStyles = (theme: ThemeType, language: string) => {
+const useSettingsStyles = (
+    theme: ThemeType,
+    language: string,
+) => {
+    const baseLang = normalizeLang(language);
+
+    const isIndic = INDIC_LANGUAGES.has(baseLang);
+
     return useMemo(() => {
-        const palette = (Colors[theme] ?? Colors.light) as AppColors;
-        const baseLang = (language || 'hi').split('-')[0];
-        const isIndic = INDIC_LANGUAGES.includes(baseLang);
+        const palette: AppColors =
+            Colors[theme] ?? Colors.light;
+
         const fonts = resolveFontPair(baseLang);
 
         return StyleSheet.create({
@@ -80,7 +116,10 @@ const useSettingsStyles = (theme: ThemeType, language: string) => {
                 borderRadius: moderateScale(16),
                 overflow: 'hidden',
                 shadowColor: palette.black,
-                shadowOffset: { width: 0, height: 2 },
+                shadowOffset: {
+                    width: 0,
+                    height: 2,
+                },
                 shadowOpacity: 0.05,
                 shadowRadius: 5,
                 elevation: 2,
@@ -119,8 +158,12 @@ const useSettingsStyles = (theme: ThemeType, language: string) => {
             rowTitle: {
                 flex: 1,
                 fontFamily: fonts.medium,
-                fontSize: moderateScale(isIndic ? 14.5 : 14),
-                lineHeight: moderateScale(isIndic ? 20 : 19),
+                fontSize: moderateScale(
+                    isIndic ? 14.5 : 14,
+                ),
+                lineHeight: moderateScale(
+                    isIndic ? 20 : 19,
+                ),
                 color: palette.textPrimary,
             },
 
@@ -133,8 +176,12 @@ const useSettingsStyles = (theme: ThemeType, language: string) => {
 
             rowValue: {
                 fontFamily: fonts.regular,
-                fontSize: moderateScale(isIndic ? 13 : 12.5),
-                lineHeight: moderateScale(isIndic ? 18 : 17),
+                fontSize: moderateScale(
+                    isIndic ? 13 : 12.5,
+                ),
+                lineHeight: moderateScale(
+                    isIndic ? 18 : 17,
+                ),
                 color: palette.textSecondary,
             },
 
@@ -145,7 +192,7 @@ const useSettingsStyles = (theme: ThemeType, language: string) => {
                 marginHorizontal: scale(14),
             },
         });
-    }, [theme, language]);
+    }, [theme, baseLang, isIndic]);
 };
 
 export default useSettingsStyles;

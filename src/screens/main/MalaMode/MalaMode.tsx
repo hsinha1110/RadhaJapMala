@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { Animated, Text, Vibration, View, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -30,20 +37,29 @@ import {
 } from '@/utils/malaStreakSync';
 import { useFloatingBurst } from '@/hooks/useFloatingBurst';
 import useRudrakshaProgress from '@/hooks/useRudrakshaProgress';
-import useMalaTts from './useMalaTts';
+import useMalaTts from '../../../hooks/useMalaTts';
 
 const DEFAULT_MANTRA_KEY = 'default::radhe-radhe';
 const MALA_VIBRATION_PATTERN = [0, 300, 100, 300];
+const SAVE_DEBOUNCE_MS = 350;
 
-const MalaMode: React.FC = () => {
+type MalaModeProps = {
+    lang?: string;
+};
+
+const MalaMode: React.FC<MalaModeProps> = ({ lang }) => {
     const { t, i18n } = useTranslation();
     const navigation = useNavigation();
     const theme: ThemeType = useColorScheme() === 'dark' ? 'dark' : 'light';
     const palette: AppColors = Colors[theme] ?? Colors.light;
 
-    const [currentLang, setCurrentLang] = useState(
-        () => i18n.resolvedLanguage || i18n.language || 'hi',
+    const [currentLang, setCurrentLang] = useState<string>(
+        () => lang || i18n.resolvedLanguage || i18n.language || 'hi',
     );
+    const activeLang = lang || currentLang;
+    const langRef = useRef(activeLang);
+    langRef.current = activeLang;
+
     const [activeMantra, setActiveMantra] = useState<MantraItem | null>(null);
     const [isMantraReady, setIsMantraReady] = useState(false);
     const [dailyGoal, setDailyGoal] = useState(MALA_BEADS_COUNT);
@@ -61,29 +77,46 @@ const MalaMode: React.FC = () => {
 
     const malaCompleteVibrationRef = useRef(true);
     const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const prefsQueueRef = useRef<Promise<void>>(Promise.resolve());
+    const isMountedRef = useRef(true);
 
-    const styles = useMalaModeStyles(palette, currentLang);
-    const { speakNaam, stopSpeaking, refreshTtsPref } = useMalaTts(currentLang);
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
+
+    const styles = useMalaModeStyles(palette, activeLang);
+    const { speakNaam, stopSpeaking, refreshTtsPref } = useMalaTts(activeLang);
     const { burstKey, animOpacity, animTranslateY, animScale, triggerBurst } =
         useFloatingBurst();
 
     useEffect(() => {
         const syncLang = (lng?: string) => {
-            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
-            setCurrentLang(prev => (prev === next ? prev : next));
+            const next =
+                lang || lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            if (langRef.current !== next) {
+                langRef.current = next;
+                setCurrentLang(next);
+            }
         };
         i18n.on('languageChanged', syncLang);
-        return () => i18n.off('languageChanged', syncLang);
-    }, [i18n]);
+        return () => {
+            i18n.off('languageChanged', syncLang);
+        };
+    }, [i18n, lang]);
 
     const activeMantraKey = activeMantra?.id || DEFAULT_MANTRA_KEY;
     const currentMantraKeyRef = useRef(activeMantraKey);
+    currentMantraKeyRef.current = activeMantraKey;
+
     const latestProgressRef = useRef({ count, completedMalas, totalJap });
     latestProgressRef.current = { count, completedMalas, totalJap };
 
     const resolvedMantraName = useMemo(() => {
         const fallback = t('japCounter.defaultMantra', {
-            lng: currentLang,
+            lng: activeLang,
             defaultValue: 'राधा',
         });
         if (!activeMantra) return fallback;
@@ -92,46 +125,51 @@ const MalaMode: React.FC = () => {
         return (
             getLocalizedMantraName(
                 matched ? { ...matched, ...activeMantra } : activeMantra,
-                currentLang,
+                activeLang,
             ) || fallback
         );
-    }, [activeMantra, currentLang, t]);
+    }, [activeMantra, activeLang, t]);
 
-    const syncSoundPrefs = useCallback(async () => {
-        try {
-            const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
-            if (!raw) return;
-            const parsed = JSON.parse(raw) as SoundVibrationPrefs;
-            if (typeof parsed.ttsEnabled === 'boolean') {
-                setSoundEnabled(parsed.ttsEnabled);
-                if (!parsed.ttsEnabled) stopSpeaking();
-            }
-            if (typeof parsed.beadVibration === 'boolean') {
-                setVibrationEnabled(parsed.beadVibration);
-                if (!parsed.beadVibration) stopJapVibration();
-            }
-            if (typeof parsed.malaCompleteVibration === 'boolean') {
-                malaCompleteVibrationRef.current = parsed.malaCompleteVibration;
-            }
-        } catch {
-            // Ignore read error
-        }
-    }, [stopSpeaking]);
-
-    const persistSoundPatch = useCallback(async (patch: SoundVibrationPrefs) => {
-        try {
-            const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
-            const current: SoundVibrationPrefs = raw ? JSON.parse(raw) : {};
-            await AsyncStorage.setItem(
-                SOUND_VIBRATION_SETTINGS_KEY,
-                JSON.stringify({ ...current, ...patch }),
-            );
-        } catch {
-            // Ignore write error
-        }
+    const persistSoundPatch = useCallback((patch: SoundVibrationPrefs) => {
+        prefsQueueRef.current = prefsQueueRef.current
+            .then(async () => {
+                const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+                const current: SoundVibrationPrefs = raw ? JSON.parse(raw) : {};
+                await AsyncStorage.setItem(
+                    SOUND_VIBRATION_SETTINGS_KEY,
+                    JSON.stringify({ ...current, ...patch }),
+                );
+            })
+            .catch(() => {
+                // Ignore write error
+            });
     }, []);
 
-    const syncMantraAndProgress = useCallback(async () => {
+    const syncSoundPrefs = useCallback(
+        async (isActive: () => boolean) => {
+            try {
+                const raw = await AsyncStorage.getItem(SOUND_VIBRATION_SETTINGS_KEY);
+                if (!raw || !isActive()) return;
+                const parsed = JSON.parse(raw) as SoundVibrationPrefs;
+                if (typeof parsed.ttsEnabled === 'boolean') {
+                    setSoundEnabled(parsed.ttsEnabled);
+                    if (!parsed.ttsEnabled) stopSpeaking();
+                }
+                if (typeof parsed.beadVibration === 'boolean') {
+                    setVibrationEnabled(parsed.beadVibration);
+                    if (!parsed.beadVibration) stopJapVibration();
+                }
+                if (typeof parsed.malaCompleteVibration === 'boolean') {
+                    malaCompleteVibrationRef.current = parsed.malaCompleteVibration;
+                }
+            } catch {
+                // Ignore read error
+            }
+        },
+        [stopSpeaking],
+    );
+
+    const syncMantraAndProgress = useCallback(async (isActive: () => boolean) => {
         if (currentMantraKeyRef.current) {
             await saveMantraProgress(
                 currentMantraKeyRef.current,
@@ -139,10 +177,12 @@ const MalaMode: React.FC = () => {
             );
         }
         const savedMantra = await getActiveMantra();
+        if (!isActive()) return;
         setActiveMantra(savedMantra);
         const nextKey = savedMantra?.id || DEFAULT_MANTRA_KEY;
         currentMantraKeyRef.current = nextKey;
         const saved = await getMantraProgress(nextKey);
+        if (!isActive()) return;
         setCount(saved.count);
         setCompletedMalas(saved.completedMalas);
         setTotalJap(saved.totalJap);
@@ -151,16 +191,22 @@ const MalaMode: React.FC = () => {
 
     useFocusEffect(
         useCallback(() => {
+            let active = true;
+            const isActive = () => active && isMountedRef.current;
+
             void Promise.all([
-                syncMantraAndProgress(),
-                syncSoundPrefs(),
-                loadSavedDailyGoal().then(g =>
-                    setDailyGoal(prev => (prev === g ? prev : g)),
-                ),
+                syncMantraAndProgress(isActive),
+                syncSoundPrefs(isActive),
+                loadSavedDailyGoal().then(g => {
+                    if (isActive()) {
+                        setDailyGoal(prev => (prev === g ? prev : g));
+                    }
+                }),
                 refreshTtsPref(),
             ]);
 
             return () => {
+                active = false;
                 stopSpeaking();
                 stopJapVibration();
                 if (saveTimerRef.current) {
@@ -176,22 +222,28 @@ const MalaMode: React.FC = () => {
     );
 
     useEffect(() => {
-        if (!isMantraReady) return;
+        if (!isMantraReady) return undefined;
         if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
         saveTimerRef.current = setTimeout(() => {
+            saveTimerRef.current = null;
             void saveMantraProgress(activeMantraKey, {
                 count,
                 completedMalas,
                 totalJap,
             });
-        }, 350);
+        }, SAVE_DEBOUNCE_MS);
+        return () => {
+            if (saveTimerRef.current) {
+                clearTimeout(saveTimerRef.current);
+                saveTimerRef.current = null;
+            }
+        };
     }, [isMantraReady, activeMantraKey, count, completedMalas, totalJap]);
 
     useEffect(() => {
         return () => {
             stopJapVibration();
             Vibration.cancel();
-            if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
         };
     }, []);
 
@@ -203,23 +255,36 @@ const MalaMode: React.FC = () => {
 
     const screenStrings = useMemo(
         () => ({
-            headerTitle: t('japCounter.malaMode', { lng: currentLang }),
-            tapHint: t('malaMode.tapHint', { lng: currentLang }),
-            completedMalas: t('malaMode.completedMalas', { lng: currentLang }),
-            totalJap: t('malaMode.totalJap', { lng: currentLang }),
-            soundLabel: t('malaMode.soundLabel', { lng: currentLang }),
-            vibrationLabel: t('malaMode.vibrationLabel', { lng: currentLang }),
-            resetLabel: t('japCounter.reset', { lng: currentLang }),
-            addMantraLabel: t('malaMode.addMantra', { lng: currentLang }),
+            headerTitle: t('japCounter.malaMode', { lng: activeLang }),
+            tapHint: t('malaMode.tapHint', { lng: activeLang }),
+            completedMalas: t('malaMode.completedMalas', { lng: activeLang }),
+            totalJap: t('malaMode.totalJap', { lng: activeLang }),
+            soundLabel: t('malaMode.soundLabel', { lng: activeLang }),
+            vibrationLabel: t('malaMode.vibrationLabel', { lng: activeLang }),
+            resetLabel: t('japCounter.reset', { lng: activeLang }),
+            addMantraLabel: t('malaMode.addMantra', { lng: activeLang }),
         }),
-        [t, currentLang],
+        [t, activeLang],
     );
 
+    const cleanupAudioVib = useCallback(() => {
+        stopSpeaking();
+        stopJapVibration();
+        Vibration.cancel();
+    }, [stopSpeaking]);
+
     const handleRudrakshaTap = useCallback(() => {
-        const done = count + 1 >= MALA_BEADS_COUNT;
-        const nextCount = done ? 0 : count + 1;
-        const nextMalas = done ? completedMalas + 1 : completedMalas;
-        const nextTotal = totalJap + 1;
+        const prev = latestProgressRef.current;
+        const done = prev.count + 1 >= MALA_BEADS_COUNT;
+        const nextCount = done ? 0 : prev.count + 1;
+        const nextMalas = done ? prev.completedMalas + 1 : prev.completedMalas;
+        const nextTotal = prev.totalJap + 1;
+
+        latestProgressRef.current = {
+            count: nextCount,
+            completedMalas: nextMalas,
+            totalJap: nextTotal,
+        };
 
         setCount(nextCount);
         setTotalJap(nextTotal);
@@ -241,9 +306,6 @@ const MalaMode: React.FC = () => {
         }
         if (soundEnabled) speakNaam(resolvedMantraName);
     }, [
-        count,
-        completedMalas,
-        totalJap,
         dailyGoal,
         vibrationEnabled,
         soundEnabled,
@@ -252,13 +314,8 @@ const MalaMode: React.FC = () => {
         triggerBurst,
     ]);
 
-    const cleanupAudioVib = useCallback(() => {
-        stopSpeaking();
-        stopJapVibration();
-        Vibration.cancel();
-    }, [stopSpeaking]);
-
     const handleReset = useCallback(() => {
+        latestProgressRef.current = { ...DEFAULT_MANTRA_PROGRESS };
         setCount(DEFAULT_MANTRA_PROGRESS.count);
         setCompletedMalas(DEFAULT_MANTRA_PROGRESS.completedMalas);
         setTotalJap(DEFAULT_MANTRA_PROGRESS.totalJap);
@@ -269,26 +326,33 @@ const MalaMode: React.FC = () => {
 
     const handleBackPress = useCallback(() => {
         cleanupAudioVib();
-        if (navigation.canGoBack()) navigation.goBack();
-        else (navigation as { navigate: (n: string) => void }).navigate('HomeTab');
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        } else {
+            (navigation as { navigate: (n: string) => void }).navigate('HomeTab');
+        }
     }, [navigation, cleanupAudioVib]);
 
     const handleToggleSound = useCallback(() => {
-        const next = !soundEnabled;
-        setSoundEnabled(next);
-        if (!next) stopSpeaking();
-        void persistSoundPatch({ ttsEnabled: next });
-    }, [soundEnabled, stopSpeaking, persistSoundPatch]);
+        setSoundEnabled(prev => {
+            const next = !prev;
+            if (!next) stopSpeaking();
+            persistSoundPatch({ ttsEnabled: next });
+            return next;
+        });
+    }, [stopSpeaking, persistSoundPatch]);
 
     const handleToggleVibration = useCallback(() => {
-        const next = !vibrationEnabled;
-        setVibrationEnabled(next);
-        if (!next) {
-            stopJapVibration();
-            Vibration.cancel();
-        }
-        void persistSoundPatch({ beadVibration: next });
-    }, [vibrationEnabled, persistSoundPatch]);
+        setVibrationEnabled(prev => {
+            const next = !prev;
+            if (!next) {
+                stopJapVibration();
+                Vibration.cancel();
+            }
+            persistSoundPatch({ beadVibration: next });
+            return next;
+        });
+    }, [persistSoundPatch]);
 
     const handleAddMantra = useCallback(() => {
         cleanupAudioVib();
@@ -309,7 +373,7 @@ const MalaMode: React.FC = () => {
                 onBackPress={handleBackPress}
                 gradientKey="japCounter"
                 theme={theme}
-                language={currentLang}
+                language={activeLang}
             />
             <View style={styles.scrollContent}>
                 <View style={styles.ringWrapper}>
@@ -336,10 +400,8 @@ const MalaMode: React.FC = () => {
                         ]}
                     >
                         <Text
-                            style={[
-                                styles.floatingBurstText,
-                                { color: floatingColor },
-                            ]}
+                            style={[styles.floatingBurstText, { color: floatingColor }]}
+                            allowFontScaling={false}
                         >
                             {resolvedMantraName}
                         </Text>

@@ -1,4 +1,4 @@
-import { ThemeType } from "@/styles/colors";
+import { ThemeType } from '@/styles/colors';
 
 export type HomeQuickActionIconKey =
     | 'jap'
@@ -10,11 +10,18 @@ export type HomeQuickActionIconKey =
     | 'diary'
     | 'bhaktiDiary';
 
+export type CanonicalQuickActionIconKey =
+    | 'jap'
+    | 'mala'
+    | 'mantra'
+    | 'aarti'
+    | 'diary';
+
 export interface HomeQuickActionIconProps {
-    name: HomeQuickActionIconKey;
-    theme?: ThemeType;
-    color?: string;
-    size?: number;
+    readonly name: HomeQuickActionIconKey;
+    readonly theme?: ThemeType;
+    readonly color?: string;
+    readonly size?: number;
 }
 
 export interface JapDot {

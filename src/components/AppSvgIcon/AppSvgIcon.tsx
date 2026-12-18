@@ -25,6 +25,7 @@ interface IconDefinition {
 
 const SVG_VIEW_BOX = '0 0 24 24';
 const DEFAULT_ICON_COLOR = Colors.light.purple;
+const MAX_PATH_CACHE_ENTRIES = 64;
 
 const ICON_DEFINITIONS: Record<AppIconName, IconDefinition> = {
     home: {
@@ -105,27 +106,68 @@ export interface AppSvgIconProps {
     style?: StyleProp<ViewStyle>;
 }
 
+const PATH_CACHE = new Map<string, React.ReactElement[]>();
+
+const getCachedPaths = (
+    resolvedName: AppIconName,
+    definition: IconDefinition,
+    resolvedColor: string,
+): React.ReactElement[] => {
+    const fillRule = definition.evenOdd ? 'evenodd' : undefined;
+    const cacheKey = `${resolvedName}:${resolvedColor}:${fillRule ?? 'nonzero'}`;
+
+    const cached = PATH_CACHE.get(cacheKey);
+    if (cached) {
+        PATH_CACHE.delete(cacheKey);
+        PATH_CACHE.set(cacheKey, cached);
+        return cached;
+    }
+
+    const elements = definition.paths.map((d, idx) => (
+        <Path
+            key={`${resolvedName}-${idx}`}
+            d={d}
+            fill={resolvedColor}
+            fillRule={fillRule}
+            clipRule={fillRule}
+        />
+    ));
+
+    if (PATH_CACHE.size >= MAX_PATH_CACHE_ENTRIES) {
+        const oldestKey = PATH_CACHE.keys().next().value;
+        if (oldestKey !== undefined) {
+            PATH_CACHE.delete(oldestKey);
+        }
+    }
+    PATH_CACHE.set(cacheKey, elements);
+    return elements;
+};
+
+const areIconPropsEqual = (
+    prev: AppSvgIconProps,
+    next: AppSvgIconProps,
+): boolean =>
+    prev.name === next.name &&
+    prev.color === next.color &&
+    prev.size === next.size &&
+    prev.style === next.style;
+
 const AppSvgIcon: React.FC<AppSvgIconProps> = ({
     name,
     color = DEFAULT_ICON_COLOR,
     size = 20,
     style,
 }) => {
-    const scaledSize = useMemo(() => scale(size), [size]);
-    const definition = ICON_DEFINITIONS[name] ?? ICON_DEFINITIONS.about;
+    const resolvedName: AppIconName =
+        name && name in ICON_DEFINITIONS ? name : 'about';
+    const resolvedColor = color || DEFAULT_ICON_COLOR;
+    const definition = ICON_DEFINITIONS[resolvedName];
 
-    const renderedPaths = useMemo(() => {
-        const fillRule = definition.evenOdd ? 'evenodd' : undefined;
-        return definition.paths.map((d, idx) => (
-            <Path
-                key={`${name}-${idx}`}
-                d={d}
-                fill={color}
-                fillRule={fillRule}
-                clipRule={fillRule}
-            />
-        ));
-    }, [definition, name, color]);
+    const scaledSize = useMemo(() => scale(size), [size]);
+    const renderedPaths = useMemo(
+        () => getCachedPaths(resolvedName, definition, resolvedColor),
+        [resolvedName, definition, resolvedColor],
+    );
 
     return (
         <Svg
@@ -141,4 +183,4 @@ const AppSvgIcon: React.FC<AppSvgIconProps> = ({
     );
 };
 
-export default memo(AppSvgIcon);
+export default memo(AppSvgIcon, areIconPropsEqual);

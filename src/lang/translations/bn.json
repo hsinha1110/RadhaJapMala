@@ -49,6 +49,9 @@
     "title": "জপ কাউন্টার",
     "malaModeTitle": "মালা মোড",
     "manual": "ম্যানুয়াল",
+    "automatic": "অটো",
+    "auto": "অটো",
+    "automaticMode": "অটো মোড",
     "malaMode": "মালা মোড",
     "defaultMantra": "রাধা",
     "radhaAccent": "রাধা",
@@ -56,6 +59,8 @@
     "spokenNaam": "রাধা",
     "tapToCount": "জপ গুনুন",
     "manualStepHint": "+ / − দিয়ে গুনুন",
+    "autoRunningHint": "অটো জপ চলছে...",
+    "autoPausedHint": "অটো জপ থামানো আছে",
     "counts": "গণনা",
     "todayCount": "জপ সংখ্যা",
     "rounds": "মালা",
@@ -65,7 +70,11 @@
     "resetConfirmMessage": "আপনি কি বর্তমান জপ গণনা রিসেট করতে চান?",
     "settings": "সেটিংস",
     "sound": "শব্দ",
-    "vibration": "কম্পন"
+    "vibration": "কম্পন",
+    "pause": "বিরতি দিন",
+    "resume": "আবার শুরু করুন",
+    "resumeAuto": "অটো আবার শুরু করুন",
+    "resumeAutomatic": "অটো মোড আবার শুরু করুন"
   },
   "shortcuts": {
     "japCounter": "জপ কাউন্টার",

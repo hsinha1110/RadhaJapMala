@@ -1,15 +1,23 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { commonColors } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
+
 import {
     moderateScale,
     scale,
     verticalScale,
 } from '@/styles/scaling';
 
-export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'mr' | 'ta' | 'gu';
+export type SupportedLanguage =
+    | 'hi'
+    | 'en'
+    | 'bn'
+    | 'mr'
+    | 'ta'
+    | 'gu';
 
 interface FontPair {
     regular: string;
@@ -43,18 +51,38 @@ const FONT_MAP: Record<SupportedLanguage, FontPair> = {
     },
 };
 
-const SUPPORTED_LANG_SET = new Set<string>(Object.keys(FONT_MAP));
+const SUPPORTED_LANG_SET = new Set<string>(
+    Object.keys(FONT_MAP),
+);
 
-export const normalizeLanguage = (language?: string): SupportedLanguage => {
-    const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
-    return SUPPORTED_LANG_SET.has(baseLang)
-        ? (baseLang as SupportedLanguage)
-        : 'hi';
+/**
+ * Normalize language codes:
+ * hi-IN -> hi
+ * en-US -> en
+ * mr_IN -> mr
+ */
+export const normalizeLanguage = (
+    language?: string,
+): SupportedLanguage => {
+    const baseLanguage = (language || 'hi')
+        .toLowerCase()
+        .split(/[-_]/)[0];
+
+    if (SUPPORTED_LANG_SET.has(baseLanguage)) {
+        return baseLanguage as SupportedLanguage;
+    }
+
+    return 'hi';
 };
 
+/**
+ * Resolve font family according to selected language.
+ */
 export const resolveFont = (language?: string) => {
     const lang = normalizeLanguage(language);
-    const pair = FONT_MAP[lang] ?? FONT_MAP.hi;
+
+    const pair = FONT_MAP[lang] || FONT_MAP.hi;
+
     return {
         regular: pair.regular,
         semiBold: pair.semiBold,
@@ -65,16 +93,21 @@ export const resolveFont = (language?: string) => {
 const PAD_H = scale(16);
 const PAD_TOP = verticalScale(14);
 const PAD_BOTTOM = verticalScale(28);
+
 const CARD_PAD = scale(18);
 const CARD_RADIUS = moderateScale(20);
+
 const TAB_RADIUS = moderateScale(14);
 const PILL_RADIUS = moderateScale(10);
 
-export const useYourProgressStyles = (language?: string) => {
+export const useYourProgressStyles = (
+    language?: string,
+) => {
     const lang = normalizeLanguage(language);
 
     return useMemo(() => {
-        const { regular, semiBold } = FONT_MAP[lang] ?? FONT_MAP.hi;
+        const { regular, semiBold } =
+            FONT_MAP[lang] || FONT_MAP.hi;
 
         return StyleSheet.create({
             container: {
@@ -152,11 +185,14 @@ export const useYourProgressStyles = (language?: string) => {
             },
 
             dateText: {
+                flex: 1,
+                textAlign: 'center',
                 fontFamily: semiBold,
                 fontSize: moderateScale(15.5),
                 lineHeight: moderateScale(22),
                 color: commonColors.textPrimary,
                 includeFontPadding: false,
+                marginHorizontal: scale(8),
             },
 
             mainCard: {
@@ -213,12 +249,21 @@ export const useYourProgressStyles = (language?: string) => {
             statTextWrap: {
                 flex: 1,
             },
+            statIconContainer: {
+                width: scale(42),
+                height: scale(42),
+                borderRadius: moderateScale(14),
+                backgroundColor: commonColors.creamBg,
+                alignItems: 'center',
+                justifyContent: 'center',
+            },
 
             statIcon: {
                 fontSize: moderateScale(21),
                 lineHeight: moderateScale(26),
                 includeFontPadding: false,
             },
+
 
             statValue: {
                 fontFamily: semiBold,

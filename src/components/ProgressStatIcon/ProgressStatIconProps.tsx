@@ -1,7 +1,8 @@
-import { ProgressIconName } from "@/navigation/types";
+
+import type { ProgressIconName } from '@/navigation/types';
 
 export interface ProgressStatIconProps {
-    name: ProgressIconName;
-    size?: number;
-    color?: string;
+    readonly name: ProgressIconName;
+    readonly size?: number;
+    readonly color?: string;
 }

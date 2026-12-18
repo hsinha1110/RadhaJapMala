@@ -49,6 +49,9 @@
     "title": "ஜப கவுண்டர்",
     "malaModeTitle": "மாலா முறை",
     "manual": "மேனுவல்",
+    "automatic": "ஆட்டோ",
+    "auto": "ஆட்டோ",
+    "automaticMode": "ஆட்டோ பயன்முறை",
     "malaMode": "மாலா முறை",
     "defaultMantra": "ராதா",
     "radhaAccent": "ராதா",
@@ -56,6 +59,8 @@
     "spokenNaam": "ராதா",
     "tapToCount": "எண்ணத் தட்டவும்",
     "manualStepHint": "+ / − மூலம் எண்ணவும்",
+    "autoRunningHint": "ஆட்டோ ஜபம் நடக்கிறது...",
+    "autoPausedHint": "ஆட்டோ ஜபம் நிறுத்தப்பட்டது",
     "counts": "எண்ணிக்கை",
     "todayCount": "ஜப எண்ணிக்கை",
     "rounds": "மாலைகள்",
@@ -65,7 +70,11 @@
     "resetConfirmMessage": "தற்போதைய ஜப எண்ணிக்கையை மீட்டமைக்க விரும்புகிறீர்களா?",
     "settings": "அமைப்புகள்",
     "sound": "ஒலி",
-    "vibration": "அதிர்வு"
+    "vibration": "அதிர்வு",
+    "pause": "இடைநிறுத்து",
+    "resume": "மீண்டும் தொடரவும்",
+    "resumeAuto": "ஆட்டோ மீண்டும் தொடரவும்",
+    "resumeAutomatic": "ஆட்டோ பயன்முறையை மீண்டும் தொடரவும்"
   },
   "shortcuts": {
     "japCounter": "ஜப கவுண்டர்",

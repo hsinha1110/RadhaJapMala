@@ -1,4 +1,12 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+
+import React, {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react';
+
 import {
     Modal,
     Pressable,
@@ -6,36 +14,41 @@ import {
     Text,
     View,
 } from 'react-native';
+
 import { useTranslation } from 'react-i18next';
 
-import { ThemeType } from '@/styles/colors';
 import useAartisStyles from '@/components/AartiLyricsModal/styles';
 
-export type AartiLangCode = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
+import type {
+    AartiLangCode,
+    AartiLyricsModalProps,
+    LocalizedAartiText,
+} from './AartiLyricsModalProps';
 
-export type LocalizedAartiText = Record<AartiLangCode, string>;
+// Re-export types for other modules
+export type {
+    AartiLangCode,
+    AartiLyricsModalProps,
+    AartiDataItem,
+    LocalizedAartiText,
+} from './AartiLyricsModalProps';
 
-export interface AartiDataItem {
-    id: string;
-    title: LocalizedAartiText;
-    subtitle: LocalizedAartiText;
-    summary: LocalizedAartiText;
-    lyrics: LocalizedAartiText;
-}
+const SUPPORTED_LANGS = new Set<AartiLangCode>([
+    'hi',
+    'en',
+    'mr',
+    'gu',
+    'bn',
+    'ta',
+]);
 
-interface AartiLyricsModalProps {
-    visible: boolean;
-    aarti: AartiDataItem | null;
-    language?: AartiLangCode;
-    theme: ThemeType;
-    closeLabel: string;
-    onClose: () => void;
-}
+export const normalizeAartiLang = (
+    lng?: string,
+): AartiLangCode => {
+    const base = (lng || 'hi')
+        .split(/[-_]/)[0]
+        .toLowerCase() as AartiLangCode;
 
-const SUPPORTED_LANGS = new Set<AartiLangCode>(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
-
-const normalizeLang = (lng?: string): AartiLangCode => {
-    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase() as AartiLangCode;
     return SUPPORTED_LANGS.has(base) ? base : 'hi';
 };
 
@@ -43,7 +56,9 @@ const pickText = (
     content: Partial<LocalizedAartiText> | undefined,
     lang: AartiLangCode,
 ): string => {
-    if (!content) return '';
+    if (!content) {
+        return '';
+    }
 
     return (
         content[lang]?.trim() ||
@@ -60,6 +75,7 @@ const FONT_SCALE_STEP = 0.1;
 const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
     visible,
     aarti,
+    lang: propLang,
     language: propLanguage,
     theme,
     closeLabel,
@@ -67,31 +83,56 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
 }) => {
     const { i18n } = useTranslation();
 
-    const [activeLang, setActiveLang] = useState<AartiLangCode>(() =>
-        normalizeLang(propLanguage || i18n.resolvedLanguage || i18n.language),
+    const explicitLang = propLang ?? propLanguage;
+
+    const resolvedLang = useMemo(
+        () =>
+            normalizeAartiLang(
+                explicitLang ||
+                i18n.resolvedLanguage ||
+                i18n.language ||
+                'hi',
+            ),
+        [
+            explicitLang,
+            i18n.resolvedLanguage,
+            i18n.language,
+        ],
     );
 
-    useEffect(() => {
-        const nextProp = propLanguage ? normalizeLang(propLanguage) : null;
-        if (nextProp) {
-            setActiveLang(prev => (prev === nextProp ? prev : nextProp));
-        }
-    }, [propLanguage]);
+    const [activeLang, setActiveLang] =
+        useState<AartiLangCode>(resolvedLang);
 
     useEffect(() => {
+        setActiveLang(prev =>
+            prev === resolvedLang ? prev : resolvedLang,
+        );
+    }, [resolvedLang]);
+
+    useEffect(() => {
+        if (explicitLang) {
+            return;
+        }
+
         const handleLangChange = (lng?: string) => {
-            if (propLanguage) return;
-            const next = normalizeLang(
-                lng || i18n.resolvedLanguage || i18n.language,
+            const next = normalizeAartiLang(
+                lng ||
+                i18n.resolvedLanguage ||
+                i18n.language ||
+                'hi',
             );
-            setActiveLang(prev => (prev === next ? prev : next));
+
+            setActiveLang(prev =>
+                prev === next ? prev : next,
+            );
         };
 
         i18n.on('languageChanged', handleLangChange);
+
         return () => {
             i18n.off('languageChanged', handleLangChange);
         };
-    }, [i18n, propLanguage]);
+    }, [i18n, explicitLang]);
 
     const styles = useAartisStyles(activeLang, theme);
 
@@ -105,13 +146,19 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
 
     const handleDecreaseFont = useCallback(() => {
         setFontScale(prev =>
-            Math.max(FONT_SCALE_MIN, Number((prev - FONT_SCALE_STEP).toFixed(2))),
+            Math.max(
+                FONT_SCALE_MIN,
+                Number((prev - FONT_SCALE_STEP).toFixed(2)),
+            ),
         );
     }, []);
 
     const handleIncreaseFont = useCallback(() => {
         setFontScale(prev =>
-            Math.min(FONT_SCALE_MAX, Number((prev + FONT_SCALE_STEP).toFixed(2))),
+            Math.min(
+                FONT_SCALE_MAX,
+                Number((prev + FONT_SCALE_STEP).toFixed(2)),
+            ),
         );
     }, []);
 
@@ -120,10 +167,19 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
         onClose();
     }, [onClose]);
 
-    const { titleText, summaryText, lyricsText } = useMemo(() => {
+    const {
+        titleText,
+        summaryText,
+        lyricsText,
+    } = useMemo(() => {
         if (!aarti) {
-            return { titleText: '', summaryText: '', lyricsText: '' };
+            return {
+                titleText: '',
+                summaryText: '',
+                lyricsText: '',
+            };
         }
+
         return {
             titleText: pickText(aarti.title, activeLang),
             summaryText: pickText(aarti.summary, activeLang),
@@ -132,20 +188,35 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
     }, [aarti, activeLang]);
 
     const lyricsDynamicStyle = useMemo(() => {
-        const baseFontSize = styles.lyricsText.fontSize ?? 16;
-        const baseLineHeight = styles.lyricsText.lineHeight ?? 26;
+        const baseFontSize =
+            styles.lyricsText.fontSize ?? 16;
+
+        const baseLineHeight =
+            styles.lyricsText.lineHeight ?? 26;
+
         return {
-            fontSize: Math.round(baseFontSize * fontScale),
-            lineHeight: Math.round(baseLineHeight * fontScale),
+            fontSize: Math.round(
+                baseFontSize * fontScale,
+            ),
+            lineHeight: Math.round(
+                baseLineHeight * fontScale,
+            ),
         };
-    }, [styles.lyricsText.fontSize, styles.lyricsText.lineHeight, fontScale]);
+    }, [
+        styles.lyricsText.fontSize,
+        styles.lyricsText.lineHeight,
+        fontScale,
+    ]);
 
     const closeBtnStyle = useCallback(
         ({ pressed }: { pressed: boolean }) => [
             styles.closeBtn,
             pressed && styles.closeBtnPressed,
         ],
-        [styles.closeBtn, styles.closeBtnPressed],
+        [
+            styles.closeBtn,
+            styles.closeBtnPressed,
+        ],
     );
 
     const isVisible = visible && Boolean(aarti);
@@ -162,7 +233,11 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
             <View style={styles.modalBackdrop}>
                 <View style={styles.modalSheet}>
                     <View style={styles.modalHeader}>
-                        <Text style={styles.modalTitle} numberOfLines={2}>
+                        <Text
+                            style={styles.modalTitle}
+                            numberOfLines={2}
+                            allowFontScaling={false}
+                        >
                             {titleText}
                         </Text>
 
@@ -173,7 +248,12 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
                                 accessibilityRole="button"
                                 accessibilityLabel="Decrease text size"
                             >
-                                <Text style={styles.closeBtnText}>A-</Text>
+                                <Text
+                                    style={styles.closeBtnText}
+                                    allowFontScaling={false}
+                                >
+                                    A-
+                                </Text>
                             </Pressable>
 
                             <Pressable
@@ -182,7 +262,12 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
                                 accessibilityRole="button"
                                 accessibilityLabel="Increase text size"
                             >
-                                <Text style={styles.closeBtnText}>A+</Text>
+                                <Text
+                                    style={styles.closeBtnText}
+                                    allowFontScaling={false}
+                                >
+                                    A+
+                                </Text>
                             </Pressable>
 
                             <Pressable
@@ -191,7 +276,10 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
                                 accessibilityRole="button"
                                 accessibilityLabel={closeLabel}
                             >
-                                <Text style={styles.closeBtnText}>
+                                <Text
+                                    style={styles.closeBtnText}
+                                    allowFontScaling={false}
+                                >
                                     {closeLabel}
                                 </Text>
                             </Pressable>
@@ -200,7 +288,9 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
 
                     <ScrollView
                         style={styles.modalScroll}
-                        contentContainerStyle={styles.modalScrollContent}
+                        contentContainerStyle={
+                            styles.modalScrollContent
+                        }
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
                     >
@@ -225,5 +315,7 @@ const AartiLyricsModal: React.FC<AartiLyricsModalProps> = ({
         </Modal>
     );
 };
+
+AartiLyricsModal.displayName = 'AartiLyricsModal';
 
 export default memo(AartiLyricsModal);

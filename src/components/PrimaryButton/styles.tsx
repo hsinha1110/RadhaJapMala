@@ -1,9 +1,17 @@
+
+import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Colors, ThemeType } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
 
-const useRTLStyles = (
+const MAX_CACHE_ENTRIES = 12;
+
+type RTLStyles = ReturnType<typeof createStyles>;
+
+const STYLE_CACHE = new Map<string, RTLStyles>();
+
+const createStyles = (
   isRTL: boolean,
   theme: ThemeType,
 ) => {
@@ -56,6 +64,45 @@ const useRTLStyles = (
       textAlign: 'center',
     },
   });
+};
+
+const getCachedStyles = (
+  isRTL: boolean,
+  theme: ThemeType,
+): RTLStyles => {
+  const cacheKey = `${theme}:${isRTL ? 'rtl' : 'ltr'}`;
+
+  const cached = STYLE_CACHE.get(cacheKey);
+
+  if (cached) {
+    STYLE_CACHE.delete(cacheKey);
+    STYLE_CACHE.set(cacheKey, cached);
+    return cached;
+  }
+
+  const created = createStyles(isRTL, theme);
+
+  if (STYLE_CACHE.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = STYLE_CACHE.keys().next().value;
+
+    if (oldestKey !== undefined) {
+      STYLE_CACHE.delete(oldestKey);
+    }
+  }
+
+  STYLE_CACHE.set(cacheKey, created);
+
+  return created;
+};
+
+const useRTLStyles = (
+  isRTL: boolean,
+  theme: ThemeType,
+) => {
+  return useMemo(
+    () => getCachedStyles(isRTL, theme),
+    [isRTL, theme],
+  );
 };
 
 export default useRTLStyles;

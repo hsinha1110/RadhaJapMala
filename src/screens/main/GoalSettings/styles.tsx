@@ -1,15 +1,24 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AppColors } from '@/styles/colors';
+import type { AppColors } from '@/styles/colors';
+
 import FontFamily from '@/styles/fontFamily';
+
 import {
     moderateScale,
     scale,
     verticalScale,
 } from '@/styles/scaling';
 
-export type GoalSupportedLang = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
+export type GoalSupportedLang =
+    | 'hi'
+    | 'en'
+    | 'mr'
+    | 'gu'
+    | 'bn'
+    | 'ta';
 
 interface FontConfig {
     regular: string;
@@ -25,30 +34,35 @@ const FONT_MAP: Record<GoalSupportedLang, FontConfig> = {
         bold: FontFamily.NotoSansDevanagariBold,
         isIndic: true,
     },
+
     mr: {
         regular: FontFamily.NotoSansDevanagariRegular,
         semiBold: FontFamily.NotoSansDevanagariSemiBold,
         bold: FontFamily.NotoSansDevanagariBold,
         isIndic: true,
     },
+
     ta: {
         regular: FontFamily.NotoSansTamilRegular,
         semiBold: FontFamily.NotoSansTamilSemiBold,
         bold: FontFamily.NotoSansTamilBold,
         isIndic: true,
     },
+
     gu: {
         regular: FontFamily.NotoSansGujaratiRegular,
         semiBold: FontFamily.NotoSansGujaratiSemiBold,
         bold: FontFamily.NotoSansGujaratiBold,
         isIndic: true,
     },
+
     bn: {
         regular: FontFamily.NotoSansBengaliRegular,
         semiBold: FontFamily.NotoSansBengaliSemiBold,
         bold: FontFamily.NotoSansBengaliBold,
         isIndic: true,
     },
+
     en: {
         regular: FontFamily.InterRegular,
         semiBold: FontFamily.InterSemiBold,
@@ -57,10 +71,18 @@ const FONT_MAP: Record<GoalSupportedLang, FontConfig> = {
     },
 };
 
-const SUPPORTED_LANG_SET = new Set<string>(Object.keys(FONT_MAP));
+const SUPPORTED_LANG_SET = new Set<string>(
+    Object.keys(FONT_MAP),
+);
 
-export const normalizeGoalLang = (language?: string): GoalSupportedLang => {
-    const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
+export const normalizeGoalLang = (
+    language?: string,
+): GoalSupportedLang => {
+    const baseLang = (language || 'hi')
+        .trim()
+        .toLowerCase()
+        .split(/[-_]/)[0];
+
     return SUPPORTED_LANG_SET.has(baseLang)
         ? (baseLang as GoalSupportedLang)
         : 'hi';
@@ -73,8 +95,12 @@ export const useGoalSettingsStyles = (
     const langCode = normalizeGoalLang(language);
 
     return useMemo(() => {
-        const { regular, semiBold, bold, isIndic } =
-            FONT_MAP[langCode] ?? FONT_MAP.hi;
+        const {
+            regular,
+            semiBold,
+            bold,
+            isIndic,
+        } = FONT_MAP[langCode];
 
         return StyleSheet.create({
             container: {
@@ -156,6 +182,10 @@ export const useGoalSettingsStyles = (
             chipInactive: {
                 backgroundColor: palette.surface,
                 borderColor: palette.inputBorder,
+            },
+
+            chipDisabled: {
+                opacity: 0.6,
             },
 
             chipText: {

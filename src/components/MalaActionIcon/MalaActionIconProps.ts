@@ -6,9 +6,9 @@ export type MalaActionIconName =
   | 'reset';
 
 export interface MalaActionIconProps {
-  name: MalaActionIconName;
-  color: string;
-  size?: number;
+  readonly name: MalaActionIconName;
+  readonly color?: string;
+  readonly size?: number;
 }
 
 export interface PathSpec {

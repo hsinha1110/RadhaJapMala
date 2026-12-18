@@ -49,6 +49,9 @@
     "title": "Jap Counter",
     "malaModeTitle": "Mala Mode",
     "manual": "Manual",
+    "automatic": "Auto",
+    "auto": "Auto",
+    "automaticMode": "Auto Mode",
     "malaMode": "Mala Mode",
     "defaultMantra": "Radha",
     "radhaAccent": "Radha",
@@ -56,6 +59,8 @@
     "spokenNaam": "Radha",
     "tapToCount": "Tap to Count",
     "manualStepHint": "Count with + / −",
+    "autoRunningHint": "Auto jap running...",
+    "autoPausedHint": "Auto jap paused",
     "counts": "Counts",
     "todayCount": "Jap Count",
     "rounds": "Malas",
@@ -65,7 +70,11 @@
     "resetConfirmMessage": "Do you want to reset the current jap count?",
     "settings": "Settings",
     "sound": "Sound",
-    "vibration": "Vibration"
+    "vibration": "Vibration",
+    "pause": "Pause",
+    "resume": "Resume",
+    "resumeAuto": "Resume Auto",
+    "resumeAutomatic": "Resume Auto Mode"
   },
   "shortcuts": {
     "japCounter": "Jap Counter",

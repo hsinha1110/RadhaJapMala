@@ -1,11 +1,14 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AppColors } from '@/styles/colors';
+import type { AppColors } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
-import { moderateScale, scale, verticalScale } from '@/styles/scaling';
-
-const INDIC_LANGS = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
+import {
+  moderateScale,
+  scale,
+  verticalScale,
+} from '@/styles/scaling';
 
 interface FontPair {
   regular: string;
@@ -39,24 +42,42 @@ const FONT_MAP: Record<string, FontPair> = {
   },
 };
 
-export const useAboutUsStyles = (palette: AppColors, language: string) => {
-  const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
-  const isIndic = INDIC_LANGS.has(baseLang);
+const INDIC_LANGS = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
+
+const normalizeLanguage = (language: string): string => {
+  const baseLang = (language || 'hi')
+    .split(/[-_]/)[0]
+    .trim()
+    .toLowerCase();
+
+  return Object.prototype.hasOwnProperty.call(FONT_MAP, baseLang)
+    ? baseLang
+    : 'en';
+};
+
+export const useAboutUsStyles = (
+  palette: AppColors,
+  language: string,
+) => {
+  const baseLang = normalizeLanguage(language);
 
   return useMemo(() => {
-    const { regular, semiBold } = FONT_MAP[baseLang] ?? FONT_MAP.en;
+    const { regular, semiBold } = FONT_MAP[baseLang];
+    const isIndic = INDIC_LANGS.has(baseLang);
 
     return StyleSheet.create({
       container: {
         flex: 1,
         backgroundColor: palette.white,
       },
+
       content: {
         flex: 1,
         paddingHorizontal: scale(16),
         paddingTop: verticalScale(16),
         paddingBottom: verticalScale(24),
       },
+
       card: {
         backgroundColor: palette.surface,
         borderRadius: moderateScale(20),
@@ -67,6 +88,7 @@ export const useAboutUsStyles = (palette: AppColors, language: string) => {
         alignItems: 'center',
         gap: verticalScale(8),
       },
+
       logo: {
         width: moderateScale(100),
         height: moderateScale(100),
@@ -76,6 +98,7 @@ export const useAboutUsStyles = (palette: AppColors, language: string) => {
         overflow: 'hidden',
         marginBottom: verticalScale(4),
       },
+
       title: {
         fontFamily: FontFamily.InterBold,
         fontSize: moderateScale(24),
@@ -84,6 +107,7 @@ export const useAboutUsStyles = (palette: AppColors, language: string) => {
         textAlign: 'center',
         includeFontPadding: false,
       },
+
       subtitle: {
         fontFamily: semiBold,
         fontSize: moderateScale(isIndic ? 13.5 : 13),
@@ -92,6 +116,7 @@ export const useAboutUsStyles = (palette: AppColors, language: string) => {
         textAlign: 'center',
         includeFontPadding: false,
       },
+
       description: {
         fontFamily: regular,
         fontSize: moderateScale(isIndic ? 14 : 13.5),
@@ -101,6 +126,7 @@ export const useAboutUsStyles = (palette: AppColors, language: string) => {
         marginVertical: verticalScale(8),
         includeFontPadding: false,
       },
+
       shareButton: {
         width: '100%',
         marginTop: verticalScale(6),
@@ -110,7 +136,7 @@ export const useAboutUsStyles = (palette: AppColors, language: string) => {
         overflow: 'hidden',
       },
     });
-  }, [palette, baseLang, isIndic]);
+  }, [palette, baseLang]);
 };
 
 export default useAboutUsStyles;

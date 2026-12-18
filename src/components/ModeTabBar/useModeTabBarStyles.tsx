@@ -1,3 +1,4 @@
+
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -11,94 +12,159 @@ import { AppColors, Colors } from '@/styles/colors';
 
 export type ModeTabTheme = keyof typeof Colors;
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+type SupportedLang = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
 
-const resolveTabFont = (baseLang: string) => {
-    switch (baseLang) {
-        case 'hi':
-        case 'mr':
-            return FontFamily.NotoSansDevanagariSemiBold;
-        case 'ta':
-            return FontFamily.NotoSansTamilSemiBold;
-        case 'gu':
-            return FontFamily.NotoSansGujaratiSemiBold;
-        case 'bn':
-            return FontFamily.NotoSansBengaliSemiBold;
-        case 'en':
-        default:
-            return FontFamily.InterSemiBold;
-    }
+const INDIC_LANGUAGES = new Set<SupportedLang>([
+    'hi',
+    'mr',
+    'gu',
+    'ta',
+    'bn',
+]);
+
+const MAX_CACHE_ENTRIES = 24;
+
+const FONT_MAP: Record<SupportedLang, string> = {
+    hi: FontFamily.NotoSansDevanagariSemiBold,
+    mr: FontFamily.NotoSansDevanagariSemiBold,
+    ta: FontFamily.NotoSansTamilSemiBold,
+    gu: FontFamily.NotoSansGujaratiSemiBold,
+    bn: FontFamily.NotoSansBengaliSemiBold,
+    en: FontFamily.InterSemiBold,
 };
 
-const useModeTabBarStyles = (theme: ModeTabTheme, language: string) => {
-    return useMemo(() => {
-        const safeTheme: ModeTabTheme =
-            theme && theme in Colors ? theme : 'light';
-        const palette = Colors[safeTheme] as AppColors;
-        const baseLang = (language || 'hi').split('-')[0];
-        const isIndic = INDIC_LANGUAGES.includes(baseLang);
-        const activeFont = resolveTabFont(baseLang);
+type ModeTabBarStyles = ReturnType<typeof createStyles>;
 
-        return StyleSheet.create({
-            outerWrapper: {
-                paddingHorizontal: scale(16),
-                paddingTop: verticalScale(10),
-                paddingBottom: verticalScale(6),
-            },
+const STYLE_CACHE = new Map<string, ModeTabBarStyles>();
 
-            container: {
-                flexDirection: 'row',
-                alignItems: 'stretch',
-                backgroundColor: palette.cardBg,
-                borderRadius: moderateScale(10),
-                borderWidth: 1,
-                borderColor: palette.cardBorder,
-                padding: scale(3),
-                overflow: 'visible',
-            },
+const normalizeLanguage = (language?: string): SupportedLang => {
+    const base = (language || 'hi')
+        .split(/[-_]/)[0]
+        .toLowerCase();
 
-            tabButton: {
-                flex: 1,
-                minHeight: verticalScale(28),
-                paddingVertical: verticalScale(6),
-                paddingHorizontal: scale(8),
-                borderRadius: moderateScale(8),
-                backgroundColor: palette.transparent,
-                alignItems: 'center',
-                justifyContent: 'center',
-            },
+    return Object.prototype.hasOwnProperty.call(FONT_MAP, base)
+        ? (base as SupportedLang)
+        : 'hi';
+};
 
-            tabButtonActive: {
-                backgroundColor: palette.gray100,
-                shadowColor: palette.purpleDarkest,
-                shadowOffset: {
-                    width: 0,
-                    height: verticalScale(1.5),
-                },
-                shadowOpacity: 0.14,
-                shadowRadius: moderateScale(2.5),
-                elevation: 2,
-            },
+const createStyles = (
+    theme: ModeTabTheme,
+    language: SupportedLang,
+) => {
+    const palette = (Colors[theme] ?? Colors.light) as AppColors;
+    const isIndic = INDIC_LANGUAGES.has(language);
+    const activeFont = FONT_MAP[language];
 
-            divider: {
-                width: StyleSheet.hairlineWidth,
-                marginVertical: verticalScale(6),
-                backgroundColor: palette.cardBorder,
-            },
+    return StyleSheet.create({
+        outerWrapper: {
+            paddingHorizontal: scale(16),
+            paddingTop: verticalScale(10),
+            paddingBottom: verticalScale(6),
+        },
 
-            tabText: {
-                fontFamily: activeFont,
-                fontSize: moderateScale(isIndic ? 13 : 12.5),
-                lineHeight: moderateScale(isIndic ? 18 : 16),
-                color: palette.textSecondary,
-                textAlign: 'center',
-            },
+        container: {
+            flexDirection: 'row',
+            alignItems: 'stretch',
+            backgroundColor: palette.cardBg,
+            borderRadius: moderateScale(10),
+            borderWidth: 1,
+            borderColor: palette.cardBorder,
+            padding: scale(3),
+            overflow: 'visible',
+        },
 
-            tabTextActive: {
-                color: palette.textPrimary,
+        tabButton: {
+            flex: 1,
+            minHeight: verticalScale(28),
+            paddingVertical: verticalScale(6),
+            paddingHorizontal: scale(8),
+            borderRadius: moderateScale(8),
+            backgroundColor: palette.transparent,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+
+        tabButtonActive: {
+            backgroundColor: palette.gray100,
+            shadowColor: palette.purpleDarkest,
+            shadowOffset: {
+                width: 0,
+                height: verticalScale(1.5),
             },
-        });
-    }, [theme, language]);
+            shadowOpacity: 0.14,
+            shadowRadius: moderateScale(2.5),
+            elevation: 2,
+        },
+
+        divider: {
+            width: StyleSheet.hairlineWidth,
+            marginVertical: verticalScale(6),
+            backgroundColor: palette.cardBorder,
+        },
+
+        tabText: {
+            fontFamily: activeFont,
+            fontSize: moderateScale(isIndic ? 13 : 12.5),
+            lineHeight: moderateScale(isIndic ? 18 : 16),
+            color: palette.textSecondary,
+            textAlign: 'center',
+            includeFontPadding: false,
+        },
+
+        tabTextActive: {
+            color: palette.textPrimary,
+        },
+    });
+};
+
+const getCachedStyles = (
+    theme: ModeTabTheme,
+    language: SupportedLang,
+): ModeTabBarStyles => {
+    const cacheKey = `${theme}:${language}`;
+
+    const cached = STYLE_CACHE.get(cacheKey);
+
+    if (cached) {
+        // Refresh cache position for LRU behavior.
+        STYLE_CACHE.delete(cacheKey);
+        STYLE_CACHE.set(cacheKey, cached);
+
+        return cached;
+    }
+
+    const created = createStyles(theme, language);
+
+    if (STYLE_CACHE.size >= MAX_CACHE_ENTRIES) {
+        const oldestKey = STYLE_CACHE.keys().next().value;
+
+        if (oldestKey !== undefined) {
+            STYLE_CACHE.delete(oldestKey);
+        }
+    }
+
+    STYLE_CACHE.set(cacheKey, created);
+
+    return created;
+};
+
+const useModeTabBarStyles = (
+    theme: ModeTabTheme,
+    language: string = 'hi',
+) => {
+    const safeTheme = Object.prototype.hasOwnProperty.call(
+        Colors,
+        theme,
+    )
+        ? theme
+        : 'light';
+
+    const baseLang = normalizeLanguage(language);
+
+    return useMemo(
+        () => getCachedStyles(safeTheme, baseLang),
+        [safeTheme, baseLang],
+    );
 };
 
 export default useModeTabBarStyles;

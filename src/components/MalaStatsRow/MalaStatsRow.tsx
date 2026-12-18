@@ -1,17 +1,8 @@
+
 import React, { memo } from 'react';
 import { Text, View } from 'react-native';
+
 import { MalaStatsRowProps } from '@/components/MalaStatsRow/MalaStatsRowProps';
-
-
-const arePropsEqual = (
-    prev: MalaStatsRowProps,
-    next: MalaStatsRowProps,
-): boolean =>
-    prev.completedMalas === next.completedMalas &&
-    prev.totalJap === next.totalJap &&
-    prev.completedMalasLabel === next.completedMalasLabel &&
-    prev.totalJapLabel === next.totalJapLabel &&
-    prev.styles === next.styles;
 
 const MalaStatsRow: React.FC<MalaStatsRowProps> = ({
     completedMalas,
@@ -30,6 +21,7 @@ const MalaStatsRow: React.FC<MalaStatsRowProps> = ({
                 >
                     {completedMalas}
                 </Text>
+
                 <Text
                     style={styles.statLabel}
                     numberOfLines={1}
@@ -47,6 +39,7 @@ const MalaStatsRow: React.FC<MalaStatsRowProps> = ({
                 >
                     {totalJap}
                 </Text>
+
                 <Text
                     style={styles.statLabel}
                     numberOfLines={1}
@@ -61,4 +54,4 @@ const MalaStatsRow: React.FC<MalaStatsRowProps> = ({
 
 MalaStatsRow.displayName = 'MalaStatsRow';
 
-export default memo(MalaStatsRow, arePropsEqual);
+export default memo(MalaStatsRow);
