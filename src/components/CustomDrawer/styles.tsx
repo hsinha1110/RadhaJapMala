@@ -14,7 +14,7 @@ const useDrawerStyles = (palette: AppColors) => {
             StyleSheet.create({
                 safeArea: {
                     flex: 1,
-                    backgroundColor: palette.red,
+                    backgroundColor: palette.purple,
                 },
 
                 // Header
@@ -63,6 +63,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontSize: moderateScale(18),
                     fontWeight: '700',
                     color: palette.white,
+                    includeFontPadding: false,
                 },
 
                 headerSubtitle: {
@@ -70,6 +71,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontSize: moderateScale(11),
                     fontWeight: '500',
                     color: palette.accent,
+                    includeFontPadding: false,
                 },
 
                 mottoRow: {
@@ -89,6 +91,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontSize: moderateScale(10.5),
                     fontWeight: '600',
                     color: palette.secondary,
+                    includeFontPadding: false,
                 },
 
                 headerGoldTrim: {
@@ -117,6 +120,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontWeight: '700',
                     color: palette.primary,
                     marginRight: scale(8),
+                    includeFontPadding: false,
                 },
 
                 sectionLine: {
@@ -143,14 +147,9 @@ const useDrawerStyles = (palette: AppColors) => {
 
                 navIcon: {
                     width: scale(20),
-                    fontSize: moderateScale(16),
-                    color: palette.primary,
-                    textAlign: 'center',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     marginRight: scale(10),
-                },
-
-                navIconActive: {
-                    color: palette.primary,
                 },
 
                 navLabel: {
@@ -158,6 +157,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontSize: moderateScale(14),
                     fontWeight: '600',
                     color: palette.text,
+                    includeFontPadding: false,
                 },
 
                 navLabelActive: {
@@ -202,6 +202,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontSize: moderateScale(14.5),
                     fontWeight: '700',
                     color: palette.primary,
+                    includeFontPadding: false,
                 },
 
                 footerVersion: {
@@ -209,6 +210,7 @@ const useDrawerStyles = (palette: AppColors) => {
                     fontSize: moderateScale(11),
                     fontWeight: '500',
                     color: palette.textSecondary,
+                    includeFontPadding: false,
                 },
 
                 // Drawer & Scene

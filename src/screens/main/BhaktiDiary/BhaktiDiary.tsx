@@ -2,7 +2,7 @@ import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert,
     AppState,
-    ScrollView,
+    FlatList,
     Text,
     TouchableOpacity,
     useColorScheme,
@@ -21,14 +21,14 @@ const DIARY_STORAGE_KEY = '@radha_naam_jap_diary_entries_v1';
 
 export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'ta' | 'gu' | 'mr';
 
-const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
+const SUPPORTED_LANGUAGES = new Set<SupportedLanguage>([
     'hi',
     'en',
     'bn',
     'ta',
     'gu',
     'mr',
-];
+]);
 
 const LOCALE_MAP: Record<SupportedLanguage, string> = {
     hi: 'hi-IN',
@@ -41,10 +41,9 @@ const LOCALE_MAP: Record<SupportedLanguage, string> = {
 
 const normalizeLanguage = (lang?: string): SupportedLanguage => {
     const base = (lang || 'hi').toLowerCase().split(/[-_]/)[0];
-    if (SUPPORTED_LANGUAGES.includes(base as SupportedLanguage)) {
-        return base as SupportedLanguage;
-    }
-    return 'hi';
+    return SUPPORTED_LANGUAGES.has(base as SupportedLanguage)
+        ? (base as SupportedLanguage)
+        : 'hi';
 };
 
 interface DiaryEntry {
@@ -55,39 +54,101 @@ interface DiaryEntry {
     createdAt: number;
 }
 
-const formatEntryDate = (date: Date, lang: SupportedLanguage) => {
-    const dayNumber = String(date.getDate());
-    const dateLabel = date.toLocaleDateString(LOCALE_MAP[lang], {
+const formatEntryDate = (date: Date, lang: SupportedLanguage) => ({
+    dayNumber: String(date.getDate()),
+    dateLabel: date.toLocaleDateString(LOCALE_MAP[lang], {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-    });
-    return { dayNumber, dateLabel };
-};
+    }),
+});
+
+const keyExtractor = (item: DiaryEntry) => item.id;
+
+interface DiaryEntryRowProps {
+    item: DiaryEntry;
+    deleteLabel: string;
+    styles: ReturnType<typeof useBhaktiDiaryStyles>;
+    onDelete: (id: string) => void;
+}
+
+const DiaryEntryRow = memo<DiaryEntryRowProps>(
+    ({ item, deleteLabel, styles, onDelete }) => {
+        const handlePressDelete = useCallback(() => {
+            onDelete(item.id);
+        }, [onDelete, item.id]);
+
+        return (
+            <View style={styles.entryCard}>
+                <View style={styles.dayBadge}>
+                    <Text style={styles.dayBadgeText}>{item.dayNumber}</Text>
+                </View>
+
+                <View style={styles.entryBody}>
+                    <View style={styles.entryHeaderRow}>
+                        <Text style={styles.dateText}>{item.dateLabel}</Text>
+                        <TouchableOpacity
+                            onPress={handlePressDelete}
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                            <Text style={styles.deleteText}>{deleteLabel}</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <Text style={styles.bodyText}>{item.note}</Text>
+                </View>
+            </View>
+        );
+    },
+);
 
 const BhaktiDiary: React.FC = () => {
     const { t, i18n } = useTranslation();
     const navigation = useNavigation();
     const scheme = useColorScheme();
     const theme: ThemeType = scheme === 'dark' ? 'dark' : 'light';
-    const palette = Colors[theme] ?? Colors.light;
-
-    const currentLang = useMemo(
-        () => normalizeLanguage(i18n.resolvedLanguage || i18n.language),
-        [i18n.resolvedLanguage, i18n.language],
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
     );
+
+    const [currentLang, setCurrentLang] = useState<SupportedLanguage>(() =>
+        normalizeLanguage(i18n.resolvedLanguage || i18n.language),
+    );
+
+    useEffect(() => {
+        const syncLanguage = (lng?: string) => {
+            const next = normalizeLanguage(
+                lng || i18n.resolvedLanguage || i18n.language,
+            );
+            setCurrentLang(prev => (prev === next ? prev : next));
+        };
+
+        i18n.on('languageChanged', syncLanguage);
+        return () => {
+            i18n.off('languageChanged', syncLanguage);
+        };
+    }, [i18n]);
 
     const styles = useBhaktiDiaryStyles(currentLang, palette);
 
-    const tr = useCallback(
-        (key: string): string => String(t(key, { lng: currentLang })),
-        [t, currentLang],
-    );
+    const strings = useMemo(() => {
+        const tr = (key: string) => String(t(key, { lng: currentLang }));
+        return {
+            title: tr('bhaktiDiary.title'),
+            noEntries: tr('bhaktiDiary.noEntries'),
+            subtitle: tr('bhaktiDiary.subtitle'),
+            deleteLabel: tr('common.delete'),
+            cancelLabel: tr('common.cancel'),
+            errorLabel: tr('common.error'),
+            deleteConfirmTitle: tr('bhaktiDiary.deleteConfirmTitle'),
+            deleteConfirmMessage: tr('bhaktiDiary.deleteConfirmMessage'),
+        };
+    }, [t, currentLang]);
 
     const [entries, setEntries] = useState<DiaryEntry[]>([]);
-    const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-    const [noteInput, setNoteInput] = useState<string>('');
-    const [isSaving, setIsSaving] = useState<boolean>(false);
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [noteInput, setNoteInput] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
 
     const loadEntries = useCallback(async () => {
         try {
@@ -112,7 +173,6 @@ const BhaktiDiary: React.FC = () => {
     );
 
     useEffect(() => {
-        void loadEntries();
         const subscription = AppState.addEventListener('change', nextState => {
             if (nextState === 'active') {
                 void loadEntries();
@@ -144,39 +204,46 @@ const BhaktiDiary: React.FC = () => {
                 note: trimmed,
                 createdAt: now.getTime(),
             };
-            const updated = [newEntry, ...entries];
-            await persistEntries(updated);
+            await persistEntries([newEntry, ...entries]);
             setNoteInput('');
             setIsModalVisible(false);
         } catch {
-            Alert.alert(tr('common.error'), tr('common.error'));
+            Alert.alert(strings.errorLabel, strings.errorLabel);
         } finally {
             setIsSaving(false);
         }
-    }, [noteInput, isSaving, currentLang, entries, persistEntries, tr]);
+    }, [noteInput, isSaving, currentLang, entries, persistEntries, strings.errorLabel]);
 
     const handleDeleteEntry = useCallback(
         (id: string) => {
             Alert.alert(
-                tr('bhaktiDiary.deleteConfirmTitle'),
-                tr('bhaktiDiary.deleteConfirmMessage'),
+                strings.deleteConfirmTitle,
+                strings.deleteConfirmMessage,
                 [
+                    { text: strings.cancelLabel, style: 'cancel' },
                     {
-                        text: tr('common.cancel'),
-                        style: 'cancel',
-                    },
-                    {
-                        text: tr('common.delete'),
+                        text: strings.deleteLabel,
                         style: 'destructive',
                         onPress: () => {
-                            const filtered = entries.filter(item => item.id !== id);
-                            void persistEntries(filtered);
+                            setEntries(prev => {
+                                const filtered = prev.filter(item => item.id !== id);
+                                void AsyncStorage.setItem(
+                                    DIARY_STORAGE_KEY,
+                                    JSON.stringify(filtered),
+                                );
+                                return filtered;
+                            });
                         },
                     },
                 ],
             );
         },
-        [entries, persistEntries, tr],
+        [
+            strings.deleteConfirmTitle,
+            strings.deleteConfirmMessage,
+            strings.cancelLabel,
+            strings.deleteLabel,
+        ],
     );
 
     const handleBackPress = useCallback(() => {
@@ -187,59 +254,64 @@ const BhaktiDiary: React.FC = () => {
         }
     }, [navigation]);
 
-    const headerTitle = useMemo(() => tr('bhaktiDiary.title'), [tr]);
+    const handleOpenModal = useCallback(() => setIsModalVisible(true), []);
+    const handleCloseModal = useCallback(() => setIsModalVisible(false), []);
+    const handleSaveModal = useCallback(() => {
+        void handleSaveNote();
+    }, [handleSaveNote]);
+
+    const renderItem = useCallback(
+        ({ item }: { item: DiaryEntry }) => (
+            <DiaryEntryRow
+                item={item}
+                deleteLabel={strings.deleteLabel}
+                styles={styles}
+                onDelete={handleDeleteEntry}
+            />
+        ),
+        [strings.deleteLabel, styles, handleDeleteEntry],
+    );
+
+    const emptyComponent = useMemo(
+        () => (
+            <View style={styles.emptyCard}>
+                <Text style={styles.emptyTitle}>{strings.noEntries}</Text>
+                <Text style={styles.bodyText}>{strings.subtitle}</Text>
+            </View>
+        ),
+        [styles.emptyCard, styles.emptyTitle, styles.bodyText, strings.noEntries, strings.subtitle],
+    );
 
     return (
         <View style={styles.container}>
             <AppHeader
-                key={currentLang}
                 variant="back"
-                title={headerTitle}
+                title={strings.title}
                 onBackPress={handleBackPress}
                 gradientKey="home"
                 theme={theme}
                 language={currentLang}
             />
 
-            <ScrollView
+            <FlatList
+                data={entries}
+                keyExtractor={keyExtractor}
+                renderItem={renderItem}
+                ListEmptyComponent={emptyComponent}
                 contentContainerStyle={[
                     styles.scrollContent,
                     entries.length === 0 && styles.emptyScrollContent,
                 ]}
                 showsVerticalScrollIndicator={false}
-            >
-                {entries.length === 0 ? (
-                    <View style={styles.emptyCard}>
-                        <Text style={styles.emptyTitle}>{tr('bhaktiDiary.noEntries')}</Text>
-                        <Text style={styles.bodyText}>{tr('bhaktiDiary.subtitle')}</Text>
-                    </View>
-                ) : (
-                    entries.map(item => (
-                        <View key={item.id} style={styles.entryCard}>
-                            <View style={styles.dayBadge}>
-                                <Text style={styles.dayBadgeText}>{item.dayNumber}</Text>
-                            </View>
-
-                            <View style={styles.entryBody}>
-                                <View style={styles.entryHeaderRow}>
-                                    <Text style={styles.dateText}>{item.dateLabel}</Text>
-                                    <TouchableOpacity
-                                        onPress={() => handleDeleteEntry(item.id)}
-                                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                                    >
-                                        <Text style={styles.deleteText}>{tr('common.delete')}</Text>
-                                    </TouchableOpacity>
-                                </View>
-                                <Text style={styles.bodyText}>{item.note}</Text>
-                            </View>
-                        </View>
-                    ))
-                )}
-            </ScrollView>
+                initialNumToRender={8}
+                maxToRenderPerBatch={8}
+                windowSize={5}
+                removeClippedSubviews
+            />
 
             <TouchableOpacity
                 activeOpacity={0.85}
-                onPress={() => setIsModalVisible(true)}
+                onPress={handleOpenModal}
                 style={styles.fab}
                 accessibilityRole="button"
             >
@@ -254,10 +326,8 @@ const BhaktiDiary: React.FC = () => {
                 styles={styles}
                 language={currentLang}
                 onChangeNote={setNoteInput}
-                onClose={() => setIsModalVisible(false)}
-                onSave={() => {
-                    void handleSaveNote();
-                }}
+                onClose={handleCloseModal}
+                onSave={handleSaveModal}
             />
         </View>
     );

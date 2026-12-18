@@ -1,7 +1,9 @@
 import React, {
     memo,
     useCallback,
+    useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 import {
@@ -20,28 +22,24 @@ import { Colors, ThemeType } from '@/styles/colors';
 import { SettingsScreenProps } from '@/navigation/types';
 import { useDataBackupStyles } from '@/screens/main/DataBackup/styles';
 
-const APP_STORAGE_PREFIXES = [
-    '@radha_naam_jap',
-    '@radhanaamjap',
-];
+const APP_STORAGE_PREFIXES = ['@radha_naam_jap', '@radhanaamjap'];
 
 export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'ta' | 'gu' | 'mr';
 
-const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
+const SUPPORTED_LANGUAGES = new Set<SupportedLanguage>([
     'hi',
     'en',
     'bn',
     'ta',
     'gu',
     'mr',
-];
+]);
 
 const normalizeLanguage = (lng?: string): SupportedLanguage => {
     const base = (lng || 'hi').toLowerCase().split(/[-_]/)[0];
-    if (SUPPORTED_LANGUAGES.includes(base as SupportedLanguage)) {
-        return base as SupportedLanguage;
-    }
-    return 'hi';
+    return SUPPORTED_LANGUAGES.has(base as SupportedLanguage)
+        ? (base as SupportedLanguage)
+        : 'hi';
 };
 
 const isAppStorageKey = (key: string): boolean =>
@@ -57,24 +55,68 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
     const activeTheme: ThemeType =
         controlledTheme ?? (systemScheme === 'dark' ? 'dark' : 'light');
 
-    const palette = Colors[activeTheme] ?? Colors.light;
-
-    const currentLang = useMemo(
-        () => normalizeLanguage(i18n.resolvedLanguage || i18n.language),
-        [i18n.resolvedLanguage, i18n.language],
+    const palette = useMemo(
+        () => Colors[activeTheme] ?? Colors.light,
+        [activeTheme],
     );
+
+    const [currentLang, setCurrentLang] = useState<SupportedLanguage>(() =>
+        normalizeLanguage(i18n.resolvedLanguage || i18n.language),
+    );
+
+    useEffect(() => {
+        const syncLanguage = (lng?: string) => {
+            const next = normalizeLanguage(
+                lng || i18n.resolvedLanguage || i18n.language,
+            );
+            setCurrentLang(prev => (prev === next ? prev : next));
+        };
+
+        i18n.on('languageChanged', syncLanguage);
+        return () => {
+            i18n.off('languageChanged', syncLanguage);
+        };
+    }, [i18n]);
 
     const styles = useDataBackupStyles(palette, currentLang);
 
-    const tr = useCallback(
-        (key: string, params?: Record<string, string | number>): string =>
-            String(t(key, { lng: currentLang, ...params })),
-        [t, currentLang],
-    );
+    const strings = useMemo(() => {
+        const tr = (key: string, params?: Record<string, string | number>) =>
+            String(t(key, { lng: currentLang, ...params }));
+
+        return {
+            headerTitle: tr('settings.dataBackup'),
+            localStorageTitle: tr('settings.localDeviceStorage'),
+            explanation: tr('settings.backupExplanation'),
+            lastChecked: tr('settings.lastChecked'),
+            checkStorage: tr('settings.checkStorage'),
+            resetAppData: tr('settings.resetAppData'),
+            verifiedTitle: tr('settings.backupVerifiedTitle'),
+            errorTitle: tr('common.error'),
+            backupError: tr('settings.backupError'),
+            resetConfirmTitle: tr('settings.resetConfirmTitle'),
+            resetConfirmMsg: tr('settings.resetConfirmMsg'),
+            cancel: tr('common.cancel'),
+            resetAction: tr('settings.resetAction'),
+            resetDoneTitle: tr('settings.resetDoneTitle'),
+            resetDoneMsg: tr('settings.resetDoneMsg'),
+            formatVerifiedMsg: (count: number) =>
+                tr('settings.backupVerifiedMsg', { count }),
+        };
+    }, [t, currentLang]);
 
     const [lastVerified, setLastVerified] = useState<string | null>(null);
-    const [isChecking, setIsChecking] = useState<boolean>(false);
-    const [isResetting, setIsResetting] = useState<boolean>(false);
+    const [isChecking, setIsChecking] = useState(false);
+    const [isResetting, setIsResetting] = useState(false);
+    const busyRef = useRef(false);
+    const isMountedRef = useRef(true);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
 
     const isBusy = isChecking || isResetting;
 
@@ -83,93 +125,104 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
         return allKeys.filter(isAppStorageKey);
     }, []);
 
+    const handleBackPress = useCallback(() => {
+        navigation?.goBack?.();
+    }, [navigation]);
+
     const handleVerifyLocalStorage = useCallback(async () => {
-        if (isBusy) {
+        if (busyRef.current) {
             return;
         }
+        busyRef.current = true;
         setIsChecking(true);
         try {
             const appKeys = await getAppKeys();
-            setLastVerified(new Date().toLocaleTimeString());
-
+            const checkedAt = new Date().toLocaleTimeString();
+            if (isMountedRef.current) {
+                setLastVerified(checkedAt);
+            }
             Alert.alert(
-                tr('settings.backupVerifiedTitle'),
-                tr('settings.backupVerifiedMsg', { count: appKeys.length }),
+                strings.verifiedTitle,
+                strings.formatVerifiedMsg(appKeys.length),
             );
         } catch {
-            Alert.alert(tr('common.error'), tr('settings.backupError'));
+            Alert.alert(strings.errorTitle, strings.backupError);
         } finally {
-            setIsChecking(false);
+            busyRef.current = false;
+            if (isMountedRef.current) {
+                setIsChecking(false);
+            }
         }
-    }, [isBusy, getAppKeys, tr]);
+    }, [getAppKeys, strings]);
 
     const handleResetData = useCallback(() => {
-        if (isBusy) {
+        if (busyRef.current) {
             return;
         }
-        Alert.alert(
-            tr('settings.resetConfirmTitle'),
-            tr('settings.resetConfirmMsg'),
-            [
-                {
-                    text: tr('common.cancel'),
-                    style: 'cancel',
-                },
-                {
-                    text: tr('settings.resetAction'),
-                    style: 'destructive',
-                    onPress: async () => {
-                        setIsResetting(true);
-                        try {
-                            const appKeys = await getAppKeys();
-                            if (appKeys.length > 0) {
-                                await Promise.all(
-                                    appKeys.map(key => AsyncStorage.removeItem(key)),
-                                );
-                            }
+        Alert.alert(strings.resetConfirmTitle, strings.resetConfirmMsg, [
+            { text: strings.cancel, style: 'cancel' },
+            {
+                text: strings.resetAction,
+                style: 'destructive',
+                onPress: async () => {
+                    if (busyRef.current) {
+                        return;
+                    }
+                    busyRef.current = true;
+                    setIsResetting(true);
+                    try {
+                        const appKeys = await getAppKeys();
+                        if (appKeys.length > 0) {
+                            await Promise.all(appKeys.map(key => AsyncStorage.removeItem(key)));
+                        }
+                        if (isMountedRef.current) {
                             setLastVerified(null);
-
-                            Alert.alert(
-                                tr('settings.resetDoneTitle'),
-                                tr('settings.resetDoneMsg'),
-                            );
-                        } catch {
-                            Alert.alert(tr('common.error'), tr('settings.backupError'));
-                        } finally {
+                        }
+                        Alert.alert(
+                            strings.resetDoneTitle,
+                            strings.resetDoneMsg,
+                        );
+                    } catch {
+                        Alert.alert(strings.errorTitle, strings.backupError);
+                    } finally {
+                        busyRef.current = false;
+                        if (isMountedRef.current) {
                             setIsResetting(false);
                         }
-                    },
+                    }
                 },
-            ],
-        );
-    }, [isBusy, getAppKeys, tr]);
+            },
+        ]);
+    }, [getAppKeys, strings]);
+
+    const verifiedLabel = useMemo(
+        () => (lastVerified ? `${strings.lastChecked} ${lastVerified}` : null),
+        [lastVerified, strings.lastChecked],
+    );
 
     return (
         <View style={styles.container}>
             <AppHeader
-                key={currentLang}
                 variant="back"
-                title={tr('settings.dataBackup')}
+                title={strings.headerTitle}
                 gradientKey="settings"
                 theme={activeTheme}
                 language={currentLang}
-                onBackPress={() => navigation?.goBack?.()}
+                onBackPress={handleBackPress}
             />
 
             <View style={styles.content}>
                 <View style={styles.card}>
-                    <Text style={styles.title}>{tr('settings.localDeviceStorage')}</Text>
+                    <Text style={styles.title}>{strings.localStorageTitle}</Text>
 
-                    <Text style={styles.desc}>{tr('settings.backupExplanation')}</Text>
+                    <Text style={styles.desc}>{strings.explanation}</Text>
 
-                    {lastVerified && (
-                        <Text style={styles.verifiedText}>
-                            {tr('settings.lastChecked')} {lastVerified}
-                        </Text>
+                    {verifiedLabel && (
+                        <Text style={styles.verifiedText}>{verifiedLabel}</Text>
                     )}
 
                     <PrimaryButton
-                        title={tr('settings.checkStorage')}
+                        title={strings.checkStorage}
                         onPress={handleVerifyLocalStorage}
                         disabled={isBusy}
                         loading={isChecking}
@@ -184,7 +237,7 @@ const DataBackup: React.FC<SettingsScreenProps> = ({
                         accessibilityRole="button"
                     >
                         <Text style={styles.dangerBtnText}>
-                            {tr('settings.resetAppData')}
+                            {strings.resetAppData}
                         </Text>
                     </TouchableOpacity>
                 </View>

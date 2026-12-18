@@ -11,72 +11,70 @@ import {
 
 export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'mr' | 'ta' | 'gu';
 
+interface FontPair {
+    regular: string;
+    semiBold: string;
+}
+
+const FONT_MAP: Record<SupportedLanguage, FontPair> = {
+    hi: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+    },
+    mr: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+    },
+    gu: {
+        regular: FontFamily.NotoSansGujaratiRegular,
+        semiBold: FontFamily.NotoSansGujaratiSemiBold,
+    },
+    ta: {
+        regular: FontFamily.NotoSansTamilRegular,
+        semiBold: FontFamily.NotoSansTamilSemiBold,
+    },
+    bn: {
+        regular: FontFamily.NotoSansBengaliRegular,
+        semiBold: FontFamily.NotoSansBengaliSemiBold,
+    },
+    en: {
+        regular: FontFamily.InterRegular,
+        semiBold: FontFamily.InterSemiBold,
+    },
+};
+
+const SUPPORTED_LANG_SET = new Set<string>(Object.keys(FONT_MAP));
+
 export const normalizeLanguage = (language?: string): SupportedLanguage => {
-    const baseLang = (language || 'hi').toLowerCase().split('-')[0];
-    switch (baseLang) {
-        case 'hi':
-            return 'hi';
-        case 'en':
-            return 'en';
-        case 'bn':
-            return 'bn';
-        case 'mr':
-            return 'mr';
-        case 'ta':
-            return 'ta';
-        case 'gu':
-            return 'gu';
-        default:
-            return 'hi';
-    }
+    const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
+    return SUPPORTED_LANG_SET.has(baseLang)
+        ? (baseLang as SupportedLanguage)
+        : 'hi';
 };
 
 export const resolveFont = (language?: string) => {
     const lang = normalizeLanguage(language);
-
-    switch (lang) {
-        case 'hi':
-        case 'mr':
-            return {
-                regular: FontFamily.NotoSansDevanagariRegular,
-                semiBold: FontFamily.NotoSansDevanagariSemiBold,
-                lang,
-            };
-
-        case 'gu':
-            return {
-                regular: FontFamily.NotoSansGujaratiRegular,
-                semiBold: FontFamily.NotoSansGujaratiSemiBold,
-                lang,
-            };
-
-        case 'ta':
-            return {
-                regular: FontFamily.NotoSansTamilRegular,
-                semiBold: FontFamily.NotoSansTamilSemiBold,
-                lang,
-            };
-
-        case 'bn':
-            return {
-                regular: FontFamily.NotoSansBengaliRegular,
-                semiBold: FontFamily.NotoSansBengaliSemiBold,
-                lang,
-            };
-
-        case 'en':
-        default:
-            return {
-                regular: FontFamily.InterRegular,
-                semiBold: FontFamily.InterSemiBold,
-                lang: 'en' as SupportedLanguage,
-            };
-    }
+    const pair = FONT_MAP[lang] ?? FONT_MAP.hi;
+    return {
+        regular: pair.regular,
+        semiBold: pair.semiBold,
+        lang,
+    };
 };
 
+const PAD_H = scale(16);
+const PAD_TOP = verticalScale(14);
+const PAD_BOTTOM = verticalScale(28);
+const CARD_PAD = scale(18);
+const CARD_RADIUS = moderateScale(20);
+const TAB_RADIUS = moderateScale(14);
+const PILL_RADIUS = moderateScale(10);
+
 export const useYourProgressStyles = (language?: string) => {
+    const lang = normalizeLanguage(language);
+
     return useMemo(() => {
-        const { regular, semiBold } = resolveFont(language);
+        const { regular, semiBold } = FONT_MAP[lang] ?? FONT_MAP.hi;
 
         return StyleSheet.create({
             container: {
@@ -86,19 +84,15 @@ export const useYourProgressStyles = (language?: string) => {
 
             scrollContent: {
                 flexGrow: 1,
-                paddingHorizontal: scale(16),
-                paddingTop: verticalScale(14),
-                paddingBottom: verticalScale(28),
+                paddingHorizontal: PAD_H,
+                paddingTop: PAD_TOP,
+                paddingBottom: PAD_BOTTOM,
             },
 
             tabContainer: {
                 flexDirection: 'row',
                 backgroundColor: commonColors.creamBg,
-                borderTopLeftRadius: 14,
-                borderTopRightRadius: 14,
-                borderBottomLeftRadius: 14,
-                borderBottomRightRadius: 14,
-                borderRadius: 14,
+                borderRadius: TAB_RADIUS,
                 padding: scale(4),
                 marginBottom: verticalScale(16),
                 overflow: 'hidden',
@@ -108,7 +102,7 @@ export const useYourProgressStyles = (language?: string) => {
                 flex: 1,
                 paddingVertical: verticalScale(10),
                 paddingHorizontal: scale(6),
-                borderRadius: moderateScale(10),
+                borderRadius: PILL_RADIUS,
                 alignItems: 'center',
                 justifyContent: 'center',
             },
@@ -123,6 +117,7 @@ export const useYourProgressStyles = (language?: string) => {
                 lineHeight: moderateScale(19),
                 color: commonColors.lightPurpleTextSecondary,
                 textAlign: 'center',
+                includeFontPadding: false,
             },
 
             tabTextActive: {
@@ -153,6 +148,7 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(20),
                 lineHeight: moderateScale(24),
                 color: commonColors.purpleDeep,
+                includeFontPadding: false,
             },
 
             dateText: {
@@ -160,14 +156,15 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(15.5),
                 lineHeight: moderateScale(22),
                 color: commonColors.textPrimary,
+                includeFontPadding: false,
             },
 
             mainCard: {
                 backgroundColor: commonColors.cardBg,
-                borderRadius: moderateScale(20),
+                borderRadius: CARD_RADIUS,
                 borderWidth: 1,
                 borderColor: commonColors.cardBorder,
-                padding: scale(18),
+                padding: CARD_PAD,
                 marginBottom: verticalScale(16),
             },
 
@@ -176,6 +173,7 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(32),
                 lineHeight: moderateScale(38),
                 color: commonColors.textPrimary,
+                includeFontPadding: false,
             },
 
             totalSub: {
@@ -185,6 +183,7 @@ export const useYourProgressStyles = (language?: string) => {
                 color: commonColors.lightPurpleTextSecondary,
                 marginTop: verticalScale(2),
                 marginBottom: verticalScale(12),
+                includeFontPadding: false,
             },
 
             chartWrapper: {
@@ -218,6 +217,7 @@ export const useYourProgressStyles = (language?: string) => {
             statIcon: {
                 fontSize: moderateScale(21),
                 lineHeight: moderateScale(26),
+                includeFontPadding: false,
             },
 
             statValue: {
@@ -225,6 +225,7 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(18),
                 lineHeight: moderateScale(23),
                 color: commonColors.textPrimary,
+                includeFontPadding: false,
             },
 
             statLabel: {
@@ -233,6 +234,7 @@ export const useYourProgressStyles = (language?: string) => {
                 lineHeight: moderateScale(18),
                 color: commonColors.lightPurpleTextSecondary,
                 marginTop: verticalScale(2),
+                includeFontPadding: false,
             },
 
             analysisCard: {
@@ -249,6 +251,7 @@ export const useYourProgressStyles = (language?: string) => {
                 lineHeight: moderateScale(22),
                 color: commonColors.purpleDeep,
                 marginBottom: verticalScale(6),
+                includeFontPadding: false,
             },
 
             analysisBody: {
@@ -256,6 +259,7 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(13.5),
                 lineHeight: moderateScale(21),
                 color: commonColors.textPrimary,
+                includeFontPadding: false,
             },
 
             weekRow: {
@@ -271,6 +275,7 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(12),
                 lineHeight: moderateScale(17),
                 color: commonColors.lightPurpleTextSecondary,
+                includeFontPadding: false,
             },
 
             calendarGrid: {
@@ -305,6 +310,7 @@ export const useYourProgressStyles = (language?: string) => {
                 fontSize: moderateScale(13),
                 lineHeight: moderateScale(18),
                 color: commonColors.textPrimary,
+                includeFontPadding: false,
             },
 
             dayTextActive: {
@@ -317,7 +323,7 @@ export const useYourProgressStyles = (language?: string) => {
                 color: commonColors.creamBg,
             },
         });
-    }, [language]);
+    }, [lang]);
 };
 
 export default useYourProgressStyles;

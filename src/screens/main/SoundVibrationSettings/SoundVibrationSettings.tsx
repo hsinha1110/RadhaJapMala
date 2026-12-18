@@ -1,21 +1,20 @@
-
 import React, {
     memo,
     useState,
-    useEffect,
     useCallback,
     useMemo,
+    useRef,
 } from 'react';
-
 import {
     View,
     Text,
     ScrollView,
     Switch,
+    Vibration,
     useColorScheme,
 } from 'react-native';
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -50,76 +49,72 @@ const SoundVibrationSettings: React.FC<SettingsScreenProps> = ({
 
     const palette = Colors[activeTheme];
 
-    const language =
-        i18n.resolvedLanguage || i18n.language || 'hi';
+    const language = i18n.resolvedLanguage || i18n.language || 'hi';
 
     const styles = useSoundVibrationStyles(palette, language);
 
-    const [prefs, setPrefs] =
-        useState<SoundVibrationPrefs>(DEFAULT_PREFS);
+    const [prefs, setPrefs] = useState<SoundVibrationPrefs>(DEFAULT_PREFS);
+    const prefsRef = useRef<SoundVibrationPrefs>(DEFAULT_PREFS);
+    prefsRef.current = prefs;
 
-    useEffect(() => {
-        let isMounted = true;
-
-        const loadPrefs = async () => {
-            try {
-                const raw = await AsyncStorage.getItem(STORAGE_KEY);
-
-                if (!isMounted || !raw) {
-                    return;
-                }
-
-                const parsed: unknown = JSON.parse(raw);
-
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    const saved = parsed as Partial<SoundVibrationPrefs>;
-
-                    setPrefs({
-                        ...DEFAULT_PREFS,
-                        ...saved,
-                    });
-                }
-            } catch {
-                // Ignore storage read or parsing errors.
+    const loadPrefs = useCallback(async () => {
+        try {
+            const raw = await AsyncStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                return;
             }
-        };
 
-        loadPrefs();
-
-        return () => {
-            isMounted = false;
-        };
+            const parsed: unknown = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                const saved = parsed as Partial<SoundVibrationPrefs>;
+                const merged: SoundVibrationPrefs = {
+                    ...DEFAULT_PREFS,
+                    ...saved,
+                };
+                prefsRef.current = merged;
+                setPrefs(merged);
+            }
+        } catch {
+            // Ignore storage read or parsing errors.
+        }
     }, []);
 
-    const persistPrefs = useCallback(
-        (next: SoundVibrationPrefs) => {
-            AsyncStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(next),
-            ).catch(() => {
-                // Ignore storage write error.
-            });
-        },
-        [],
+    // Screen par wapas aate hi latest prefs sync (JapCounter / MalaMode ke toggles ke saath)
+    useFocusEffect(
+        useCallback(() => {
+            void loadPrefs();
+        }, [loadPrefs]),
     );
+
+    const persistPrefs = useCallback((next: SoundVibrationPrefs) => {
+        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {
+            // Ignore storage write error.
+        });
+    }, []);
 
     const updatePref = useCallback(
         (key: keyof SoundVibrationPrefs, value: boolean) => {
-            setPrefs(previous => {
-                const next = {
-                    ...previous,
-                    [key]: value,
-                };
+            const next: SoundVibrationPrefs = {
+                ...prefsRef.current,
+                [key]: value,
+            };
 
-                persistPrefs(next);
+            prefsRef.current = next;
+            setPrefs(next);
+            persistPrefs(next);
 
-                return next;
-            });
+            // Instant feedback jab user toggle ON kare
+            if (key === 'beadVibration' && value) {
+                Vibration.vibrate(40);
+            } else if (key === 'malaCompleteVibration' && value) {
+                Vibration.vibrate([0, 300, 100, 300]);
+            }
         },
         [persistPrefs],
     );
 
     const handleResetDefaults = useCallback(() => {
+        prefsRef.current = DEFAULT_PREFS;
         setPrefs(DEFAULT_PREFS);
         persistPrefs(DEFAULT_PREFS);
     }, [persistPrefs]);
@@ -134,18 +129,25 @@ const SoundVibrationSettings: React.FC<SettingsScreenProps> = ({
         () => [
             {
                 key: 'ttsEnabled',
-                title: t('settings.ttsSound'),
-                subtitle: t('settings.ttsDesc'),
+                title: t('settings.ttsSound', {
+                    lng: language,
+                    defaultValue: 'TTS ध्वनि',
+                }),
+                subtitle: t('settings.ttsDesc', {
+                    lng: language,
+                    defaultValue: 'हर जप पर नाम बोलें',
+                }),
             },
             {
                 key: 'beadVibration',
-                title: t('settings.beadVibration'),
-                subtitle: t('settings.beadVibDesc'),
-            },
-            {
-                key: 'malaCompleteVibration',
-                title: t('settings.malaVibration'),
-                subtitle: t('settings.malaVibDesc'),
+                title: t('settings.beadVibration', {
+                    lng: language,
+                    defaultValue: 'मोती वाइब्रेशन',
+                }),
+                subtitle: t('settings.beadVibDesc', {
+                    lng: language,
+                    defaultValue: 'हर टैप पर हल्का कंपन',
+                }),
             },
 
         ],
@@ -156,7 +158,10 @@ const SoundVibrationSettings: React.FC<SettingsScreenProps> = ({
         <View style={styles.container}>
             <AppHeader
                 variant="back"
-                title={t('settings.soundVibration')}
+                title={t('settings.soundVibration', {
+                    lng: language,
+                    defaultValue: 'जप और वाइब्रेशन',
+                })}
                 gradientKey="settings"
                 theme={activeTheme}
                 language={language}
@@ -212,7 +217,10 @@ const SoundVibrationSettings: React.FC<SettingsScreenProps> = ({
                 </View>
 
                 <PrimaryButton
-                    title={t('settings.resetDefaults')}
+                    title={t('settings.resetDefaults', {
+                        lng: language,
+                        defaultValue: 'डिफ़ॉल्ट रीसेट करें',
+                    })}
                     onPress={handleResetDefaults}
                 />
             </ScrollView>

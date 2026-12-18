@@ -1,93 +1,58 @@
-
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-
 import { AppColors } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
+import { moderateScale, scale, verticalScale } from '@/styles/scaling';
+import { FONT_MAP, INDIC_LANGS } from '@/navigation/types';
 
-import {
-    moderateScale,
-    scale,
-    verticalScale,
-} from '@/styles/scaling';
+type FontMapKey = keyof typeof FONT_MAP;
 
-const resolveFont = (language: string) => {
-    const baseLang = (language || 'hi').toLowerCase().split('-')[0];
+const INDIC_SET = new Set<string>(Array.from(INDIC_LANGS as Iterable<string>));
+const FONT_LOOKUP = FONT_MAP as Record<string, (typeof FONT_MAP)[FontMapKey]>;
 
-    switch (baseLang) {
-        case 'hi':
-        case 'mr':
-            return {
-                regular: FontFamily.NotoSansDevanagariRegular,
-                semiBold: FontFamily.NotoSansDevanagariSemiBold,
-                bold: FontFamily.NotoSansDevanagariBold,
-                isIndic: true,
-            };
-
-        case 'gu':
-            return {
-                regular: FontFamily.NotoSansGujaratiRegular,
-                semiBold: FontFamily.NotoSansGujaratiSemiBold,
-                bold: FontFamily.NotoSansGujaratiBold,
-                isIndic: true,
-            };
-
-        case 'ta':
-            return {
-                regular: FontFamily.NotoSansTamilRegular,
-                semiBold: FontFamily.NotoSansTamilSemiBold,
-                bold: FontFamily.NotoSansTamilBold,
-                isIndic: true,
-            };
-
-        case 'bn':
-            return {
-                regular: FontFamily.NotoSansBengaliRegular,
-                semiBold: FontFamily.NotoSansBengaliSemiBold,
-                bold: FontFamily.NotoSansBengaliBold,
-                isIndic: true,
-            };
-
-        default:
-            return {
-                regular: FontFamily.InterRegular,
-                semiBold: FontFamily.InterSemiBold,
-                bold: FontFamily.InterBold,
-                isIndic: false,
-            };
-    }
-};
+const PAD_H_16 = scale(16);
+const PAD_H_18 = scale(18);
+const PAD_TOP_16 = verticalScale(16);
+const PAD_BOTTOM_32 = verticalScale(32);
+const CARD_RADIUS = moderateScale(16);
+const BTN_RADIUS = moderateScale(12);
 
 export const useDataBackupStyles = (
     palette: AppColors,
     language: string,
 ) => {
+    const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
+    const isIndic = INDIC_SET.has(baseLang);
+
     return useMemo(() => {
-        const { regular, semiBold, bold, isIndic } = resolveFont(language);
+        const fontSet = FONT_LOOKUP[baseLang] ?? FONT_MAP.en;
+        const regular = fontSet.regular;
+        const semiBold = fontSet.semiBold;
+        const bold =
+            'bold' in fontSet && typeof fontSet.bold === 'string'
+                ? fontSet.bold
+                : semiBold || FontFamily.InterBold;
 
         return StyleSheet.create({
             container: {
                 flex: 1,
                 backgroundColor: palette.white,
             },
-
             content: {
                 flex: 1,
-                paddingHorizontal: scale(16),
-                paddingTop: verticalScale(16),
-                paddingBottom: verticalScale(32),
+                paddingHorizontal: PAD_H_16,
+                paddingTop: PAD_TOP_16,
+                paddingBottom: PAD_BOTTOM_32,
             },
-
             card: {
                 backgroundColor: palette.surface,
-                borderRadius: moderateScale(16),
+                borderRadius: CARD_RADIUS,
                 borderWidth: 1,
                 borderColor: palette.inputBorder,
-                paddingHorizontal: scale(18),
+                paddingHorizontal: PAD_H_18,
                 paddingVertical: verticalScale(18),
                 gap: verticalScale(12),
             },
-
             title: {
                 fontFamily: bold,
                 fontSize: moderateScale(isIndic ? 18 : 17),
@@ -95,47 +60,45 @@ export const useDataBackupStyles = (
                 color: palette.text,
                 includeFontPadding: false,
             },
-
             desc: {
                 fontFamily: regular,
                 fontSize: moderateScale(isIndic ? 14 : 13.5),
                 lineHeight: moderateScale(isIndic ? 22 : 20),
                 color: palette.textSecondary,
+                includeFontPadding: false,
             },
-
             verifiedText: {
                 fontFamily: semiBold,
                 fontSize: moderateScale(isIndic ? 13 : 12.5),
                 lineHeight: moderateScale(isIndic ? 20 : 18),
                 color: palette.success,
+                includeFontPadding: false,
             },
-
             primaryBtn: {
                 width: '100%',
-                borderRadius: moderateScale(12),
+                borderRadius: BTN_RADIUS,
                 marginTop: verticalScale(4),
             },
-
             dangerBtn: {
                 backgroundColor: palette.transparent,
                 borderWidth: 1,
                 borderColor: palette.error,
                 paddingVertical: verticalScale(11),
-                paddingHorizontal: scale(16),
-                borderRadius: moderateScale(12),
+                paddingHorizontal: PAD_H_16,
+                borderRadius: BTN_RADIUS,
                 alignItems: 'center',
                 justifyContent: 'center',
             },
-
             dangerBtnText: {
                 fontFamily: bold,
                 fontSize: moderateScale(isIndic ? 14 : 13.5),
                 lineHeight: moderateScale(isIndic ? 22 : 19),
                 color: palette.error,
                 textAlign: 'center',
+                includeFontPadding: false,
             },
         });
-    }, [palette, language]);
+    }, [palette, baseLang, isIndic]);
 };
 
 export default useDataBackupStyles;

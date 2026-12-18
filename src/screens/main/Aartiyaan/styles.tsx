@@ -3,31 +3,76 @@ import { StyleSheet } from 'react-native';
 
 import { AartiLangCode } from '@/components/AartiLyricsModal/AartiLyricsModal';
 import { Colors, ThemeType } from '@/styles/colors';
+import FontFamily from '@/styles/fontFamily';
+import { moderateScale, scale, verticalScale } from '@/styles/scaling';
 
-const isIndicScript = (lang: AartiLangCode) =>
-    lang === 'hi' ||
-    lang === 'mr' ||
-    lang === 'gu' ||
-    lang === 'bn' ||
-    lang === 'ta';
+const INDIC_LANGS = new Set<AartiLangCode>(['hi', 'mr', 'gu', 'bn', 'ta']);
+const DARK_THEMES = new Set<ThemeType>(['dark', 'purple']);
+
+type FontWeight = 'regular' | 'medium' | 'bold';
+
+const FONT_MAP: Record<AartiLangCode, Record<FontWeight, string>> = {
+    hi: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        medium: FontFamily.NotoSansDevanagariMedium,
+        bold: FontFamily.NotoSansDevanagariBold,
+    },
+    mr: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        medium: FontFamily.NotoSansDevanagariMedium,
+        bold: FontFamily.NotoSansDevanagariBold,
+    },
+    ta: {
+        regular: FontFamily.NotoSansTamilRegular,
+        medium: FontFamily.NotoSansTamilMedium,
+        bold: FontFamily.NotoSansTamilBold,
+    },
+    gu: {
+        regular: FontFamily.NotoSansGujaratiRegular,
+        medium: FontFamily.NotoSansGujaratiMedium,
+        bold: FontFamily.NotoSansGujaratiBold,
+    },
+    bn: {
+        regular: FontFamily.NotoSansBengaliRegular,
+        medium: FontFamily.NotoSansBengaliMedium,
+        bold: FontFamily.NotoSansBengaliBold,
+    },
+    en: {
+        regular: FontFamily.InterRegular,
+        medium: FontFamily.InterMedium,
+        bold: FontFamily.InterBold,
+    },
+};
+
+const PAD_H_16 = scale(16);
+const LIST_PAD_TOP = verticalScale(14);
+const LIST_PAD_BOTTOM = verticalScale(32);
+const LIST_GAP = verticalScale(12);
+const CARD_RADIUS = moderateScale(16);
+const MODAL_RADIUS = moderateScale(24);
+const CHEVRON_SIZE = moderateScale(24);
+const CHEVRON_LH = moderateScale(26);
+const CLOSE_BTN_SIZE = moderateScale(13);
+const CLOSE_BTN_LH = moderateScale(16);
 
 const useAartisStyles = (language: AartiLangCode, theme: ThemeType) => {
     return useMemo(() => {
         const palette = Colors[theme] ?? Colors.light;
-        const isDarkTheme = theme === 'dark' || theme === 'purple';
-        const indic = isIndicScript(language);
+        const isDarkTheme = DARK_THEMES.has(theme);
+        const indic = INDIC_LANGS.has(language);
+        const fonts = FONT_MAP[language] ?? FONT_MAP.hi;
+        const accentTitleColor = isDarkTheme ? palette.secondary : palette.primary;
 
         return StyleSheet.create({
-            // Screen & List Styles
             container: {
                 flex: 1,
                 backgroundColor: palette.white,
             },
             listContent: {
-                paddingHorizontal: 16,
-                paddingTop: 14,
-                paddingBottom: 32,
-                gap: 12,
+                paddingHorizontal: PAD_H_16,
+                paddingTop: LIST_PAD_TOP,
+                paddingBottom: LIST_PAD_BOTTOM,
+                gap: LIST_GAP,
             },
             card: {
                 flexDirection: 'row',
@@ -36,35 +81,37 @@ const useAartisStyles = (language: AartiLangCode, theme: ThemeType) => {
                 backgroundColor: palette.cardBg,
                 borderWidth: 1,
                 borderColor: palette.cardBorder,
-                borderRadius: 16,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
+                borderRadius: CARD_RADIUS,
+                paddingHorizontal: PAD_H_16,
+                paddingVertical: verticalScale(14),
             },
             cardTextWrap: {
                 flex: 1,
-                paddingRight: 12,
+                minWidth: 0,
+                paddingRight: scale(12),
             },
             cardTitle: {
-                fontSize: indic ? 18 : 17,
-                lineHeight: indic ? 26 : 23,
-                fontWeight: '700',
-                color: isDarkTheme ? palette.secondary : palette.primary,
+                fontFamily: fonts.bold,
+                fontSize: moderateScale(indic ? 18 : 17),
+                lineHeight: moderateScale(indic ? 26 : 23),
+                color: accentTitleColor,
+                includeFontPadding: false,
             },
             cardSubtitle: {
-                fontSize: indic ? 14 : 13,
-                lineHeight: indic ? 21 : 19,
-                fontWeight: '500',
+                fontFamily: fonts.medium,
+                fontSize: moderateScale(indic ? 14 : 13),
+                lineHeight: moderateScale(indic ? 21 : 19),
                 color: palette.textSecondary,
-                marginTop: 3,
+                marginTop: verticalScale(3),
+                includeFontPadding: false,
             },
             cardChevron: {
-                fontSize: 24,
-                lineHeight: 26,
-                fontWeight: '600',
+                fontFamily: fonts.bold,
+                fontSize: CHEVRON_SIZE,
+                lineHeight: CHEVRON_LH,
                 color: palette.iconPrimary,
+                includeFontPadding: false,
             },
-
-            // Modal Styles
             modalBackdrop: {
                 flex: 1,
                 justifyContent: 'flex-end',
@@ -74,8 +121,8 @@ const useAartisStyles = (language: AartiLangCode, theme: ThemeType) => {
                 maxHeight: '100%',
                 minHeight: '100%',
                 backgroundColor: palette.surface,
-                borderTopLeftRadius: 24,
-                borderTopRightRadius: 24,
+                borderTopLeftRadius: MODAL_RADIUS,
+                borderTopRightRadius: MODAL_RADIUS,
                 borderTopWidth: 1.5,
                 borderColor: palette.cardBorder,
                 overflow: 'hidden',
@@ -84,56 +131,59 @@ const useAartisStyles = (language: AartiLangCode, theme: ThemeType) => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingHorizontal: 16,
-                paddingVertical: 14,
+                paddingHorizontal: PAD_H_16,
+                paddingVertical: verticalScale(14),
                 borderBottomWidth: 1,
                 borderBottomColor: palette.inputBorder,
                 backgroundColor: palette.cardBg,
-                gap: 10,
+                gap: scale(10),
             },
             modalTitle: {
                 flex: 1,
-                fontSize: indic ? 18 : 17,
-                lineHeight: indic ? 25 : 22,
-                fontWeight: '700',
-                color: isDarkTheme ? palette.secondary : palette.primary,
+                fontFamily: fonts.bold,
+                fontSize: moderateScale(indic ? 18 : 17),
+                lineHeight: moderateScale(indic ? 25 : 22),
+                color: accentTitleColor,
+                includeFontPadding: false,
             },
             controlsRow: {
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 6,
+                gap: scale(6),
             },
             closeBtn: {
-                paddingHorizontal: 10,
-                paddingVertical: 6,
-                borderRadius: 10,
+                paddingHorizontal: scale(10),
+                paddingVertical: verticalScale(6),
+                borderRadius: moderateScale(10),
                 backgroundColor: palette.accent,
                 borderWidth: 1,
                 borderColor: palette.cardBorder,
             },
             closeBtnText: {
-                fontSize: 13,
-                lineHeight: 16,
-                fontWeight: '700',
+                fontFamily: fonts.bold,
+                fontSize: CLOSE_BTN_SIZE,
+                lineHeight: CLOSE_BTN_LH,
                 color: palette.textPrimary,
+                includeFontPadding: false,
             },
             modalScroll: {
                 flex: 1,
             },
             modalScrollContent: {
                 flexGrow: 1,
-                paddingHorizontal: 18,
-                paddingTop: 14,
-                paddingBottom: 40,
+                paddingHorizontal: scale(18),
+                paddingTop: verticalScale(14),
+                paddingBottom: verticalScale(40),
             },
             lyricsText: {
-                fontSize: indic ? 18 : 16,
-                lineHeight: indic ? 30 : 26,
-                fontWeight: '500',
+                fontFamily: fonts.medium,
+                fontSize: moderateScale(indic ? 18 : 16),
+                lineHeight: moderateScale(indic ? 30 : 26),
                 color: palette.text,
+                includeFontPadding: false,
             },
             lyricsSpacing: {
-                marginTop: 14,
+                marginTop: verticalScale(14),
             },
         });
     }, [language, theme]);

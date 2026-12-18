@@ -1,37 +1,12 @@
 import React, { memo } from 'react';
 import {
-    StyleProp,
     Text,
-    TextStyle,
     TouchableOpacity,
     View,
-    ViewStyle,
 } from 'react-native';
 import MalaActionIcon from '@/components/MalaActionIcon/MalaActionIcon';
-import { AppColors } from '@/styles/colors';
+import { MalaControlsRowProps } from '@/components/MalaControlsRow/MalaControlRowProps';
 
-type MalaControlStyleMap = {
-    togglesRow?: StyleProp<ViewStyle>;
-    toggleCard?: StyleProp<ViewStyle>;
-    toggleCardActive?: StyleProp<ViewStyle>;
-    toggleIconBadge?: StyleProp<ViewStyle>;
-    toggleIconBadgeActive?: StyleProp<ViewStyle>;
-    toggleText?: StyleProp<TextStyle>;
-};
-
-interface MalaControlsRowProps {
-    soundEnabled: boolean;
-    vibrationEnabled: boolean;
-    isResetDisabled: boolean;
-    soundLabel: string;
-    vibrationLabel: string;
-    resetLabel: string;
-    palette: AppColors;
-    styles: MalaControlStyleMap;
-    onToggleSound: () => void;
-    onToggleVibration: () => void;
-    onReset: () => void;
-}
 
 const MalaControlsRow: React.FC<MalaControlsRowProps> = ({
     soundEnabled,

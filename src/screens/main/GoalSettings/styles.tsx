@@ -1,4 +1,3 @@
-
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -10,65 +9,72 @@ import {
     verticalScale,
 } from '@/styles/scaling';
 
-const resolveFont = (language: string) => {
-    const baseLang = (language || 'hi').toLowerCase().split('-')[0];
+export type GoalSupportedLang = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
 
-    switch (baseLang) {
-        case 'hi':
-        case 'mr':
-            return {
-                regular: FontFamily.NotoSansDevanagariRegular,
-                semiBold: FontFamily.NotoSansDevanagariSemiBold,
-                bold: FontFamily.NotoSansDevanagariBold,
-                isIndic: true,
-            };
+interface FontConfig {
+    regular: string;
+    semiBold: string;
+    bold: string;
+    isIndic: boolean;
+}
 
-        case 'ta':
-            return {
-                regular: FontFamily.NotoSansTamilRegular,
-                semiBold: FontFamily.NotoSansTamilSemiBold,
-                bold: FontFamily.NotoSansTamilBold,
-                isIndic: true,
-            };
+const FONT_MAP: Record<GoalSupportedLang, FontConfig> = {
+    hi: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+        bold: FontFamily.NotoSansDevanagariBold,
+        isIndic: true,
+    },
+    mr: {
+        regular: FontFamily.NotoSansDevanagariRegular,
+        semiBold: FontFamily.NotoSansDevanagariSemiBold,
+        bold: FontFamily.NotoSansDevanagariBold,
+        isIndic: true,
+    },
+    ta: {
+        regular: FontFamily.NotoSansTamilRegular,
+        semiBold: FontFamily.NotoSansTamilSemiBold,
+        bold: FontFamily.NotoSansTamilBold,
+        isIndic: true,
+    },
+    gu: {
+        regular: FontFamily.NotoSansGujaratiRegular,
+        semiBold: FontFamily.NotoSansGujaratiSemiBold,
+        bold: FontFamily.NotoSansGujaratiBold,
+        isIndic: true,
+    },
+    bn: {
+        regular: FontFamily.NotoSansBengaliRegular,
+        semiBold: FontFamily.NotoSansBengaliSemiBold,
+        bold: FontFamily.NotoSansBengaliBold,
+        isIndic: true,
+    },
+    en: {
+        regular: FontFamily.InterRegular,
+        semiBold: FontFamily.InterSemiBold,
+        bold: FontFamily.InterBold,
+        isIndic: false,
+    },
+};
 
-        case 'gu':
-            return {
-                regular: FontFamily.NotoSansGujaratiRegular,
-                semiBold: FontFamily.NotoSansGujaratiSemiBold,
-                bold: FontFamily.NotoSansGujaratiBold,
-                isIndic: true,
-            };
+const SUPPORTED_LANG_SET = new Set<string>(Object.keys(FONT_MAP));
 
-        case 'bn':
-            return {
-                regular: FontFamily.NotoSansBengaliRegular,
-                semiBold: FontFamily.NotoSansBengaliSemiBold,
-                bold: FontFamily.NotoSansBengaliBold,
-                isIndic: true,
-            };
-
-        case 'en':
-        default:
-            return {
-                regular: FontFamily.InterRegular,
-                semiBold: FontFamily.InterSemiBold,
-                bold: FontFamily.InterBold,
-                isIndic: false,
-            };
-    }
+export const normalizeGoalLang = (language?: string): GoalSupportedLang => {
+    const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
+    return SUPPORTED_LANG_SET.has(baseLang)
+        ? (baseLang as GoalSupportedLang)
+        : 'hi';
 };
 
 export const useGoalSettingsStyles = (
     palette: AppColors,
     language: string,
 ) => {
+    const langCode = normalizeGoalLang(language);
+
     return useMemo(() => {
-        const {
-            regular,
-            semiBold,
-            bold,
-            isIndic,
-        } = resolveFont(language);
+        const { regular, semiBold, bold, isIndic } =
+            FONT_MAP[langCode] ?? FONT_MAP.hi;
 
         return StyleSheet.create({
             container: {
@@ -100,6 +106,7 @@ export const useGoalSettingsStyles = (
                 lineHeight: moderateScale(isIndic ? 22 : 20),
                 color: palette.textSecondary,
                 textAlign: 'center',
+                includeFontPadding: false,
             },
 
             bigCount: {
@@ -120,6 +127,7 @@ export const useGoalSettingsStyles = (
                 marginTop: verticalScale(4),
                 marginBottom: verticalScale(20),
                 textAlign: 'center',
+                includeFontPadding: false,
             },
 
             presetGrid: {
@@ -166,7 +174,7 @@ export const useGoalSettingsStyles = (
                 color: palette.text,
             },
         });
-    }, [palette, language]);
+    }, [palette, langCode]);
 };
 
 export default useGoalSettingsStyles;

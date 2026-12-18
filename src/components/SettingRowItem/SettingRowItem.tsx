@@ -11,28 +11,10 @@ import {
     ShareIcon,
 } from 'react-native-heroicons/solid';
 import { ChevronRightIcon } from 'react-native-heroicons/outline';
-
 import { moderateScale } from '@/styles/scaling';
 import { SettingRowKey } from '@/navigation/types';
+import { SettingRowItemProps } from '@/components/SettingRowItem/SettingRowItemProps';
 
-export interface SettingRowItemProps {
-    rowKey: SettingRowKey;
-    title: string;
-    value?: string;
-    showDivider?: boolean;
-    iconColor: string;
-    chevronColor: string;
-    onPress: () => void;
-    styles: {
-        row: any;
-        rowLeft: any;
-        iconBox: any;
-        rowTitle: any;
-        rowRight: any;
-        rowValue: any;
-        divider: any;
-    };
-}
 
 const renderSettingIcon = (key: SettingRowKey, color: string) => {
     const size = moderateScale(20);

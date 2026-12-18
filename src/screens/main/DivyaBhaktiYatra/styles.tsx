@@ -77,15 +77,14 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
 
     const surfaceColor = palette.cardBg ?? palette.surface ?? palette.background;
     const borderColor = palette.cardBorder ?? palette.inputBorder ?? palette.gray200;
+    const softBorder =
+        palette.purpleTint ?? palette.inputBorder ?? palette.gray200 ?? borderColor;
     const accentColor = isDark
         ? (palette.purpleGlow ?? palette.primary)
         : (palette.purpleVelvet ?? palette.primary);
     const softAccentBg = isDark
         ? (palette.darkPurpleElevated ?? palette.surface)
         : (palette.purpleWash ?? palette.surface);
-    const softAccentBorder = isDark
-        ? (palette.darkPurpleBorder ?? borderColor)
-        : (palette.purpleTint ?? borderColor);
     const badgeBg = isDark
         ? (palette.darkPurpleTint ?? softAccentBg)
         : (palette.accent ?? softAccentBg);
@@ -107,6 +106,7 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
         },
         scroll: {
             flex: 1,
+            backgroundColor: palette.white,
         },
         scrollContent: {
             paddingHorizontal: scale(16),
@@ -137,6 +137,7 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
             lineHeight: moderateScale(fonts.isIndic ? 20 : 18),
             color: textSecondaryColor,
             includeFontPadding: false,
+            textAlign: 'center',
         },
         heroValue: {
             fontFamily: fonts.numBold,
@@ -144,8 +145,9 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
             lineHeight: moderateScale(fonts.isIndic ? 40 : 36),
             fontWeight: '700',
             color: textPrimaryColor,
-            marginTop: verticalScale(2),
+            marginTop: verticalScale(4),
             includeFontPadding: false,
+            textAlign: 'center',
         },
         statsRow: {
             flexDirection: 'row',
@@ -238,11 +240,11 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
             includeFontPadding: false,
         },
         repairCard: {
-            backgroundColor: softAccentBg,
+            backgroundColor: surfaceColor,
             borderRadius: moderateScale(18),
             padding: moderateScale(14),
             borderWidth: 1,
-            borderColor: softAccentBorder,
+            borderColor,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -308,20 +310,34 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
             alignItems: 'center',
             padding: moderateScale(12),
             borderRadius: moderateScale(14),
-            backgroundColor: softAccentBg,
-            gap: scale(10),
+            backgroundColor: surfaceColor,
+            borderWidth: 1,
+            borderColor,
+            gap: scale(8),
         },
         milestoneRowUnlocked: {
-            borderWidth: 1,
-            borderColor: softAccentBorder,
+            backgroundColor: softAccentBg,
+            borderWidth: 1.5,
+            borderColor,
         },
         milestoneIconWrap: {
-            width: moderateScale(28),
+            width: moderateScale(34),
+            height: moderateScale(34),
+            borderRadius: moderateScale(17),
             alignItems: 'center',
             justifyContent: 'center',
+            backgroundColor: softAccentBg,
+            borderWidth: 1,
+            borderColor: softBorder,
+        },
+        milestoneIconWrapUnlocked: {
+            backgroundColor: accentColor,
+            borderWidth: 1.5,
+            borderColor,
         },
         milestoneInfo: {
             flex: 1,
+            minWidth: 0,
             gap: verticalScale(2),
         },
         milestoneTitle: {
@@ -340,10 +356,11 @@ const createBhaktiYatraStyles = (theme: ThemeType, language: string) => {
             includeFontPadding: false,
         },
         milestoneBadge: {
-            backgroundColor: badgeBg,
-            paddingHorizontal: moderateScale(9),
+
+            borderColor: softBorder,
+            paddingHorizontal: moderateScale(10),
             paddingVertical: verticalScale(4),
-            borderRadius: moderateScale(10),
+            borderRadius: moderateScale(999),
         },
         milestoneBadgeNoShrink: {
             flexShrink: 0,

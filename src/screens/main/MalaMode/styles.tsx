@@ -307,6 +307,16 @@ export const useMalaModeStyles = (palette: AppColors, language: string) => {
                 color: palette.white,
                 textAlign: 'center',
                 includeFontPadding: false,
+            }, modeSection: {
+                width: '100%',
+                alignItems: 'center',
+            },
+            manualRow: {
+                width: '100%',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 12,
             },
         });
     }, [palette, language]);

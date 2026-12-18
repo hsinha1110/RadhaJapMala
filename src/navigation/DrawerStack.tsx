@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, useColorScheme } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -7,6 +7,7 @@ import {
     createDrawerNavigator,
 } from '@react-navigation/drawer';
 import { useTranslation } from 'react-i18next';
+
 import {
     AboutUs,
     DivyaBhaktiYatra,
@@ -24,16 +25,95 @@ import { DRAWER_MENU_OPTIONS, TAB_SHORTCUT_MAP } from '@/constants/data';
 import { DrawerParamList } from './types';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
+const SAFE_AREA_EDGES = ['left', 'bottom'] as const;
+const CURVE_HEIGHT = verticalScale(22);
+const SUPPORTED_LANGS = new Set(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
+
+const normalizeLang = (lng?: string): string => {
+    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
+    return SUPPORTED_LANGS.has(base) ? base : 'hi';
+};
+
+type DrawerStyles = ReturnType<typeof useDrawerStyles>;
+
+interface DrawerNavRowProps {
+    item: (typeof DRAWER_MENU_OPTIONS)[number];
+    isActive: boolean;
+    showDivider: boolean;
+    iconColor: string;
+    label: string;
+    styles: DrawerStyles;
+    onSelect: (routeName: keyof DrawerParamList | string) => void;
+}
+
+const DrawerNavRow = memo<DrawerNavRowProps>(
+    ({ item, isActive, showDivider, iconColor, label, styles, onSelect }) => {
+        const handlePress = useCallback(() => {
+            onSelect(item.routeName);
+        }, [onSelect, item.routeName]);
+
+        return (
+            <>
+                <TouchableOpacity
+                    style={[styles.navItem, isActive && styles.navItemActive]}
+                    onPress={handlePress}
+                    activeOpacity={0.78}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isActive }}
+                >
+                    <View style={styles.navIcon}>
+                        <DrawerMenuIcon name={item.key} color={iconColor} />
+                    </View>
+                    <Text
+                        style={[styles.navLabel, isActive && styles.navLabelActive]}
+                        numberOfLines={1}
+                    >
+                        {label}
+                    </Text>
+                    {isActive && <View style={styles.activeRightBar} />}
+                </TouchableOpacity>
+                {showDivider && <View style={styles.itemDivider} />}
+            </>
+        );
+    },
+);
+
+DrawerNavRow.displayName = 'DrawerNavRow';
 
 const CustomDrawerContent: React.FC<
     DrawerContentComponentProps & { theme: ThemeType }
 > = memo(({ navigation, state, theme, ...rest }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const insets = useSafeAreaInsets();
-    const palette = Colors[theme] ?? Colors.light;
-    const curveHeight = verticalScale(22);
-    const styles = useDrawerStyles(palette, insets.top, curveHeight);
+
+    const [activeLang, setActiveLang] = useState<string>(() =>
+        normalizeLang(i18n.resolvedLanguage || i18n.language),
+    );
+
+    useEffect(() => {
+        const onLangChange = (lng?: string) => {
+            const next = normalizeLang(lng || i18n.resolvedLanguage || i18n.language);
+            setActiveLang(prev => (prev === next ? prev : next));
+        };
+
+        i18n.on('languageChanged', onLangChange);
+        return () => {
+            i18n.off('languageChanged', onLangChange);
+        };
+    }, [i18n]);
+
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
+    );
+
+    const styles = useDrawerStyles(palette, insets.top, CURVE_HEIGHT);
     const activeRouteName = state.routes[state.index]?.name;
+
+    const routeNameSet = useMemo(
+        () => new Set<string>(state.routeNames as string[]),
+        [state.routeNames],
+    );
 
     const handleSelectRoute = useCallback(
         (routeName: keyof DrawerParamList | string) => {
@@ -45,7 +125,7 @@ const CustomDrawerContent: React.FC<
                 return;
             }
 
-            if ((state.routeNames as string[]).includes(routeName)) {
+            if (routeNameSet.has(routeName)) {
                 navigation.navigate(routeName as never);
                 return;
             }
@@ -55,90 +135,76 @@ const CustomDrawerContent: React.FC<
                 | undefined;
             parentNav?.navigate?.(routeName);
         },
-        [navigation, state.routeNames],
+        [navigation, routeNameSet],
     );
 
-    const renderDrawerContent = useCallback(
-        () => (
+    const menuTitle = useMemo(
+        () => String(t('drawer.menu', { lng: activeLang, defaultValue: 'मेनू' })),
+        [t, activeLang],
+    );
+
+    const activeIconColor = palette.purple;
+    const defaultIconColor = palette.text;
+
+    return (
+        <SafeAreaView style={styles.safeArea} edges={SAFE_AREA_EDGES}>
+            <DrawerHeaderBanner
+                palette={palette}
+                topInset={insets.top}
+                curveHeight={CURVE_HEIGHT}
+            />
+
             <DrawerContentScrollView
                 {...rest}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
                 <View style={styles.sectionHeaderRow}>
-                    <Text style={styles.sectionTitle}>
-                        {t('drawer.menu', { defaultValue: 'मेनू' })}
-                    </Text>
+                    <Text style={styles.sectionTitle}>{menuTitle}</Text>
                     <View style={styles.sectionLine} />
                 </View>
 
                 {DRAWER_MENU_OPTIONS.map((item, idx) => {
                     const isActive = activeRouteName === item.routeName;
-                    const showDivider = idx < DRAWER_MENU_OPTIONS.length - 1 && !isActive;
+                    const showDivider =
+                        idx < DRAWER_MENU_OPTIONS.length - 1 && !isActive;
 
                     return (
-                        <React.Fragment key={item.key}>
-                            <TouchableOpacity
-                                style={[styles.navItem, isActive && styles.navItemActive]}
-                                onPress={() => handleSelectRoute(item.routeName)}
-                                activeOpacity={0.78}
-                            >
-                                <View style={styles.navIcon}>
-                                    <DrawerMenuIcon name={item.key} color={palette.purple} />
-                                </View>
-                                <Text
-                                    style={[styles.navLabel, isActive && styles.navLabelActive]}
-                                    numberOfLines={1}
-                                >
-                                    {t(item.labelKey, {
-                                        defaultValue: item.fallbackLabel,
-                                    })}
-                                </Text>
-                                {isActive && <View style={styles.activeRightBar} />}
-                            </TouchableOpacity>
-                            {showDivider && <View style={styles.itemDivider} />}
-                        </React.Fragment>
+                        <DrawerNavRow
+                            key={item.key}
+                            item={item}
+                            isActive={isActive}
+                            showDivider={showDivider}
+                            iconColor={isActive ? activeIconColor : defaultIconColor}
+                            label={String(
+                                t(item.labelKey, {
+                                    lng: activeLang,
+                                    defaultValue: item.fallbackLabel,
+                                }),
+                            )}
+                            styles={styles}
+                            onSelect={handleSelectRoute}
+                        />
                     );
                 })}
             </DrawerContentScrollView>
-        ),
-        [
-            rest,
-            styles.scrollContent,
-            styles.sectionHeaderRow,
-            styles.sectionTitle,
-            styles.sectionLine,
-            styles.navItem,
-            styles.navItemActive,
-            styles.navIcon,
-            styles.navLabel,
-            styles.navLabelActive,
-            styles.activeRightBar,
-            styles.itemDivider,
-            t,
-            activeRouteName,
-            handleSelectRoute,
-            palette.purple,
-        ],
-    );
 
-    return (
-        <SafeAreaView style={styles.safeArea} edges={['left', 'bottom']}>
-            <DrawerHeaderBanner
-                palette={palette}
-                topInset={insets.top}
-                curveHeight={curveHeight}
-            />
-            {renderDrawerContent()}
             <DrawerFooter palette={palette} />
         </SafeAreaView>
     );
 });
 
+CustomDrawerContent.displayName = 'CustomDrawerContent';
+
 const DrawerStack: React.FC = () => {
-    const isDark = useColorScheme() === 'dark';
-    const theme: ThemeType = isDark ? 'dark' : 'light';
-    const palette = Colors[theme] ?? Colors.light;
+    const colorScheme = useColorScheme();
+    const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
+
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
+    );
+
     const styles = useDrawerStyles(palette);
 
     const screenOptions = useMemo(
@@ -150,7 +216,7 @@ const DrawerStack: React.FC = () => {
             drawerStyle: styles.drawerStyle,
             overlayColor: palette.blackOpacity60,
         }),
-        [styles, palette.blackOpacity60],
+        [styles.sceneStyle, styles.drawerStyle, palette.blackOpacity60],
     );
 
     const renderDrawerContentComponent = useCallback(
@@ -162,16 +228,11 @@ const DrawerStack: React.FC = () => {
 
     return (
         <Drawer.Navigator
-            key={theme}
             initialRouteName="Home"
             drawerContent={renderDrawerContentComponent}
             screenOptions={screenOptions}
         >
-            <Drawer.Screen
-                name="Home"
-                component={BottomStack}
-                options={{ headerShown: false }}
-            />
+            <Drawer.Screen name="Home" component={BottomStack} />
             <Drawer.Screen name="YourProgress" component={YourProgress} />
             <Drawer.Screen name="DivyaBhaktiYatra" component={DivyaBhaktiYatra} />
             <Drawer.Screen name="Settings" component={Settings} />
@@ -180,4 +241,4 @@ const DrawerStack: React.FC = () => {
     );
 };
 
-export default DrawerStack;
+export default memo(DrawerStack);

@@ -7,19 +7,20 @@ import {
   DrawerIconKey,
   DrawerMenuOption,
   DrawerParamList,
+  FontPair,
   GoalStrings,
   MilestoneConfig,
   NavConfig,
   PersistedJapState,
   PolicyStrings,
-  QuickActionConfig,
   ScreenStrings,
   Slide,
   StoredRudrakshaState,
-  SupportedLang,
   TabMenuItem,
 } from '@/navigation/types';
 import { Aartiyaan, BhaktiDiary, Home, Mantra, Settings } from '@/screens';
+import { SupportedLanguage } from '@/screens/main/YourProgress/styles';
+import FontFamily from '@/styles/fontFamily';
 import { SoundVibrationPrefs } from '@/utils/soundVibrationPrefs';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
@@ -218,43 +219,6 @@ export const TAB_ICON_PATHS: Record<BottomTabIconKey, string[]> = {
   ],
 };
 
-export const TAB_ITEMS: ReadonlyArray<TabMenuItem> = [
-  {
-    name: 'HomeTab',
-    icon: 'home',
-    labelKey: 'tabs.home',
-    fallbackLabel: 'होम',
-    component: Home,
-  },
-  {
-    name: 'MantrasTab',
-    icon: 'mantras',
-    labelKey: 'tabs.mantras',
-    fallbackLabel: 'मंत्र',
-    component: Mantra,
-  },
-  {
-    name: 'AartisTab',
-    icon: 'aartis',
-    labelKey: 'tabs.aartis',
-    fallbackLabel: 'आरतियाँ',
-    component: Aartiyaan,
-  },
-  {
-    name: 'DiaryTab',
-    icon: 'diary',
-    labelKey: 'tabs.diary',
-    fallbackLabel: 'भक्ति डायरी',
-    component: BhaktiDiary,
-  },
-  {
-    name: 'SettingsTab',
-    icon: 'settings',
-    labelKey: 'tabs.settings',
-    fallbackLabel: 'सेटिंग्स',
-    component: Settings,
-  },
-];
 
 export const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -1971,26 +1935,26 @@ export const LOCALIZED_GOAL: Record<SupportedLang, GoalStrings> = {
 export const LOCALIZED_ABOUT: Record<SupportedLang, AboutStrings> = {
   hi: {
     headerTitle: 'ऐप के बारे में',
-    appName: 'Radha Bhakt',
-    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    appName: 'Radha Naam Jap Counter',
+    taglineVersion: 'Radha Naam Jap Counter • v1.0.0',
     description:
       'दैनिक नाम जप, माला साधना, मंत्र, आरती और भक्ति डायरी के लिए समर्पित ऐप।',
     shareButton: 'ऐप साझा करें',
-    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+    shareTitle: 'Radha Naam Jap Counter',
   },
   en: {
     headerTitle: 'About App',
-    appName: 'Radha Bhakt',
-    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    appName: 'Radha Naam Jap Counter',
+    taglineVersion: 'Radha Naam Jap Counter • v1.0.0',
     description:
       'A dedicated app for daily naam jap, mala sadhana, mantras, aartis, and bhakti diary.',
     shareButton: 'Share App',
-    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+    shareTitle: 'Radha Naam Jap Counter',
   },
   mr: {
     headerTitle: 'ॲपबद्दल माहिती',
-    appName: 'Radha Bhakt',
-    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    appName: 'Radha Naam Jap Counter',
+    taglineVersion: 'Radha Naam Jap Counter • v1.0.0',
     description:
       'दैनंदिन नाम जप, माळ साधना, मंत्र, आरती आणि भक्ती डायरीसाठी समर्पित ॲप.',
     shareButton: 'ॲप शेअर करा',
@@ -1998,30 +1962,30 @@ export const LOCALIZED_ABOUT: Record<SupportedLang, AboutStrings> = {
   },
   bn: {
     headerTitle: 'অ্যাপ সম্পর্কে',
-    appName: 'Radha Bhakt',
-    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    appName: 'Radha Naam Jap Counter',
+    taglineVersion: 'Radha Naam Jap Counter • v1.0.0',
     description:
       'দৈনিক নাম জপ, মালা সাধনা, মন্ত্র, আরতি এবং ভক্তি ডায়েরির জন্য নিবেদিত অ্যাপ।',
     shareButton: 'অ্যাপ শেয়ার করুন',
-    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+    shareTitle: 'Radha Naam Jap Counter',
   },
   gu: {
     headerTitle: 'એપ વિશે',
-    appName: 'Radha Bhakt',
-    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    appName: 'Radha Naam Jap Counter',
+    taglineVersion: 'Radha Naam Jap Counter • v1.0.0',
     description:
       'દૈનિક નામ જપ, માળા સાધના, મંત્ર, આરતી અને ભક્તિ ડાયરી માટે સમર્પિત એપ.',
     shareButton: 'એપ શેર કરો',
-    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+    shareTitle: 'Radha Naam Jap Counter',
   },
   ta: {
     headerTitle: 'செயலியைப் பற்றி',
-    appName: 'Radha Bhakt',
-    taglineVersion: 'Radha Naam Jap: Digital Mala • v1.0.0',
+    appName: 'Radha Naam Jap Counter',
+    taglineVersion: 'Radha Naam Jap Counter • v1.0.0',
     description:
       'தினசரி நாம ஜெபம், மாலை சாதனை, மந்திரங்கள், ஆரத்திகள் மற்றும் பக்தி நாட்குறிப்புக்கான பிரத்யேக செயலி.',
     shareButton: 'செயலியைப் பகிரவும்',
-    shareTitle: 'Radha Bhakt — Radha Naam Jap: Digital Mala',
+    shareTitle: 'Radha Naam Jap Counter',
   },
 };
 
@@ -2064,3 +2028,92 @@ export const MILESTONES: MilestoneConfig[] = [
     subtitleKey: 'bhaktiYatra.milestones.mahayogiSub',
   },
 ];
+
+export const ICONS = {
+  logo: require('@/assets/icons/logo.png'),
+};
+export const SUPPORTED_LANGUAGES = new Set([
+  'hi',
+  'en',
+  'bn',
+  'gu',
+  'mr',
+  'ta',
+] as const);
+
+export type SupportedLang = 'hi' | 'en' | 'bn' | 'gu' | 'mr' | 'ta';
+
+export const normalizeLanguage = (lang?: string | null): SupportedLang => {
+  const base = (lang || 'hi').split('-')[0].trim().toLowerCase();
+  return SUPPORTED_LANGUAGES.has(base as SupportedLang)
+    ? (base as SupportedLang)
+    : 'hi';
+};
+
+export const SPLASH_MIN_DURATION = 2000;
+
+export const LANGUAGE_STORAGE_KEY = 'APP_LANGUAGE';
+export const ONBOARDING_KEY = 'ONBOARDING_COMPLETED';
+
+
+export const FONT_MAP: Record<SupportedLang, FontPair> = {
+  hi: {
+    regular: FontFamily.NotoSansDevanagariRegular,
+    bold: FontFamily.NotoSansDevanagariBold,
+  },
+  mr: {
+    regular: FontFamily.NotoSansDevanagariRegular,
+    bold: FontFamily.NotoSansDevanagariBold,
+  },
+  ta: {
+    regular: FontFamily.NotoSansTamilRegular,
+    bold: FontFamily.NotoSansTamilBold,
+  },
+  gu: {
+    regular: FontFamily.NotoSansGujaratiRegular,
+    bold: FontFamily.NotoSansGujaratiBold,
+  },
+  bn: {
+    regular: FontFamily.NotoSansBengaliRegular,
+    bold: FontFamily.NotoSansBengaliBold,
+  },
+  en: {
+    regular: FontFamily.InterRegular,
+    bold: FontFamily.InterBold,
+  },
+};
+
+export const PROGRESS_LOCALE_MAP: Record<SupportedLanguage, string> = {
+  hi: 'hi-IN',
+  en: 'en-IN',
+  bn: 'bn-IN',
+  mr: 'mr-IN',
+  gu: 'gu-IN',
+  ta: 'ta-IN',
+};
+
+export const PROGRESS_WEEK_KEYS = [
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+  'sun',
+] as const;
+
+export const PROGRESS_CALENDAR_KEYS = [
+  'sun',
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+] as const;
+
+export const PROGRESS_TABS = [
+  'daily',
+  'weekly',
+  'monthly',
+] as const;

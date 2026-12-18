@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,12 @@ import useYourProgressStyles, {
   SupportedLanguage,
 } from './styles';
 import { BarItem, HistoryMap, TabType } from '@/navigation/types';
+import {
+  PROGRESS_CALENDAR_KEYS,
+  PROGRESS_LOCALE_MAP,
+  PROGRESS_TABS,
+  PROGRESS_WEEK_KEYS,
+} from '@/constants/data';
 import {
   BEADS_PER_MALA,
   loadSyncedProgress,
@@ -23,19 +29,24 @@ import {
   ProgressMonthCalendar,
   ProgressStatGrid,
 } from '@/components/ProgressWidgets/ProgressWidgets';
+import { ProgressStatItem } from '@/components/ProgressStatGrid/ProgressStatGridProps';
 
-const LOCALE_MAP: Record<SupportedLanguage, string> = {
-  hi: 'hi-IN',
-  en: 'en-IN',
-  bn: 'bn-IN',
-  mr: 'mr-IN',
-  gu: 'gu-IN',
-  ta: 'ta-IN',
-};
-
-export default function YourProgressScreen({ navigation }: { navigation?: any }) {
+const YourProgressScreen = ({ navigation }: { navigation?: any }) => {
   const { t, i18n } = useTranslation();
-  const currentLang = normalizeLanguage(i18n.language);
+
+  const [currentLang, setCurrentLang] = useState<SupportedLanguage>(() =>
+    normalizeLanguage(i18n.resolvedLanguage || i18n.language),
+  );
+
+  useEffect(() => {
+    const syncLang = (lng?: string) => {
+      const next = normalizeLanguage(lng || i18n.resolvedLanguage || i18n.language);
+      setCurrentLang(prev => (prev === next ? prev : next));
+    };
+    i18n.on('languageChanged', syncLang);
+    return () => i18n.off('languageChanged', syncLang);
+  }, [i18n]);
+
   const styles = useYourProgressStyles(currentLang);
   const { regular: svgRegular, semiBold: svgSemiBold } = useMemo(
     () => resolveFont(currentLang),
@@ -43,16 +54,8 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
   );
 
   const tr = useCallback(
-    (key: string, params?: Record<string, string | number>): string => {
-      const raw = params
-        ? String(t(key, { lng: currentLang, ...params }))
-        : String(t(key, { lng: currentLang }));
-      if (!params) return raw;
-      return Object.entries(params).reduce(
-        (acc, [k, v]) => acc.replace(new RegExp(`\\{\\{${k}\\}\\}`, 'g'), String(v)),
-        raw,
-      );
-    },
+    (key: string, params?: Record<string, string | number>) =>
+      String(t(key, { lng: currentLang, ...params })),
     [t, currentLang],
   );
 
@@ -67,11 +70,15 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
       setHistoryMap(res.historyMap);
       setDailyGoal(res.dailyGoal);
     } catch (err) {
-      console.warn('Error loading progress data:', err);
+      if (__DEV__) console.warn('Error loading progress data:', err);
     }
   }, []);
 
-  useFocusEffect(useCallback(() => { void syncData(); }, [syncData]));
+  useFocusEffect(
+    useCallback(() => {
+      void syncData();
+    }, [syncData]),
+  );
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', s => {
@@ -80,26 +87,43 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
     return () => sub.remove();
   }, [syncData]);
 
-  const shiftDate = (dir: -1 | 1) => {
-    setSelectedDate(prev => {
-      const next = new Date(prev);
-      if (activeTab === 'daily') next.setDate(next.getDate() + dir);
-      else if (activeTab === 'weekly') next.setDate(next.getDate() + dir * 7);
-      else next.setMonth(next.getMonth() + dir);
-      return next;
-    });
-  };
+  const shiftDate = useCallback(
+    (dir: -1 | 1) => {
+      setSelectedDate(prev => {
+        const next = new Date(prev);
+        if (activeTab === 'daily') next.setDate(next.getDate() + dir);
+        else if (activeTab === 'weekly') next.setDate(next.getDate() + dir * 7);
+        else next.setMonth(next.getMonth() + dir);
+        return next;
+      });
+    },
+    [activeTab],
+  );
 
-  const headerDateText = useMemo(() => {
-    const opts: Intl.DateTimeFormatOptions =
-      activeTab === 'monthly'
-        ? { month: 'long', year: 'numeric' }
-        : { day: 'numeric', month: 'long', year: 'numeric' };
-    return selectedDate.toLocaleDateString(LOCALE_MAP[currentLang], opts);
-  }, [activeTab, selectedDate, currentLang]);
+  const handleBackPress = useCallback(() => {
+    if (navigation?.canGoBack?.()) navigation.goBack();
+    else navigation?.navigate?.('Home');
+  }, [navigation]);
+
+  const handleSelectDay = useCallback((day: number) => {
+    setSelectedDate(prev => new Date(prev.getFullYear(), prev.getMonth(), day));
+  }, []);
+
+  const headerDateText = useMemo(
+    () =>
+      selectedDate.toLocaleDateString(
+        PROGRESS_LOCALE_MAP[currentLang] ?? 'hi-IN',
+        activeTab === 'monthly'
+          ? { month: 'long', year: 'numeric' }
+          : { day: 'numeric', month: 'long', year: 'numeric' },
+      ),
+    [activeTab, selectedDate, currentLang],
+  );
+
+  const selectedDateKey = useMemo(() => toDateKey(selectedDate), [selectedDate]);
 
   const dailyStats = useMemo(() => {
-    const rec = historyMap[toDateKey(selectedDate)];
+    const rec = historyMap[selectedDateKey];
     const slots = normalizeSlots(rec?.slots);
     const total = Math.max(parsePositiveInt(rec?.count), sumSlots(slots));
     const bars: BarItem[] = [
@@ -109,7 +133,7 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
       { label: tr('progress.slots.night'), value: slots.night },
     ];
     return { total, malas: Math.floor(total / BEADS_PER_MALA), bars };
-  }, [historyMap, selectedDate, tr]);
+  }, [historyMap, selectedDateKey, tr]);
 
   const overallStats = useMemo(() => {
     let streak = 0;
@@ -131,16 +155,14 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
     monday.setDate(selectedDate.getDate() + (dow === 0 ? -6 : 1 - dow));
 
     let bestBar: BarItem | null = null;
-    const bars: BarItem[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(
-      (k, idx) => {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + idx);
-        const value = parsePositiveInt(historyMap[toDateKey(d)]?.count);
-        const item = { label: tr(`progress.weekdaysShort.${k}`), value };
-        if (!bestBar || value > bestBar.value) bestBar = item;
-        return item;
-      },
-    );
+    const bars: BarItem[] = PROGRESS_WEEK_KEYS.map((k, idx) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + idx);
+      const value = parsePositiveInt(historyMap[toDateKey(d)]?.count);
+      const item = { label: tr(`progress.weekdaysShort.${k}`), value };
+      if (!bestBar || value > bestBar.value) bestBar = item;
+      return item;
+    });
 
     const total = bars.reduce((s, b) => s + b.value, 0);
     const analysisText =
@@ -162,12 +184,15 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const cells: (number | null)[] = Array(firstDay).fill(null);
     const activeDaysSet = new Set<number>();
+    const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
     let total = 0;
     let activeDays = 0;
 
     for (let day = 1; day <= daysInMonth; day++) {
       cells.push(day);
-      const count = parsePositiveInt(historyMap[toDateKey(new Date(y, m, day))]?.count);
+      const count = parsePositiveInt(
+        historyMap[`${monthPrefix}${String(day).padStart(2, '0')}`]?.count,
+      );
       if (count > 0) {
         total += count;
         activeDays += 1;
@@ -186,30 +211,47 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
   }, [historyMap, selectedDate]);
 
   const weekdayHeaders = useMemo(
-    () => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map(k => tr(`progress.calendarDays.${k}`)),
+    () => PROGRESS_CALENDAR_KEYS.map(k => tr(`progress.calendarDays.${k}`)),
     [tr],
   );
+
+  const tabs = useMemo(
+    () => PROGRESS_TABS.map(key => ({ key, label: tr(`progress.${key}`) })),
+    [tr],
+  );
+
+  const dailyStatItems: ProgressStatItem[] = [
+    { icon: 'malas', value: dailyStats.malas.toLocaleString(), label: tr('progress.totalMalas') },
+    { icon: 'goal', value: dailyGoal.toLocaleString(), label: tr('progress.goal') },
+    { icon: 'streak', value: overallStats.streak, label: tr('progress.streakDays') },
+    { icon: 'bestDay', value: overallStats.bestDay.toLocaleString(), label: tr('progress.bestDay') },
+  ];
+
+  const monthlyStatItems: ProgressStatItem[] = [
+    { icon: 'totalJap', value: monthlyStats.total.toLocaleString(), label: tr('progress.totalJap') },
+    { icon: 'dailyAvg', value: monthlyStats.avg.toLocaleString(), label: tr('progress.dailyAvg') },
+    { icon: 'totalDays', value: monthlyStats.daysInMonth, label: tr('progress.totalDays') },
+    { icon: 'activeDays', value: monthlyStats.activeDays, label: tr('progress.activeDays') },
+  ];
+
+  const summary =
+    activeTab === 'daily'
+      ? { total: dailyStats.total, bars: dailyStats.bars }
+      : { total: weeklyStats.total, bars: weeklyStats.bars };
 
   return (
     <View style={styles.container}>
       <AppHeader
-        key={currentLang}
         variant="back"
         title={tr('progress.title')}
         gradientKey="settings"
         language={currentLang}
-        onBackPress={() => navigation?.goBack?.()}
+        onBackPress={handleBackPress}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.tabContainer}>
-          {(
-            [
-              { key: 'daily', label: tr('progress.daily') },
-              { key: 'weekly', label: tr('progress.weekly') },
-              { key: 'monthly', label: tr('progress.monthly') },
-            ] as { key: TabType; label: string }[]
-          ).map(tab => (
+          {tabs.map(tab => (
             <TouchableOpacity
               key={tab.key}
               style={[styles.tabPill, activeTab === tab.key && styles.tabPillActive]}
@@ -235,73 +277,45 @@ export default function YourProgressScreen({ navigation }: { navigation?: any })
           </TouchableOpacity>
         </View>
 
-        {activeTab === 'daily' && (
-          <View>
+        {activeTab !== 'monthly' ? (
+          <>
             <View style={styles.mainCard}>
-              <Text style={styles.totalCount}>{dailyStats.total.toLocaleString()}</Text>
+              <Text style={styles.totalCount}>{summary.total.toLocaleString()}</Text>
               <Text style={styles.totalSub}>{tr('progress.totalJap')}</Text>
               <ProgressBarChart
-                data={dailyStats.bars}
+                data={summary.bars}
                 styles={styles}
                 svgRegular={svgRegular}
                 svgSemiBold={svgSemiBold}
               />
             </View>
-            <ProgressStatGrid
-              styles={styles}
-              items={[
-                { icon: 'malas', value: dailyStats.malas.toLocaleString(), label: tr('progress.totalMalas') },
-                { icon: 'goal', value: dailyGoal.toLocaleString(), label: tr('progress.goal') },
-                { icon: 'streak', value: overallStats.streak, label: tr('progress.streakDays') },
-                { icon: 'bestDay', value: overallStats.bestDay.toLocaleString(), label: tr('progress.bestDay') },
-              ]}
-            />
-          </View>
-        )}
-
-        {activeTab === 'weekly' && (
-          <View>
-            <View style={styles.mainCard}>
-              <Text style={styles.totalCount}>{weeklyStats.total.toLocaleString()}</Text>
-              <Text style={styles.totalSub}>{tr('progress.totalJap')}</Text>
-              <ProgressBarChart
-                data={weeklyStats.bars}
-                styles={styles}
-                svgRegular={svgRegular}
-                svgSemiBold={svgSemiBold}
-              />
-            </View>
-            <View style={styles.analysisCard}>
-              <Text style={styles.analysisTitle}>{tr('progress.weeklyAnalysis')}</Text>
-              <Text style={styles.analysisBody}>{weeklyStats.analysisText}</Text>
-            </View>
-          </View>
-        )}
-
-        {activeTab === 'monthly' && (
-          <View>
+            {activeTab === 'daily' ? (
+              <ProgressStatGrid styles={styles} items={dailyStatItems} />
+            ) : (
+              <View style={styles.analysisCard}>
+                <Text style={styles.analysisTitle}>{tr('progress.weeklyAnalysis')}</Text>
+                <Text style={styles.analysisBody}>{weeklyStats.analysisText}</Text>
+              </View>
+            )}
+          </>
+        ) : (
+          <>
             <ProgressMonthCalendar
               weekdayHeaders={weekdayHeaders}
               cells={monthlyStats.cells}
               activeDaysSet={monthlyStats.activeDaysSet}
               selectedDay={selectedDate.getDate()}
-              onSelectDay={(day: any) =>
-                setSelectedDate(prev => new Date(prev.getFullYear(), prev.getMonth(), day))
-              }
+              onSelectDay={handleSelectDay}
               styles={styles}
             />
-            <ProgressStatGrid
-              styles={styles}
-              items={[
-                { icon: 'totalJap', value: monthlyStats.total.toLocaleString(), label: tr('progress.totalJap') },
-                { icon: 'dailyAvg', value: monthlyStats.avg.toLocaleString(), label: tr('progress.dailyAvg') },
-                { icon: 'totalDays', value: monthlyStats.daysInMonth, label: tr('progress.totalDays') },
-                { icon: 'activeDays', value: monthlyStats.activeDays, label: tr('progress.activeDays') },
-              ]}
-            />
-          </View>
+            <ProgressStatGrid styles={styles} items={monthlyStatItems} />
+          </>
         )}
       </ScrollView>
     </View>
   );
-}
+};
+
+YourProgressScreen.displayName = 'YourProgressScreen';
+
+export default memo(YourProgressScreen);

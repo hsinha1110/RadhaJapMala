@@ -10,12 +10,9 @@ import {
     View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-
 import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
-import { AppColors } from '@/styles/colors';
-
+import { DiaryEntryModalProps } from '@/components/DiaryEntryModal/DiaryEntryModalProps';
 export type SupportedLanguage = 'hi' | 'en' | 'bn' | 'mr' | 'gu' | 'ta';
-
 export const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
     'hi',
     'en',
@@ -33,29 +30,6 @@ export const normalizeLanguage = (lang?: string): SupportedLanguage => {
     return 'hi';
 };
 
-interface DiaryEntryModalStyles {
-    modalBackdrop: any;
-    modalCard: any;
-    modalTitle: any;
-    bodyText: any;
-    inputBox: any;
-    modalActions: any;
-    cancelBtn: any;
-    cancelText: any;
-    saveBtnWrap: any;
-}
-
-interface DiaryEntryModalProps {
-    visible: boolean;
-    noteInput: string;
-    isSaving: boolean;
-    palette: AppColors;
-    styles: DiaryEntryModalStyles;
-    language?: string;
-    onChangeNote: (text: string) => void;
-    onClose: () => void;
-    onSave: () => void;
-}
 
 const DiaryEntryModal: React.FC<DiaryEntryModalProps> = ({
     visible,

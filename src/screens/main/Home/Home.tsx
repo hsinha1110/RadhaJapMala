@@ -10,12 +10,13 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
-import { HomeScreenProps, QuickActionRoute } from '@/navigation/types';
+import { HomeScreenProps, HomeStyles, ProgressWithStreak, QuickActionRoute, QuickActionTileProps } from '@/navigation/types';
 import { ThemeType } from '@/styles/colors';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import HomeQuickActionIcons from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
 import SadhanaSummaryCard from '@/components/SadhanaSummaryCard/SadhanaSummaryCard';
 import SankalpCard from '@/components/SankalpCard/SankalpCard';
+import ExitDialog from '@/components/ExitDialog/ExitDialog';
 import {
   BOTTOM_TAB_ROUTES,
   LOCALE_MAP,
@@ -29,131 +30,36 @@ import {
   subscribeMalaProgress,
 } from '@/utils/malaStorage';
 import useHomeStyles from './styles';
-import ExitDialog from '@/components/ExitDialog/ExitDialog';
 
-type LocalizedMap = {
-  hi: string;
-  en: string;
-  mr: string;
-  gu: string;
-  bn: string;
-  ta: string;
-};
 
-const QUICK_ACTION_TRANSLATIONS: Record<string, LocalizedMap> = {
-  japcounter: {
-    hi: 'जप काउंटर',
-    en: 'Jap Counter',
-    mr: 'जप काउंटर',
-    gu: 'જપ કાઉન્ટર',
-    bn: 'জপ কাউন্টার',
-    ta: 'ஜப கவுண்டர்',
-  },
-  jap: {
-    hi: 'जप काउंटर',
-    en: 'Jap Counter',
-    mr: 'जप काउंटर',
-    gu: 'જપ કાઉન્ટર',
-    bn: 'জপ কাউন্টার',
-    ta: 'ஜப கவுண்டர்',
-  },
-  malamode: {
-    hi: 'माला मोड',
-    en: 'Mala Mode',
-    mr: 'माळ मोड',
-    gu: 'માળા મોડ',
-    bn: 'মালা মোড',
-    ta: 'மாலை பயன்முறை',
-  },
-  mala: {
-    hi: 'माला मोड',
-    en: 'Mala Mode',
-    mr: 'माळ मोड',
-    gu: 'માળા મોડ',
-    bn: 'মালা মোড',
-    ta: 'மாலை பயன்முறை',
-  },
-  mantras: {
-    hi: 'मंत्र',
-    en: 'Mantras',
-    mr: 'मंत्र',
-    gu: 'મંત્ર',
-    bn: 'মন্ত্র',
-    ta: 'மந்திரங்கள்',
-  },
-  mantra: {
-    hi: 'मंत्र',
-    en: 'Mantras',
-    mr: 'मंत्र',
-    gu: 'મંત્ર',
-    bn: 'মন্ত্র',
-    ta: 'மந்திரங்கள்',
-  },
-  aartis: {
-    hi: 'आरतियाँ',
-    en: 'Aartis',
-    mr: 'आरत्या',
-    gu: 'આરતીઓ',
-    bn: 'আরতি',
-    ta: 'ஆரத்திகள்',
-  },
-  aarti: {
-    hi: 'आरतियाँ',
-    en: 'Aartis',
-    mr: 'आरत्या',
-    gu: 'આરતીઓ',
-    bn: 'আরতি',
-    ta: 'ஆரத்திகள்',
-  },
-  bhaktidiary: {
-    hi: 'भक्ति डायरी',
-    en: 'Bhakti Diary',
-    mr: 'भक्ती डायरी',
-    gu: 'ભક્તિ ડાયરી',
-    bn: 'ভক্তি ডায়েরি',
-    ta: 'பக்தி டைரி',
-  },
-  diary: {
-    hi: 'भक्ति डायरी',
-    en: 'Bhakti Diary',
-    mr: 'भक्ती डायरी',
-    gu: 'ભક્તિ ડાયરી',
-    bn: 'ভক্তি ডায়েরি',
-    ta: 'பக்தி டைரி',
-  },
-  settings: {
-    hi: 'सेटिंग्स',
-    en: 'Settings',
-    mr: 'सेटिंग्ज',
-    gu: 'સેટિંગ્સ',
-    bn: 'সেটিংস',
-    ta: 'அமைப்புகள்',
-  },
-};
+const MANTRA_ROUTES = new Set(['Mantra', 'MantrasTab']);
+const AARTI_ROUTES = new Set(['Aartiyaan', 'Aarti', 'Aartis', 'AartisTab']);
 
-const normalizeActionKey = (value?: string): string =>
-  (value || '')
-    .replace(/^(shortcuts|tabs|home|malaMode|japCounter)\./i, '')
-    .replace(/[^a-zA-Z]/g, '')
-    .toLowerCase();
+const QuickActionTile = memo<QuickActionTileProps>(
+  ({ iconKey, label, routeName, isBottomPair, theme, styles, onPress }) => {
+    const handlePress = useCallback(() => {
+      onPress(routeName);
+    }, [onPress, routeName]);
 
-const pickByLang = (baseLang: string, map: LocalizedMap): string => {
-  switch (baseLang) {
-    case 'en':
-      return map.en;
-    case 'mr':
-      return map.mr;
-    case 'gu':
-      return map.gu;
-    case 'bn':
-      return map.bn;
-    case 'ta':
-      return map.ta;
-    case 'hi':
-    default:
-      return map.hi;
-  }
-};
+    return (
+      <TouchableOpacity
+        style={[
+          styles.quickActionCard,
+          isBottomPair && styles.quickActionCardBottomPair,
+        ]}
+        activeOpacity={0.82}
+        onPress={handlePress}
+      >
+        <View style={styles.quickActionIconBox}>
+          <HomeQuickActionIcons name={iconKey as never} theme={theme} size={34} />
+        </View>
+        <Text style={styles.quickActionLabel} numberOfLines={1}>
+          {label}
+        </Text>
+      </TouchableOpacity>
+    );
+  },
+);
 
 const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const { t, i18n } = useTranslation();
@@ -161,13 +67,56 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
   const [exitVisible, setExitVisible] = useState(false);
   const [currentLang, setCurrentLang] = useState<string>(
-    i18n.resolvedLanguage || i18n.language || 'hi',
+    () => i18n.resolvedLanguage || i18n.language || 'hi',
   );
+  const [progress, setProgress] = useState<MalaProgressData>(
+    DEFAULT_MALA_PROGRESS,
+  );
+
+  // Sync language changes from i18n
+  useEffect(() => {
+    const syncLang = (lng?: string) => {
+      const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
+      setCurrentLang(prev => (prev === next ? prev : next));
+    };
+
+    i18n.on('languageChanged', syncLang);
+    return () => {
+      i18n.off('languageChanged', syncLang);
+    };
+  }, [i18n]);
+
+  // Live progress subscription
+  useEffect(() => {
+    return subscribeMalaProgress(next => {
+      setProgress(prev =>
+        prev.updatedAt === next.updatedAt &&
+          prev.count === next.count &&
+          prev.completedRounds === next.completedRounds &&
+          prev.targetCount === next.targetCount
+          ? prev
+          : next,
+      );
+    });
+  }, []);
+
+  // Hardware back handler + focus refresh
   useFocusEffect(
     useCallback(() => {
+      let isActive = true;
+      void loadMalaProgress().then(stored => {
+        if (isActive && stored.updatedAt > 0) {
+          setProgress(prev =>
+            prev.updatedAt === stored.updatedAt && prev.count === stored.count
+              ? prev
+              : stored,
+          );
+        }
+      });
+
       const onBackPress = () => {
         setExitVisible(true);
-        return true; // Default app exit rokein aur dialog dikhayein
+        return true;
       };
 
       const subscription = BackHandler.addEventListener(
@@ -176,6 +125,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       );
 
       return () => {
+        isActive = false;
         subscription.remove();
       };
     }, []),
@@ -189,83 +139,35 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     setExitVisible(false);
     BackHandler.exitApp();
   }, []);
-  useEffect(() => {
-    const syncLang = (lng?: string) => {
-      setCurrentLang(lng || i18n.resolvedLanguage || i18n.language || 'hi');
-    };
 
-    syncLang();
-    i18n.on('languageChanged', syncLang);
-
-    return () => {
-      i18n.off('languageChanged', syncLang);
-    };
-  }, [i18n]);
-
-  const language = currentLang;
   const baseLang = useMemo(
-    () => (language || 'hi').split('-')[0].toLowerCase(),
-    [language],
+    () => (currentLang || 'hi').split('-')[0].toLowerCase(),
+    [currentLang],
   );
-  const styles = useHomeStyles(language, theme);
-
-  const getText = useCallback(
-    (key: string, map: LocalizedMap): string => {
-      const fallback = pickByLang(baseLang, map);
-      const translated = t(key, {
-        lng: language,
-        defaultValue: fallback,
-      });
-
-      if (!translated || translated === key) {
-        return fallback;
-      }
-
-      if (
-        baseLang !== 'hi' &&
-        map.hi &&
-        translated === map.hi &&
-        fallback !== map.hi
-      ) {
-        return fallback;
-      }
-
-      return translated;
-    },
-    [t, language, baseLang],
-  );
-
-  const [progress, setProgress] = useState<MalaProgressData>(
-    DEFAULT_MALA_PROGRESS,
-  );
-
-  const syncProgress = useCallback(async () => {
-    const stored = await loadMalaProgress();
-    if (stored.updatedAt > 0) {
-      setProgress(stored);
-    }
-  }, []);
-
-  useEffect(() => {
-    syncProgress();
-    const unsubscribe = subscribeMalaProgress(next => {
-      setProgress(next);
-    });
-    return unsubscribe;
-  }, [syncProgress]);
-
-  useFocusEffect(
-    useCallback(() => {
-      syncProgress();
-    }, [syncProgress]),
-  );
+  const styles = useHomeStyles(currentLang, theme);
 
   const currentJapCount = progress.count;
   const targetJapCount = progress.targetCount > 0 ? progress.targetCount : 108;
   const completedMalas = progress.completedRounds;
   const streakDays =
-    (progress as MalaProgressData & { streakDays?: number }).streakDays ??
+    (progress as ProgressWithStreak).streakDays ??
     (progress.totalMalas > 0 || progress.count > 0 ? 1 : 0);
+
+  // All strings pulled directly from JSON translation file
+  const labels = useMemo(
+    () => ({
+      headerTitle: t('home.headerTitle', { lng: currentLang }),
+      headerSubtitle: t('home.headerSubtitle', { lng: currentLang }),
+      sankalpLabel: t('home.todaySankalp', { lng: currentLang }),
+      sankalpTarget: t('home.sankalpTarget', {
+        lng: currentLang,
+        count: targetJapCount,
+      }),
+      sankalpMantraTitle: t('home.radhaNaamJap', { lng: currentLang }),
+      sadhanaTitle: t('home.sadhanaTitle', { lng: currentLang }),
+    }),
+    [t, currentLang, targetJapCount],
+  );
 
   const todayDateAndDay = useMemo(() => {
     const locale = LOCALE_MAP[baseLang] || 'en-IN';
@@ -277,123 +179,33 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     });
   }, [baseLang]);
 
-  const sankalpLabelText = getText('home.todaySankalp', {
-    hi: 'आज का संकल्प',
-    en: "Today's Sankalp",
-    mr: 'आजचा संकल्प',
-    gu: 'આજનો સંકલ્પ',
-    bn: 'আজকের সংকল্প',
-    ta: 'இன்றைய சங்கல்பம்',
-  });
-
-  const timesUnitText = getText('home.timesUnit', {
-    hi: 'बार',
-    en: 'Times',
-    mr: 'वेळा',
-    gu: 'વાર',
-    bn: 'বার',
-    ta: 'முறை',
-  });
-
-  const sankalpTargetLabel = `${targetJapCount} ${timesUnitText}`;
-
-  const sankalpMantraTitle = getText('home.radhaNaamJap', {
-    hi: 'राधा नाम जप',
-    en: 'Radha Naam Jap',
-    mr: 'राधा नाम जप',
-    gu: 'રાધા નામ જપ',
-    bn: 'রাধা নাম জপ',
-    ta: 'ராதா நாம ஜெபம்',
-  });
-
-  const headerTitleText = getText('home.headerTitle', {
-    hi: 'राधे राधे',
-    en: 'Radha Naam Jap',
-    mr: 'राधे राधे',
-    gu: 'રાધે રાધે',
-    bn: 'রাধে রাধে',
-    ta: 'ராதே ராதே',
-  });
-
-  const headerSubtitleText = getText('home.headerSubtitle', {
-    hi: 'राधा नाम जप काउंटर',
-    en: 'Radha Naam Jap Counter',
-    mr: 'राधा नाम जप काउंटर',
-    gu: 'રાધા નામ જપ કાઉન્ટર',
-    bn: 'রাধা নাম জপ কাউন্টার',
-    ta: 'ராதா நாம ஜெப கவுண்டர்',
-  });
-
-  const sadhanaTitleText = getText('home.sadhanaTitle', {
-    hi: 'आज की साधना झलक',
-    en: "Today's Sadhana Glimpse",
-    mr: 'आजची साधना झलक',
-    gu: 'આજની સાધના ઝલક',
-    bn: 'আজকের সাধনা ঝলক',
-    ta: 'இன்றைய சாதனை சுருக்கம்',
-  });
-
-  const localizedActions = useMemo(() => {
-    return QUICK_ACTIONS.map(item => {
-      const actionItem = item as typeof item & {
-        fallbackKey?: string;
-        defaultEnLabel?: string;
-        defaultMrLabel?: string;
-        defaultGuLabel?: string;
-        defaultBnLabel?: string;
-        defaultTaLabel?: string;
-      };
-
-      const candidateKeys = [
-        normalizeActionKey(item.labelKey),
-        normalizeActionKey(actionItem.fallbackKey),
-        normalizeActionKey(String(item.id)),
-        normalizeActionKey(String(item.routeName)),
-        normalizeActionKey(String(item.iconKey)),
-      ];
-
-      const matchedKey = candidateKeys.find(k => Boolean(QUICK_ACTION_TRANSLATIONS[k]));
-      const mapped = matchedKey ? QUICK_ACTION_TRANSLATIONS[matchedKey] : undefined;
-
-      const localizedMap: LocalizedMap = mapped ?? {
-        hi: item.defaultLabel,
-        en: actionItem.defaultEnLabel ?? item.defaultLabel,
-        mr: actionItem.defaultMrLabel ?? item.defaultLabel,
-        gu: actionItem.defaultGuLabel ?? item.defaultLabel,
-        bn: actionItem.defaultBnLabel ?? item.defaultLabel,
-        ta: actionItem.defaultTaLabel ?? item.defaultLabel,
-      };
-
-      const label = pickByLang(baseLang, localizedMap);
-
-      return {
-        ...item,
-        resolvedLabel: label,
-      };
-    });
-  }, [baseLang]);
+  const localizedActions = useMemo(
+    () =>
+      QUICK_ACTIONS.map(item => ({
+        id: item.id,
+        iconKey: item.iconKey,
+        routeName: item.routeName,
+        resolvedLabel: t(item.labelKey, {
+          lng: currentLang,
+          defaultValue: item.defaultLabel,
+        }),
+      })),
+    [t, currentLang],
+  );
 
   const navigateToRoute = useCallback(
     (rawRouteName: QuickActionRoute | string) => {
       const targetRoute = ROUTE_ALIAS_MAP[rawRouteName] ?? rawRouteName;
       const drawerNav = navigation as {
-        navigate: (
-          routeName: string,
-          params?: { screen: string },
-        ) => void;
+        navigate: (routeName: string, params?: { screen: string }) => void;
       };
 
-      if (targetRoute === 'Mantra' || targetRoute === 'MantrasTab') {
+      if (MANTRA_ROUTES.has(targetRoute)) {
         drawerNav.navigate('Home', { screen: 'MantrasTab' });
         return;
       }
 
-      if (
-        targetRoute === 'Aartiyaan' ||
-        targetRoute === 'Aarti' ||
-        targetRoute === 'Aartis' ||
-        targetRoute === 'AartisTab'
-      ) {
+      if (AARTI_ROUTES.has(targetRoute)) {
         drawerNav.navigate('Home', { screen: 'AartisTab' });
         return;
       }
@@ -404,11 +216,6 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         BOTTOM_TAB_ROUTES.has(targetRoute)
       ) {
         drawerNav.navigate('Home', { screen: targetRoute });
-        return;
-      }
-
-      if (targetRoute === 'Settings' || targetRoute === 'Home') {
-        drawerNav.navigate(targetRoute);
         return;
       }
 
@@ -429,27 +236,20 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     navigation.openDrawer();
   }, [navigation]);
 
-
-  const handleQuickActionPress = useCallback(
-    (routeName: QuickActionRoute) => {
-      navigateToRoute(routeName);
-    },
-    [navigateToRoute],
-  );
-
   return (
     <View style={styles.container}>
       <AppHeader
-        title={headerTitleText}
-        subtitle={headerSubtitleText}
+        title={labels.headerTitle}
+        subtitle={labels.headerSubtitle}
         variant="home"
         gradientKey="home"
         showMenuIcon
         onMenuPress={handleOpenDrawer}
         streakCount={streakDays}
-        showStreakBadge={true}
+        showStreakBadge
         onStreakPress={handleOpenStreak}
       />
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -462,9 +262,9 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         </Text>
 
         <SankalpCard
-          label={sankalpLabelText}
-          targetText={sankalpTargetLabel}
-          mantraTitle={sankalpMantraTitle}
+          label={labels.sankalpLabel}
+          targetText={labels.sankalpTarget}
+          mantraTitle={labels.sankalpMantraTitle}
           currentCount={currentJapCount}
           targetCount={targetJapCount}
           theme={theme}
@@ -472,7 +272,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         />
 
         <SadhanaSummaryCard
-          title={sadhanaTitleText}
+          title={labels.sadhanaTitle}
           todayJapCount={currentJapCount}
           completedMalas={completedMalas}
           streakDays={streakDays}
@@ -480,39 +280,26 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         />
 
         <View style={styles.quickActionsGrid}>
-          {localizedActions.map((item, index) => {
-            const isBottomPair = index >= 3;
-
-            return (
-              <TouchableOpacity
-                key={`${item.id}-${baseLang}`}
-                style={[
-                  styles.quickActionCard,
-                  isBottomPair && styles.quickActionCardBottomPair,
-                ]}
-                activeOpacity={0.82}
-                onPress={() => handleQuickActionPress(item.routeName)}
-              >
-                <View style={styles.quickActionIconBox}>
-                  <HomeQuickActionIcons
-                    name={item.iconKey}
-                    theme={theme}
-                    size={34}
-                  />
-                </View>
-                <Text style={styles.quickActionLabel} numberOfLines={1}>
-                  {item.resolvedLabel}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {localizedActions.map((item, index) => (
+            <QuickActionTile
+              key={item.id}
+              iconKey={item.iconKey}
+              label={item.resolvedLabel}
+              routeName={item.routeName}
+              isBottomPair={index >= 3}
+              theme={theme}
+              styles={styles}
+              onPress={navigateToRoute}
+            />
+          ))}
         </View>
-        <ExitDialog
-          visible={exitVisible}
-          onCancel={handleCancelExit}
-          onConfirmExit={handleConfirmExit}
-        />
       </ScrollView>
+
+      <ExitDialog
+        visible={exitVisible}
+        onCancel={handleCancelExit}
+        onConfirmExit={handleConfirmExit}
+      />
     </View>
   );
 };

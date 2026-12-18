@@ -42,7 +42,6 @@ const SettingsScreen: React.FC<
     navigation,
     theme: controlledTheme,
     onChangeLanguage,
-    onPressSound,
     onPressVibration,
     onPressGoal,
     onPressBackup,
@@ -104,21 +103,6 @@ const SettingsScreen: React.FC<
             },
             [navigation],
         );
-
-        const handleSoundPress = useCallback(() => {
-            if (onPressSound) {
-                onPressSound();
-                return;
-            }
-            navigateOrAlert(
-                'SoundVibrationSettings',
-                t('settings.sound', { lng: language, defaultValue: 'ध्वनि' }),
-                t('settings.soundInfo', {
-                    lng: language,
-                    defaultValue: 'जप ध्वनि और TTS सेटिंग्स जल्द उपलब्ध होंगी।',
-                }),
-            );
-        }, [language, navigateOrAlert, onPressSound, t]);
 
         const handleVibrationPress = useCallback(() => {
             if (onPressVibration) {
@@ -228,7 +212,7 @@ const SettingsScreen: React.FC<
             const shareTitle = String(
                 t('about.shareTitle', {
                     lng: language,
-                    defaultValue: 'Radha Bhakti — Radha Naam Jap: Digital Mala',
+                    defaultValue: 'Radha Naam Jap Counter',
                 }),
             );
             const shareMessage = String(
@@ -272,11 +256,6 @@ const SettingsScreen: React.FC<
                     title: t('settings.language', { lng: language, defaultValue: 'भाषा' }),
                     value: currentLangLabel,
                     onPress: () => setIsLangModalVisible(true),
-                },
-                {
-                    key: 'sound',
-                    title: t('settings.sound', { lng: language, defaultValue: 'ध्वनि' }),
-                    onPress: handleSoundPress,
                 },
                 {
                     key: 'vibration',
@@ -334,7 +313,6 @@ const SettingsScreen: React.FC<
                 handleGoalPress,
                 handlePrivacyPress,
                 handleShareApp,
-                handleSoundPress,
                 handleVibrationPress,
                 language,
                 t,

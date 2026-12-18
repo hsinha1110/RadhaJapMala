@@ -296,10 +296,10 @@
   },
   "about": {
     "headerTitle": "অ্যাপ সম্পর্কে",
-    "appName": "Radha Bhakti",
-    "taglineVersion": "Radha Naam Jap: Digital Mala • v1.0.0",
+    "appName": "Radha Naam Jap Counter",
+    "taglineVersion": "Radha Naam Jap Counter • v1.0.0",
     "description": "দৈনিক নাম জপ, মালা সাধনা, মন্ত্র, আরতি এবং ভক্তি ডায়েরির জন্য নিবেদিত অ্যাপ।",
     "shareButton": "অ্যাপ শেয়ার করুন",
-    "shareTitle": "Radha Bhakti — Radha Naam Jap: Digital Mala"
+    "shareTitle": "Radha Naam Jap Counter"
   }
 }

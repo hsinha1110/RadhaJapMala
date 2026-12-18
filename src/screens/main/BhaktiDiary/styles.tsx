@@ -4,71 +4,25 @@ import { StyleSheet } from 'react-native';
 import { AppColors, Colors } from '@/styles/colors';
 import { moderateScale, scale, verticalScale } from '@/styles/scaling';
 import FontFamily from '@/styles/fontFamily';
+import { FONT_MAP } from '@/navigation/types';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+const INDIC_LANGUAGES = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
 
-const resolveRegularFont = (baseLang: string): string => {
-  switch (baseLang) {
-    case 'hi':
-    case 'mr':
-      return FontFamily.NotoSansDevanagariRegular || FontFamily.InterRegular || 'System';
-    case 'ta':
-      return FontFamily.NotoSansTamilRegular || FontFamily.InterRegular || 'System';
-    case 'gu':
-      return FontFamily.NotoSansGujaratiRegular || FontFamily.InterRegular || 'System';
-    case 'bn':
-      return FontFamily.NotoSansBengaliRegular || FontFamily.InterRegular || 'System';
-    case 'en':
-    default:
-      return FontFamily.InterRegular || 'System';
-  }
-};
 
-const resolveMediumFont = (baseLang: string): string => {
-  switch (baseLang) {
-    case 'hi':
-    case 'mr':
-      return FontFamily.NotoSansDevanagariMedium || FontFamily.InterMedium || 'System';
-    case 'ta':
-      return FontFamily.NotoSansTamilMedium || FontFamily.InterMedium || 'System';
-    case 'gu':
-      return FontFamily.NotoSansGujaratiMedium || FontFamily.InterMedium || 'System';
-    case 'bn':
-      return FontFamily.NotoSansBengaliMedium || FontFamily.InterMedium || 'System';
-    case 'en':
-    default:
-      return FontFamily.InterMedium || 'System';
-  }
-};
-
-const resolveSemiBoldFont = (baseLang: string): string => {
-  switch (baseLang) {
-    case 'hi':
-    case 'mr':
-      return FontFamily.NotoSansDevanagariSemiBold || FontFamily.InterSemiBold || 'System';
-    case 'ta':
-      return FontFamily.NotoSansTamilSemiBold || FontFamily.InterSemiBold || 'System';
-    case 'gu':
-      return FontFamily.NotoSansGujaratiSemiBold || FontFamily.InterSemiBold || 'System';
-    case 'bn':
-      return FontFamily.NotoSansBengaliSemiBold || FontFamily.InterSemiBold || 'System';
-    case 'en':
-    default:
-      return FontFamily.InterSemiBold || 'System';
-  }
-};
 
 export const useBhaktiDiaryStyles = (
   language: string,
   palette: AppColors = Colors.light,
 ) => {
-  return useMemo(() => {
-    const baseLang = (language || 'hi').split('-')[0].toLowerCase();
-    const isIndic = INDIC_LANGUAGES.includes(baseLang);
+  const baseLang = (language || 'hi').split('-')[0].toLowerCase();
+  const isIndic = INDIC_LANGUAGES.has(baseLang);
 
-    const regularFont = resolveRegularFont(baseLang);
-    const mediumFont = resolveMediumFont(baseLang);
-    const semiBoldFont = resolveSemiBoldFont(baseLang);
+  return useMemo(() => {
+    const {
+      regular: regularFont,
+      medium: mediumFont,
+      semiBold: semiBoldFont,
+    } = FONT_MAP[baseLang] ?? FONT_MAP.en;
 
     return StyleSheet.create({
       container: {
@@ -250,7 +204,7 @@ export const useBhaktiDiaryStyles = (
         flex: 1,
       },
     });
-  }, [language, palette]);
+  }, [palette, baseLang, isIndic]);
 };
 
 export default useBhaktiDiaryStyles;

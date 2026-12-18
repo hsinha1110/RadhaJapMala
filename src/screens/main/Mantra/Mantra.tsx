@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     FlatList,
     Text,
@@ -6,7 +6,7 @@ import {
     View,
     useColorScheme,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
@@ -21,201 +21,247 @@ import {
     getSavedMantras,
     setActiveMantra,
 } from '@/utils/mantraStorage';
+import { MantraRowProps, normalizeLang } from '@/navigation/types';
 
-type LangCode = 'hi' | 'en' | 'mr' | 'gu' | 'bn' | 'ta';
+const MantraRow = memo<MantraRowProps>(
+    ({
+        item,
+        isActive,
+        isDisabled,
+        language,
+        fallbackBadgeColor,
+        activeLabel,
+        selectLabel,
+        styles,
+        onSelect,
+    }) => {
+        const displayName = useMemo(
+            () => getLocalizedMantraName(item, language),
+            [item, language],
+        );
+        const displaySub = useMemo(
+            () => (item.fullLine ? getLocalizedMantraFullLine(item, language) : ''),
+            [item, language],
+        );
 
-type LocalizedStrings = {
-    headerTitle: string;
-    listTitle: string;
-    activeLabel: string;
-    selectLabel: string;
-};
+        const handlePress = useCallback(() => {
+            onSelect(item);
+        }, [onSelect, item]);
 
-const MANTRA_SCREEN_STRINGS: Record<LangCode, LocalizedStrings> = {
-    hi: {
-        headerTitle: 'मंत्र चुनें',
-        listTitle: 'माला जप के लिए मंत्र चुनें',
-        activeLabel: 'सक्रिय ✓',
-        selectLabel: 'चुनें',
-    },
-    en: {
-        headerTitle: 'Select Mantra',
-        listTitle: 'Select Deity / Mantra for Mala',
-        activeLabel: 'Active ✓',
-        selectLabel: 'Select',
-    },
-    mr: {
-        headerTitle: 'मंत्र निवडा',
-        listTitle: 'माळ जपासाठी मंत्र निवडा',
-        activeLabel: 'सक्रिय ✓',
-        selectLabel: 'निवडा',
-    },
-    gu: {
-        headerTitle: 'મંત્ર પસંદ કરો',
-        listTitle: 'માળા જપ માટે મંત્ર પસંદ કરો',
-        activeLabel: 'સક્રિય ✓',
-        selectLabel: 'પસંદ કરો',
-    },
-    bn: {
-        headerTitle: 'মন্ত্র বেছে নিন',
-        listTitle: 'মালা জপের জন্য মন্ত্র বেছে নিন',
-        activeLabel: 'সক্রিয় ✓',
-        selectLabel: 'বাছুন',
-    },
-    ta: {
-        headerTitle: 'மந்திரத்தைத் தேர்ந்தெடுக்கவும்',
-        listTitle: 'மாலா ஜெபத்திற்கான மந்திரத்தைத் தேர்ந்தெடுக்கவும்',
-        activeLabel: 'செயலில் ✓',
-        selectLabel: 'தேர்ந்தெடு',
-    },
-};
+        return (
+            <TouchableOpacity
+                style={[styles.mantraCard, isActive && styles.mantraCardActive]}
+                activeOpacity={0.8}
+                disabled={isDisabled}
+                onPress={handlePress}
+            >
+                <View style={styles.mantraLeft}>
+                    <View
+                        style={[
+                            styles.badgeCircle,
+                            {
+                                backgroundColor:
+                                    item.themeColor || fallbackBadgeColor,
+                            },
+                        ]}
+                    >
+                        <Text style={styles.badgeOm}>ॐ</Text>
+                    </View>
+                    <View style={styles.mantraTextWrap}>
+                        <Text style={styles.mantraName}>{displayName}</Text>
+                        {!!displaySub && (
+                            <Text style={styles.mantraSub} numberOfLines={1}>
+                                {displaySub}
+                            </Text>
+                        )}
+                    </View>
+                </View>
 
-const resolveLangCode = (lng?: string): LangCode => {
-    const base = (lng || 'hi').split('-')[0].toLowerCase();
-    if (
-        base === 'hi' ||
-        base === 'en' ||
-        base === 'mr' ||
-        base === 'gu' ||
-        base === 'bn' ||
-        base === 'ta'
-    ) {
-        return base;
-    }
-    return 'hi';
-};
+                <Text style={styles.selectPill}>
+                    {isActive ? activeLabel : selectLabel}
+                </Text>
+            </TouchableOpacity>
+        );
+    },
+);
+
+MantraRow.displayName = 'MantraRow';
+
+const keyExtractor = (item: MantraItem) => item.id;
 
 const Mantra: React.FC = () => {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigation = useNavigation();
     const colorScheme = useColorScheme();
     const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
+
     const palette: AppColors = useMemo(
         () => Colors[theme] ?? Colors.light,
         [theme],
     );
 
-    const [currentLang, setCurrentLang] = useState<string>(
-        i18n.resolvedLanguage || i18n.language || 'hi',
+    const [currentLang, setCurrentLang] = useState<string>(() =>
+        normalizeLang(i18n.resolvedLanguage || i18n.language),
     );
 
     useEffect(() => {
         const syncLang = (lng?: string) => {
-            setCurrentLang(lng || i18n.resolvedLanguage || i18n.language || 'hi');
+            const next = normalizeLang(
+                lng || i18n.resolvedLanguage || i18n.language,
+            );
+            setCurrentLang(prev => (prev === next ? prev : next));
         };
 
-        syncLang();
         i18n.on('languageChanged', syncLang);
-
         return () => {
             i18n.off('languageChanged', syncLang);
         };
     }, [i18n]);
 
-    const langCode = useMemo(() => resolveLangCode(currentLang), [currentLang]);
     const styles = useMantraStyles(currentLang, theme);
 
     const [mantras, setMantras] = useState<MantraItem[]>(DEFAULT_MANTRAS);
     const [activeId, setActiveId] = useState<string>('radhe-radhe');
+    const [isSelecting, setIsSelecting] = useState(false);
+
+    const isMountedRef = useRef(true);
+    const selectingRef = useRef(false);
 
     useEffect(() => {
-        let isMounted = true;
-        (async () => {
-            const list = await getSavedMantras();
-            const active = await getActiveMantra();
-            if (!isMounted) return;
-            setMantras(list);
-            if (active?.id) {
-                setActiveId(active.id);
-            }
-        })();
+        isMountedRef.current = true;
         return () => {
-            isMounted = false;
+            isMountedRef.current = false;
         };
     }, []);
 
-    const screenStrings = useMemo(
-        () => MANTRA_SCREEN_STRINGS[langCode] ?? MANTRA_SCREEN_STRINGS.hi,
-        [langCode],
-    );
+    const loadMantrasState = useCallback(async () => {
+        try {
+            const [list, active] = await Promise.all([
+                getSavedMantras(),
+                getActiveMantra(),
+            ]);
+            if (!isMountedRef.current) return;
+            if (Array.isArray(list) && list.length > 0) {
+                setMantras(list);
+            }
+            if (active?.id) {
+                setActiveId(active.id);
+            }
+        } catch {
+            // Fallback to DEFAULT_MANTRAS on storage read failure
+        }
+    }, []);
 
-    const navigateToMalaMode = useCallback(() => {
-        (navigation as { navigate: (name: string) => void }).navigate('MalaMode');
-    }, [navigation]);
+    useFocusEffect(
+        useCallback(() => {
+            void loadMantrasState();
+        }, [loadMantrasState]),
+    );
+    const screenStrings = useMemo(
+        () => ({
+            headerTitle: String(
+                t('mantras.headerTitle', {
+                    lng: currentLang,
+                    defaultValue: currentLang === 'hi' ? 'मंत्र' : 'Mantras',
+                }),
+            ),
+            listTitle: String(
+                t('mantras.listTitle', {
+                    lng: currentLang,
+                    defaultValue:
+                        currentLang === 'hi' ? 'मंत्र चुनें' : 'Select a Mantra',
+                }),
+            ),
+            activeLabel: String(
+                t('mantras.active', {
+                    lng: currentLang,
+                    defaultValue: currentLang === 'hi' ? 'सक्रिय' : 'Active',
+                }),
+            ),
+            selectLabel: String(
+                t('mantras.select', {
+                    lng: currentLang,
+                    defaultValue: currentLang === 'hi' ? 'चुनें' : 'Select',
+                }),
+            ),
+        }),
+        [t, currentLang],
+    );
 
     const handleSelectMantra = useCallback(
         async (item: MantraItem) => {
-            const localizedName = getLocalizedMantraName(item, currentLang);
-            const localizedFullLine = getLocalizedMantraFullLine(item, currentLang);
-            await setActiveMantra({
-                ...item,
-                name: localizedName,
-                fullLine: localizedFullLine,
-            });
-            setActiveId(item.id);
-            navigateToMalaMode();
+            if (selectingRef.current) return;
+            selectingRef.current = true;
+            setIsSelecting(true);
+
+            try {
+                const localizedName = getLocalizedMantraName(item, currentLang);
+                const localizedFullLine = getLocalizedMantraFullLine(
+                    item,
+                    currentLang,
+                );
+
+                await setActiveMantra({
+                    ...item,
+                    name: localizedName,
+                    fullLine: localizedFullLine,
+                });
+
+                if (isMountedRef.current) {
+                    setActiveId(item.id);
+                }
+
+                (navigation as { navigate: (name: string) => void }).navigate(
+                    'MalaMode',
+                );
+            } finally {
+                selectingRef.current = false;
+                if (isMountedRef.current) {
+                    setIsSelecting(false);
+                }
+            }
         },
-        [currentLang, navigateToMalaMode],
+        [currentLang, navigation],
     );
 
     const handleBackPress = useCallback(() => {
         if (navigation.canGoBack()) {
             navigation.goBack();
         } else {
-            (navigation as { navigate: (name: string) => void }).navigate('HomeTab');
+            (navigation as { navigate: (name: string) => void }).navigate(
+                'HomeTab',
+            );
         }
     }, [navigation]);
 
+    const listHeader = useMemo(
+        () => <Text style={styles.listTitle}>{screenStrings.listTitle}</Text>,
+        [styles.listTitle, screenStrings.listTitle],
+    );
+
     const renderMantraItem = useCallback(
-        ({ item }: { item: MantraItem }) => {
-            const isActive = item.id === activeId;
-            const displayName = getLocalizedMantraName(item, currentLang);
-            const displaySub = item.fullLine
-                ? getLocalizedMantraFullLine(item, currentLang)
-                : '';
-
-            return (
-                <TouchableOpacity
-                    style={[
-                        styles.mantraCard,
-                        isActive && styles.mantraCardActive,
-                    ]}
-                    activeOpacity={0.8}
-                    onPress={() => handleSelectMantra(item)}
-                >
-                    <View style={styles.mantraLeft}>
-                        <View
-                            style={[
-                                styles.badgeCircle,
-                                { backgroundColor: item.themeColor || palette.secondary },
-                            ]}
-                        >
-                            <Text style={styles.badgeOm}>ॐ</Text>
-                        </View>
-                        <View style={styles.mantraTextWrap}>
-                            <Text style={styles.mantraName}>{displayName}</Text>
-                            {!!displaySub && (
-                                <Text style={styles.mantraSub} numberOfLines={1}>
-                                    {displaySub}
-                                </Text>
-                            )}
-                        </View>
-                    </View>
-
-                    <Text style={styles.selectPill}>
-                        {isActive ? screenStrings.activeLabel : screenStrings.selectLabel}
-                    </Text>
-                </TouchableOpacity>
-            );
-        },
+        ({ item }: { item: MantraItem }) => (
+            <MantraRow
+                item={item}
+                isActive={item.id === activeId}
+                isDisabled={isSelecting}
+                language={currentLang}
+                fallbackBadgeColor={palette.secondary}
+                activeLabel={screenStrings.activeLabel}
+                selectLabel={screenStrings.selectLabel}
+                styles={styles}
+                onSelect={handleSelectMantra}
+            />
+        ),
         [
             activeId,
+            isSelecting,
             currentLang,
-            styles,
             palette.secondary,
             screenStrings.activeLabel,
             screenStrings.selectLabel,
             handleSelectMantra,
+            styles,
         ],
     );
 
@@ -232,12 +278,14 @@ const Mantra: React.FC = () => {
 
             <FlatList
                 data={mantras}
-                keyExtractor={item => item.id}
+                keyExtractor={keyExtractor}
                 contentContainerStyle={styles.listContent}
-                ListHeaderComponent={
-                    <Text style={styles.listTitle}>{screenStrings.listTitle}</Text>
-                }
+                ListHeaderComponent={listHeader}
                 renderItem={renderMantraItem}
+                initialNumToRender={8}
+                maxToRenderPerBatch={8}
+                windowSize={5}
+                showsVerticalScrollIndicator={false}
             />
         </View>
     );

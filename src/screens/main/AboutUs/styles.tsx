@@ -1,83 +1,62 @@
-
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AppColors } from '@/styles/colors';
 import FontFamily from '@/styles/fontFamily';
+import { moderateScale, scale, verticalScale } from '@/styles/scaling';
 
-import {
-  moderateScale,
-  scale,
-  verticalScale,
-} from '@/styles/scaling';
+const INDIC_LANGS = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
 
-const resolveFont = (language: string) => {
-  const baseLang = (language || 'hi').toLowerCase().split('-')[0];
+interface FontPair {
+  regular: string;
+  semiBold: string;
+}
 
-  switch (baseLang) {
-    case 'hi':
-    case 'mr':
-      return {
-        regular: FontFamily.NotoSansDevanagariRegular,
-        semiBold: FontFamily.NotoSansDevanagariSemiBold,
-        isIndic: true,
-      };
-
-    case 'gu':
-      return {
-        regular: FontFamily.NotoSansGujaratiRegular,
-        semiBold: FontFamily.NotoSansGujaratiSemiBold,
-        isIndic: true,
-      };
-
-    case 'ta':
-      return {
-        regular: FontFamily.NotoSansTamilRegular,
-        semiBold: FontFamily.NotoSansTamilSemiBold,
-        isIndic: true,
-      };
-
-    case 'bn':
-      return {
-        regular: FontFamily.NotoSansBengaliRegular,
-        semiBold: FontFamily.NotoSansBengaliSemiBold,
-        isIndic: true,
-      };
-
-    case 'en':
-    default:
-      return {
-        regular: FontFamily.InterRegular,
-        semiBold: FontFamily.InterSemiBold,
-        isIndic: false,
-      };
-  }
+const FONT_MAP: Record<string, FontPair> = {
+  hi: {
+    regular: FontFamily.NotoSansDevanagariRegular,
+    semiBold: FontFamily.NotoSansDevanagariSemiBold,
+  },
+  mr: {
+    regular: FontFamily.NotoSansDevanagariRegular,
+    semiBold: FontFamily.NotoSansDevanagariSemiBold,
+  },
+  gu: {
+    regular: FontFamily.NotoSansGujaratiRegular,
+    semiBold: FontFamily.NotoSansGujaratiSemiBold,
+  },
+  ta: {
+    regular: FontFamily.NotoSansTamilRegular,
+    semiBold: FontFamily.NotoSansTamilSemiBold,
+  },
+  bn: {
+    regular: FontFamily.NotoSansBengaliRegular,
+    semiBold: FontFamily.NotoSansBengaliSemiBold,
+  },
+  en: {
+    regular: FontFamily.InterRegular,
+    semiBold: FontFamily.InterSemiBold,
+  },
 };
 
-export const useAboutUsStyles = (
-  palette: AppColors,
-  language: string,
-) => {
+export const useAboutUsStyles = (palette: AppColors, language: string) => {
+  const baseLang = (language || 'hi').toLowerCase().split(/[-_]/)[0];
+  const isIndic = INDIC_LANGS.has(baseLang);
+
   return useMemo(() => {
-    const {
-      regular,
-      semiBold,
-      isIndic,
-    } = resolveFont(language);
+    const { regular, semiBold } = FONT_MAP[baseLang] ?? FONT_MAP.en;
 
     return StyleSheet.create({
       container: {
         flex: 1,
         backgroundColor: palette.white,
       },
-
       content: {
         flex: 1,
         paddingHorizontal: scale(16),
         paddingTop: verticalScale(16),
         paddingBottom: verticalScale(24),
       },
-
       card: {
         backgroundColor: palette.surface,
         borderRadius: moderateScale(20),
@@ -88,7 +67,6 @@ export const useAboutUsStyles = (
         alignItems: 'center',
         gap: verticalScale(8),
       },
-
       logo: {
         width: moderateScale(100),
         height: moderateScale(100),
@@ -98,23 +76,22 @@ export const useAboutUsStyles = (
         overflow: 'hidden',
         marginBottom: verticalScale(4),
       },
-
       title: {
         fontFamily: FontFamily.InterBold,
         fontSize: moderateScale(24),
         lineHeight: moderateScale(32),
         color: palette.secondary,
         textAlign: 'center',
+        includeFontPadding: false,
       },
-
       subtitle: {
         fontFamily: semiBold,
         fontSize: moderateScale(isIndic ? 13.5 : 13),
         lineHeight: moderateScale(isIndic ? 21 : 19),
         color: palette.primary,
         textAlign: 'center',
+        includeFontPadding: false,
       },
-
       description: {
         fontFamily: regular,
         fontSize: moderateScale(isIndic ? 14 : 13.5),
@@ -122,8 +99,8 @@ export const useAboutUsStyles = (
         color: palette.textSecondary,
         textAlign: 'center',
         marginVertical: verticalScale(8),
+        includeFontPadding: false,
       },
-
       shareButton: {
         width: '100%',
         marginTop: verticalScale(6),
@@ -133,7 +110,7 @@ export const useAboutUsStyles = (
         overflow: 'hidden',
       },
     });
-  }, [palette, language]);
+  }, [palette, baseLang, isIndic]);
 };
 
 export default useAboutUsStyles;

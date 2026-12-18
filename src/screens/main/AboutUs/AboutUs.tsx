@@ -13,7 +13,7 @@ import PrimaryButton from '@/components/PrimaryButton/PrimaryButton';
 import { Colors, ThemeType } from '@/styles/colors';
 import { SettingsScreenProps } from '@/navigation/types';
 import { useAboutUsStyles } from '@/screens/main/AboutUs/styles';
-import { ICONS } from '../Splash/Splash';
+import { ICONS } from '@/assets/icons/index';
 
 const PLAY_STORE_URL =
     'https://play.google.com/store/apps/details?id=com.radhanaamjap.counter';
@@ -34,20 +34,22 @@ const AboutUs: React.FC<AboutUsProps> = ({
     const activeTheme: ThemeType =
         controlledTheme ?? (systemScheme === 'dark' ? 'dark' : 'light');
 
-    const palette = Colors[activeTheme] ?? Colors.light;
+    const palette = useMemo(
+        () => Colors[activeTheme] ?? Colors.light,
+        [activeTheme],
+    );
 
     const [activeLng, setActiveLng] = useState<string>(
-        i18n.resolvedLanguage || i18n.language || 'hi',
+        () => i18n.resolvedLanguage || i18n.language || 'hi',
     );
 
     useEffect(() => {
         const syncLanguage = (lng?: string) => {
-            setActiveLng(lng || i18n.resolvedLanguage || i18n.language || 'hi');
+            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            setActiveLng(prev => (prev === next ? prev : next));
         };
 
-        syncLanguage();
         i18n.on('languageChanged', syncLanguage);
-
         return () => {
             i18n.off('languageChanged', syncLanguage);
         };
@@ -60,19 +62,16 @@ const AboutUs: React.FC<AboutUsProps> = ({
 
     const styles = useAboutUsStyles(palette, language);
 
-    const tr = useCallback(
-        (key: string, defaultValue?: string): string =>
+    const strings = useMemo(() => {
+        const tr = (key: string, defaultValue?: string): string =>
             String(
                 t(key, {
                     lng: language,
                     ...(defaultValue !== undefined ? { defaultValue } : {}),
                 }),
-            ),
-        [t, language],
-    );
+            );
 
-    const strings = useMemo(
-        () => ({
+        return {
             headerTitle: tr('settings.aboutUs'),
             appName: tr('about.appName', APP_NAME_FALLBACK),
             taglineVersion: tr('about.taglineVersion'),
@@ -80,9 +79,12 @@ const AboutUs: React.FC<AboutUsProps> = ({
             shareButton: tr('settings.shareApp'),
             shareTitle: tr('about.shareTitle', APP_NAME_FALLBACK),
             shareMessage: tr('settings.shareMessage', APP_NAME_FALLBACK),
-        }),
-        [tr],
-    );
+        };
+    }, [t, language]);
+
+    const handleBackPress = useCallback(() => {
+        navigation?.goBack?.();
+    }, [navigation]);
 
     const handleShare = useCallback(async () => {
         if (onPressShare) {
@@ -90,7 +92,11 @@ const AboutUs: React.FC<AboutUsProps> = ({
             return;
         }
 
-        const bodyText = (strings.shareMessage || strings.appName || APP_NAME_FALLBACK).trim();
+        const bodyText = (
+            strings.shareMessage ||
+            strings.appName ||
+            APP_NAME_FALLBACK
+        ).trim();
         const fullShareMessage = `${bodyText}\n${PLAY_STORE_URL}`;
 
         try {
@@ -107,13 +113,12 @@ const AboutUs: React.FC<AboutUsProps> = ({
     return (
         <View style={styles.container}>
             <AppHeader
-                key={language}
                 variant="back"
                 title={strings.headerTitle}
                 gradientKey="settings"
                 theme={activeTheme}
                 language={language}
-                onBackPress={() => navigation?.goBack?.()}
+                onBackPress={handleBackPress}
             />
 
             <View style={styles.content}>

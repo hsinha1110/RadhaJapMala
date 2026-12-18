@@ -9,7 +9,7 @@ import {
     verticalScale,
 } from '@/styles/scaling';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+const INDIC_LANGUAGES = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
 
 const useAppHeaderStyles = (
     isRTL: boolean,
@@ -20,8 +20,8 @@ const useAppHeaderStyles = (
 ) => {
     return useMemo(() => {
         const palette = (Colors[theme] ?? Colors.light) as AppColors;
-        const baseLang = (language || 'hi').split('-')[0];
-        const isIndic = INDIC_LANGUAGES.includes(baseLang);
+        const baseLang = (language || 'hi').split(/[-_]/)[0].toLowerCase();
+        const isIndic = INDIC_LANGUAGES.has(baseLang);
 
         const getFont = () => {
             switch (baseLang) {
@@ -42,6 +42,9 @@ const useAppHeaderStyles = (
 
         const activeFont = getFont();
         const badgeSize = moderateScale(40);
+        const streakPillBg =
+            (palette as Record<string, string>).whiteOpacity60 ??
+            palette.transparent;
 
         return StyleSheet.create({
             outerWrapper: {
@@ -101,6 +104,7 @@ const useAppHeaderStyles = (
                 lineHeight: moderateScale(isIndic ? 25 : 23),
                 fontWeight: '700',
                 color: palette.headerTitleText,
+                includeFontPadding: false,
             },
 
             centeredTitleText: {
@@ -112,6 +116,7 @@ const useAppHeaderStyles = (
                 fontSize: moderateScale(11.5),
                 lineHeight: moderateScale(15),
                 color: palette.headerSubtitleText,
+                includeFontPadding: false,
             },
 
             iconButton: {
@@ -125,6 +130,7 @@ const useAppHeaderStyles = (
             rightActionsGroup: {
                 flexDirection: isRTL ? 'row-reverse' : 'row',
                 alignItems: 'center',
+                flexShrink: 0,
                 gap: moderateScale(6),
             },
 
@@ -132,7 +138,7 @@ const useAppHeaderStyles = (
                 flexDirection: isRTL ? 'row-reverse' : 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                backgroundColor: palette.transparent,
                 borderWidth: 1,
                 borderColor: palette.headerGoldTrim,
                 borderRadius: moderateScale(16),

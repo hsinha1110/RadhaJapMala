@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import {
     View,
     Text,
@@ -30,6 +37,10 @@ import useAppHeaderStyles from './styles';
 import { ICONS } from '@/assets/icons';
 
 const ONBOARDING_IMAGE = ICONS.onboarding;
+const SUPPORTED_LANGS = new Set(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
+
+const ICON_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
+const STREAK_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
 type StreakProgress = MalaProgressData & {
     streakDays?: number;
@@ -41,6 +52,11 @@ export type AppHeaderComponentProps = ExtendedAppHeaderProps & {
     streakCount?: number;
     showStreakBadge?: boolean;
     onStreakPress?: () => void;
+};
+
+const normalizeLang = (lng?: string): string => {
+    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
+    return SUPPORTED_LANGS.has(base) ? base : 'hi';
 };
 
 const extractStreakFromProgress = (data?: StreakProgress | null): number => {
@@ -77,14 +93,59 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
 
     const activeTheme: ThemeType =
         controlledTheme ?? (colorScheme === 'dark' ? 'dark' : 'light');
-    const palette = (Colors[activeTheme] ?? Colors.light) as AppColors;
+    const palette = useMemo(
+        () => (Colors[activeTheme] ?? Colors.light) as AppColors,
+        [activeTheme],
+    );
+
+    const [activeLang, setActiveLang] = useState<string>(() =>
+        normalizeLang(
+            controlledLanguage || i18n.resolvedLanguage || i18n.language,
+        ),
+    );
+
+    useEffect(() => {
+        if (controlledLanguage) {
+            const next = normalizeLang(controlledLanguage);
+            setActiveLang(prev => (prev === next ? prev : next));
+        }
+    }, [controlledLanguage]);
+
+    useEffect(() => {
+        const handleLangChange = (lng?: string) => {
+            if (controlledLanguage) {
+                return;
+            }
+            const next = normalizeLang(
+                lng || i18n.resolvedLanguage || i18n.language,
+            );
+            setActiveLang(prev => (prev === next ? prev : next));
+        };
+
+        i18n.on('languageChanged', handleLangChange);
+        return () => {
+            i18n.off('languageChanged', handleLangChange);
+        };
+    }, [i18n, controlledLanguage]);
 
     const [liveStreak, setLiveStreak] = useState<number>(0);
+    const isMountedRef = useRef(true);
+    const syncSeqRef = useRef(0);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
 
     const syncLiveStreak = useCallback(async () => {
+        const seq = ++syncSeqRef.current;
         try {
             const stored = (await loadMalaProgress()) as StreakProgress;
-            setLiveStreak(extractStreakFromProgress(stored));
+            if (isMountedRef.current && seq === syncSeqRef.current) {
+                setLiveStreak(extractStreakFromProgress(stored));
+            }
         } catch {
             // Ignore storage read errors in header
         }
@@ -93,7 +154,10 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
     useEffect(() => {
         void syncLiveStreak();
         const unsubscribe = subscribeMalaProgress(next => {
-            setLiveStreak(extractStreakFromProgress(next as StreakProgress));
+            syncSeqRef.current += 1;
+            if (isMountedRef.current) {
+                setLiveStreak(extractStreakFromProgress(next as StreakProgress));
+            }
         });
         return () => {
             unsubscribe?.();
@@ -121,74 +185,47 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
         (showStreakBadge ?? resolvedStreakCount > 0);
     const displaySubtitle = isBackVariant ? undefined : subtitle;
 
-    const selectedLanguage =
-        controlledLanguage || i18n.resolvedLanguage || i18n.language || 'hi';
     const curveHeight = verticalScale(18);
     const contentHeight = insets.top + verticalScale(64);
     const artSuffix = gradientKey ? `_${gradientKey}` : '';
-    const flameColor = palette.warning ?? palette.secondary ?? palette.headerGoldTrim;
+    const gradientId = `appHeaderPurpleGrad${artSuffix}`;
+    const goldGradientId = `appHeaderGoldWaveGrad${artSuffix}`;
+
+    const iconColorsAndSizes = useMemo(
+        () => ({
+            flameColor:
+                palette.warning ?? palette.secondary ?? palette.headerGoldTrim,
+            goldTrim: palette.headerGoldTrim,
+            streakSize: moderateScale(15),
+            navIconSize: moderateScale(24),
+        }),
+        [palette],
+    );
 
     const styles = useAppHeaderStyles(
         false,
         activeTheme,
-        selectedLanguage,
+        activeLang,
         insets.top,
         curveHeight,
     );
 
-    const renderRightAction = () => {
-        const hasSettings = shouldShowSettings && Boolean(onSettingsPress);
+    const streakPillStyle = useMemo(
+        () => [styles.streakPill, { borderColor: iconColorsAndSizes.goldTrim }],
+        [styles.streakPill, iconColorsAndSizes.goldTrim],
+    );
 
-        if (!shouldShowStreak && !hasSettings) {
-            return <View style={styles.actionSpacer} />;
-        }
+    const streakTextStyle = useMemo(
+        () => [styles.streakCountText, { color: iconColorsAndSizes.goldTrim }],
+        [styles.streakCountText, iconColorsAndSizes.goldTrim],
+    );
 
-        return (
-            <View style={[styles.rightActionsGroup, { flexShrink: 0 }]}>
-                {shouldShowStreak && onStreakPress && (
-                    <TouchableOpacity
-                        style={[
-                            styles.streakPill,
-                            {
-                                borderColor: palette.headerGoldTrim,
-                            },
-                        ]}
-                        onPress={onStreakPress}
-                        activeOpacity={0.75}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                        <FireSolidIcon
-                            size={moderateScale(15)}
-                            color={flameColor}
-                        />
-                        <Text
-                            style={[
-                                styles.streakCountText,
-                                { color: palette.headerGoldTrim },
-                            ]}
-                            numberOfLines={1}
-                        >
-                            {resolvedStreakCount}
-                        </Text>
-                    </TouchableOpacity>
-                )}
+    const centeredTitleStyle = useMemo(
+        () => [styles.title, styles.centeredTitleText],
+        [styles.title, styles.centeredTitleText],
+    );
 
-                {hasSettings && onSettingsPress && (
-                    <TouchableOpacity
-                        style={styles.iconButton}
-                        onPress={onSettingsPress}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    >
-                        <Cog6ToothSolidIcon
-                            size={moderateScale(24)}
-                            color={palette.headerGoldTrim}
-                        />
-                    </TouchableOpacity>
-                )}
-            </View>
-        );
-    };
+    const hasSettings = shouldShowSettings && Boolean(onSettingsPress);
 
     return (
         <View style={styles.outerWrapper}>
@@ -199,8 +236,8 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
                 contentHeight={contentHeight}
                 curveHeight={curveHeight}
                 theme={activeTheme}
-                gradientId={`appHeaderPurpleGrad${artSuffix}`}
-                goldGradientId={`appHeaderGoldWaveGrad${artSuffix}`}
+                gradientId={gradientId}
+                goldGradientId={goldGradientId}
             />
 
             <View style={styles.container}>
@@ -210,24 +247,59 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
                             style={styles.iconButton}
                             onPress={onBackPress}
                             activeOpacity={0.7}
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            hitSlop={ICON_HIT_SLOP}
                         >
                             <ChevronLeftIcon
-                                size={moderateScale(24)}
-                                color={palette.headerGoldTrim}
+                                size={iconColorsAndSizes.navIconSize}
+                                color={iconColorsAndSizes.goldTrim}
                             />
                         </TouchableOpacity>
 
                         <View style={styles.centeredTitleBlock}>
-                            <Text
-                                style={[styles.title, styles.centeredTitleText]}
-                                numberOfLines={1}
-                            >
+                            <Text style={centeredTitleStyle} numberOfLines={1}>
                                 {title}
                             </Text>
                         </View>
 
-                        {renderRightAction()}
+                        {!shouldShowStreak && !hasSettings ? (
+                            <View style={styles.actionSpacer} />
+                        ) : (
+                            <View style={styles.rightActionsGroup}>
+                                {shouldShowStreak && onStreakPress && (
+                                    <TouchableOpacity
+                                        style={streakPillStyle}
+                                        onPress={onStreakPress}
+                                        activeOpacity={0.75}
+                                        hitSlop={STREAK_HIT_SLOP}
+                                    >
+                                        <FireSolidIcon
+                                            size={iconColorsAndSizes.streakSize}
+                                            color={iconColorsAndSizes.flameColor}
+                                        />
+                                        <Text
+                                            style={streakTextStyle}
+                                            numberOfLines={1}
+                                        >
+                                            {resolvedStreakCount}
+                                        </Text>
+                                    </TouchableOpacity>
+                                )}
+
+                                {hasSettings && onSettingsPress && (
+                                    <TouchableOpacity
+                                        style={styles.iconButton}
+                                        onPress={onSettingsPress}
+                                        activeOpacity={0.7}
+                                        hitSlop={ICON_HIT_SLOP}
+                                    >
+                                        <Cog6ToothSolidIcon
+                                            size={iconColorsAndSizes.navIconSize}
+                                            color={iconColorsAndSizes.goldTrim}
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        )}
                     </>
                 ) : (
                     <>
@@ -237,11 +309,11 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
                                     style={styles.iconButton}
                                     onPress={onMenuPress}
                                     activeOpacity={0.7}
-                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                    hitSlop={ICON_HIT_SLOP}
                                 >
                                     <Bars3Icon
-                                        size={moderateScale(24)}
-                                        color={palette.headerGoldTrim}
+                                        size={iconColorsAndSizes.navIconSize}
+                                        color={iconColorsAndSizes.goldTrim}
                                     />
                                 </TouchableOpacity>
                             )}
@@ -261,14 +333,55 @@ const AppHeader: React.FC<AppHeaderComponentProps> = ({
                                     {title}
                                 </Text>
                                 {!!displaySubtitle && (
-                                    <Text style={styles.subtitle} numberOfLines={1}>
+                                    <Text
+                                        style={styles.subtitle}
+                                        numberOfLines={1}
+                                    >
                                         {displaySubtitle}
                                     </Text>
                                 )}
                             </View>
                         </View>
 
-                        {renderRightAction()}
+                        {!shouldShowStreak && !hasSettings ? (
+                            <View style={styles.actionSpacer} />
+                        ) : (
+                            <View style={styles.rightActionsGroup}>
+                                {shouldShowStreak && onStreakPress && (
+                                    <TouchableOpacity
+                                        style={streakPillStyle}
+                                        onPress={onStreakPress}
+                                        activeOpacity={0.75}
+                                        hitSlop={STREAK_HIT_SLOP}
+                                    >
+                                        <FireSolidIcon
+                                            size={iconColorsAndSizes.streakSize}
+                                            color={iconColorsAndSizes.flameColor}
+                                        />
+                                        <Text
+                                            style={streakTextStyle}
+                                            numberOfLines={1}
+                                        >
+                                            {resolvedStreakCount}
+                                        </Text>
+                                    </TouchableOpacity>
+                                )}
+
+                                {hasSettings && onSettingsPress && (
+                                    <TouchableOpacity
+                                        style={styles.iconButton}
+                                        onPress={onSettingsPress}
+                                        activeOpacity={0.7}
+                                        hitSlop={ICON_HIT_SLOP}
+                                    >
+                                        <Cog6ToothSolidIcon
+                                            size={iconColorsAndSizes.navIconSize}
+                                            color={iconColorsAndSizes.goldTrim}
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        )}
                     </>
                 )}
             </View>

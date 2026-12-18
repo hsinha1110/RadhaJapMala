@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   Text,
@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-
 import AppHeader from '@/components/AppHeader/AppHeader';
 import AartiLyricsModal, {
   AartiDataItem,
@@ -16,14 +15,17 @@ import AartiLyricsModal, {
   LocalizedAartiText,
 } from '@/components/AartiLyricsModal/AartiLyricsModal';
 import { ThemeType } from '@/styles/colors';
-import useAartisStyles from './styles';
-import { AARTIS_DATA, UI_TEXT } from '@/constants/data';
+import { AARTIS_DATA, SUPPORTED_LANGUAGES } from '@/constants/data';
+import { AartiRowProps } from '@/navigation/types';
+import useAartisStyles from '@/screens/main/Aartiyaan/styles';
 
-const SUPPORTED_LANGS: AartiLangCode[] = ['hi', 'en', 'mr', 'gu', 'bn', 'ta'];
+const SUPPORTED_LANG_SET = new Set<string>(
+  Array.from(SUPPORTED_LANGUAGES as Iterable<string>),
+);
 
 const normalizeLang = (lng?: string): AartiLangCode => {
-  const base = (lng || 'hi').split('-')[0].toLowerCase() as AartiLangCode;
-  return SUPPORTED_LANGS.includes(base) ? base : 'hi';
+  const base = (lng || 'hi').split('-')[0].toLowerCase();
+  return SUPPORTED_LANG_SET.has(base) ? (base as AartiLangCode) : 'hi';
 };
 
 const getLocalizedText = (
@@ -41,10 +43,34 @@ const getLocalizedText = (
   );
 };
 
+const AartiRow = memo<AartiRowProps>(({ item, language, styles, onSelect }) => {
+  const handlePress = useCallback(() => {
+    onSelect(item);
+  }, [onSelect, item]);
 
+  return (
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.8}
+      onPress={handlePress}
+    >
+      <View style={styles.cardTextWrap}>
+        <Text style={styles.cardTitle}>
+          {getLocalizedText(item.title, language)}
+        </Text>
+        <Text style={styles.cardSubtitle}>
+          {getLocalizedText(item.subtitle, language)}
+        </Text>
+      </View>
+      <Text style={styles.cardChevron}>›</Text>
+    </TouchableOpacity>
+  );
+});
+
+const keyExtractor = (item: AartiDataItem) => item.id;
 
 const Aartiyaan: React.FC = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<{
     canGoBack: () => boolean;
     goBack: () => void;
@@ -62,12 +88,10 @@ const Aartiyaan: React.FC = () => {
 
   useEffect(() => {
     const handleLangChange = (lng?: string) => {
-      setCurrentLang(
-        normalizeLang(lng || i18n.resolvedLanguage || i18n.language),
-      );
+      const next = normalizeLang(lng || i18n.resolvedLanguage || i18n.language);
+      setCurrentLang(prev => (prev === next ? prev : next));
     };
 
-    handleLangChange();
     i18n.on('languageChanged', handleLangChange);
     return () => {
       i18n.off('languageChanged', handleLangChange);
@@ -75,6 +99,7 @@ const Aartiyaan: React.FC = () => {
   }, [i18n]);
 
   const styles = useAartisStyles(currentLang, theme);
+  const listData = useMemo(() => [...AARTIS_DATA], []);
 
   const handleBackPress = useCallback(() => {
     if (selectedAarti) {
@@ -98,27 +123,21 @@ const Aartiyaan: React.FC = () => {
 
   const renderItem = useCallback(
     ({ item }: { item: AartiDataItem }) => (
-      <TouchableOpacity
-        style={styles.card}
-        activeOpacity={0.8}
-        onPress={() => handleSelectAarti(item)}
-      >
-        <View style={styles.cardTextWrap}>
-          <Text style={styles.cardTitle}>
-            {getLocalizedText(item.title, currentLang)}
-          </Text>
-          <Text style={styles.cardSubtitle}>
-            {getLocalizedText(item.subtitle, currentLang)}
-          </Text>
-        </View>
-        <Text style={styles.cardChevron}>›</Text>
-      </TouchableOpacity>
+      <AartiRow
+        item={item}
+        language={currentLang}
+        styles={styles}
+        onSelect={handleSelectAarti}
+      />
     ),
     [currentLang, handleSelectAarti, styles],
   );
 
-  const localizedSelectedAarti: AartiDataItem | null = selectedAarti
-    ? {
+  const localizedSelectedAarti = useMemo<AartiDataItem | null>(() => {
+    if (!selectedAarti) {
+      return null;
+    }
+    return {
       ...selectedAarti,
       title: {
         ...selectedAarti.title,
@@ -136,14 +155,17 @@ const Aartiyaan: React.FC = () => {
         ...selectedAarti.lyrics,
         [currentLang]: getLocalizedText(selectedAarti.lyrics, currentLang),
       },
-    }
-    : null;
+    };
+  }, [selectedAarti, currentLang]);
+
+  const headerTitle = t('aartiyaan.headerTitle', { lng: currentLang });
+  const closeLabel = t('common.close', { lng: currentLang });
 
   return (
     <View style={styles.container}>
       <AppHeader
         variant="back"
-        title={UI_TEXT.headerTitle[currentLang]}
+        title={headerTitle}
         onBackPress={handleBackPress}
         gradientKey="japCounter"
         theme={theme}
@@ -151,11 +173,15 @@ const Aartiyaan: React.FC = () => {
       />
 
       <FlatList
-        data={[...AARTIS_DATA]}
-        keyExtractor={item => item.id}
+        data={listData}
+        keyExtractor={keyExtractor}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={5}
+        removeClippedSubviews
       />
 
       <AartiLyricsModal
@@ -163,7 +189,7 @@ const Aartiyaan: React.FC = () => {
         aarti={localizedSelectedAarti}
         language={currentLang}
         theme={theme}
-        closeLabel={UI_TEXT.close[currentLang]}
+        closeLabel={closeLabel}
         onClose={handleCloseLyrics}
       />
     </View>

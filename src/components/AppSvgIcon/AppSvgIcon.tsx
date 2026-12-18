@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Colors } from '@/styles/colors';
@@ -22,6 +22,9 @@ interface IconDefinition {
     paths: ReadonlyArray<string>;
     evenOdd?: boolean;
 }
+
+const SVG_VIEW_BOX = '0 0 24 24';
+const DEFAULT_ICON_COLOR = Colors.light.purple;
 
 const ICON_DEFINITIONS: Record<AppIconName, IconDefinition> = {
     home: {
@@ -104,30 +107,36 @@ export interface AppSvgIconProps {
 
 const AppSvgIcon: React.FC<AppSvgIconProps> = ({
     name,
-    color = Colors.light.purple,
+    color = DEFAULT_ICON_COLOR,
     size = 20,
     style,
 }) => {
-    const scaledSize = scale(size);
+    const scaledSize = useMemo(() => scale(size), [size]);
     const definition = ICON_DEFINITIONS[name] ?? ICON_DEFINITIONS.about;
+
+    const renderedPaths = useMemo(() => {
+        const fillRule = definition.evenOdd ? 'evenodd' : undefined;
+        return definition.paths.map((d, idx) => (
+            <Path
+                key={`${name}-${idx}`}
+                d={d}
+                fill={color}
+                fillRule={fillRule}
+                clipRule={fillRule}
+            />
+        ));
+    }, [definition, name, color]);
 
     return (
         <Svg
             width={scaledSize}
             height={scaledSize}
-            viewBox="0 0 24 24"
+            viewBox={SVG_VIEW_BOX}
             fill="none"
             style={style}
+            accessible={false}
         >
-            {definition.paths.map((d, idx) => (
-                <Path
-                    key={idx}
-                    d={d}
-                    fill={color}
-                    fillRule={definition.evenOdd ? 'evenodd' : undefined}
-                    clipRule={definition.evenOdd ? 'evenodd' : undefined}
-                />
-            ))}
+            {renderedPaths}
         </Svg>
     );
 };

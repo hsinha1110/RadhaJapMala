@@ -1,61 +1,59 @@
 import React, { memo, useMemo } from 'react';
 import Svg, { Circle, Path, G } from 'react-native-svg';
-import { Colors, ThemeType } from '@/styles/colors';
+import { Colors } from '@/styles/colors';
 import { moderateScale } from '@/styles/scaling';
+import { HomeQuickActionIconProps, JapDot } from '@/components/HomeQuickActionIcons/HomeQuickActionIconsProps';
 
-export type QuickActionIconKey =
-    | 'jap'
-    | 'japCounter'
-    | 'mala'
-    | 'malaMode'
-    | 'mantra'
-    | 'aarti'
-    | 'diary'
-    | 'bhaktiDiary';
+const SVG_VIEW_BOX = '0 0 24 24';
+const DEFAULT_SIZE = 40;
+const JAP_DOT_COUNT = 8;
+const JAP_CENTER = 12;
+const JAP_RADIUS = 8;
 
-interface QuickActionIconProps {
-    name: QuickActionIconKey;
-    theme?: ThemeType;
-    color?: string;
-    size?: number;
-}
+const JAP_DOTS: ReadonlyArray<JapDot> = Array.from(
+    { length: JAP_DOT_COUNT },
+    (_, idx) => {
+        const angle = (idx * Math.PI * 2) / JAP_DOT_COUNT - Math.PI / 2;
+        return {
+            x: JAP_CENTER + JAP_RADIUS * Math.cos(angle),
+            y: JAP_CENTER + JAP_RADIUS * Math.sin(angle),
+        };
+    },
+);
 
-const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
+const HomeQuickActionIcons: React.FC<HomeQuickActionIconProps> = ({
     name,
     theme = 'light',
     color,
-    size = 40,
+    size = DEFAULT_SIZE,
 }) => {
-    const palette = Colors[theme] ?? Colors.light;
-    const iconSize = moderateScale(size);
-    const strokeColor = color ?? palette.headerBadgeIcon;
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
+    );
 
-    const japDots = useMemo(() => {
-        const cx = 12;
-        const cy = 12;
-        const r = 8;
-        return Array.from({ length: 8 }, (_, idx) => {
-            const angle = (idx * Math.PI * 2) / 8 - Math.PI / 2;
-            return {
-                x: cx + r * Math.cos(angle),
-                y: cy + r * Math.sin(angle),
-            };
-        });
-    }, []);
+    const iconSize = useMemo(() => moderateScale(size), [size]);
+    const strokeColor = color ?? palette.headerBadgeIcon;
 
     switch (name) {
         case 'jap':
         case 'japCounter':
             return (
-                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                <Svg
+                    width={iconSize}
+                    height={iconSize}
+                    viewBox={SVG_VIEW_BOX}
+                    fill="none"
+                    accessible={false}
+                >
                     <Circle
-                        cx={12}
-                        cy={12}
-                        r={8}
+                        cx={JAP_CENTER}
+                        cy={JAP_CENTER}
+                        r={JAP_RADIUS}
                         stroke={strokeColor}
                         strokeWidth={1.75}
                     />
-                    {japDots.map((b, i) => (
+                    {JAP_DOTS.map((b, i) => (
                         <Circle
                             key={i}
                             cx={b.x}
@@ -70,7 +68,13 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
         case 'mala':
         case 'malaMode':
             return (
-                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                <Svg
+                    width={iconSize}
+                    height={iconSize}
+                    viewBox={SVG_VIEW_BOX}
+                    fill="none"
+                    accessible={false}
+                >
                     <Circle
                         cx="12"
                         cy="12.5"
@@ -99,7 +103,13 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
 
         case 'mantra':
             return (
-                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                <Svg
+                    width={iconSize}
+                    height={iconSize}
+                    viewBox={SVG_VIEW_BOX}
+                    fill="none"
+                    accessible={false}
+                >
                     <Circle
                         cx="12"
                         cy="12"
@@ -121,7 +131,13 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
 
         case 'aarti':
             return (
-                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                <Svg
+                    width={iconSize}
+                    height={iconSize}
+                    viewBox={SVG_VIEW_BOX}
+                    fill="none"
+                    accessible={false}
+                >
                     <Path
                         d="M12 4.5C10.4 6.6 9.8 8.2 10.6 9.8C11.1 10.8 12.5 11.2 13.4 10.4C14.3 9.6 14.1 7.6 12 4.5Z"
                         fill={palette.primary}
@@ -145,7 +161,13 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
         case 'diary':
         case 'bhaktiDiary':
             return (
-                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                <Svg
+                    width={iconSize}
+                    height={iconSize}
+                    viewBox={SVG_VIEW_BOX}
+                    fill="none"
+                    accessible={false}
+                >
                     <G>
                         <Path
                             d="M6.5 4.5H17.5C18.3 4.5 19 5.2 19 6V18C19 18.8 18.3 19.5 17.5 19.5H6.5C5.7 19.5 5 18.8 5 18V6C5 5.2 5.7 4.5 6.5 4.5Z"
@@ -178,5 +200,7 @@ const HomeQuickActionIcons: React.FC<QuickActionIconProps> = ({
             return null;
     }
 };
+
+HomeQuickActionIcons.displayName = 'HomeQuickActionIcons';
 
 export default memo(HomeQuickActionIcons);

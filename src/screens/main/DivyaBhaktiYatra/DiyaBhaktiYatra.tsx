@@ -1,17 +1,27 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import {
     View,
     Text,
     ScrollView,
-    TouchableOpacity,
     useColorScheme,
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { FireIcon as FireSolidIcon, CheckCircleIcon } from 'react-native-heroicons/solid';
-import { LockClosedIcon, PlusCircleIcon } from 'react-native-heroicons/outline';
+import {
+    FireIcon as FireSolidIcon,
+    CheckCircleIcon,
+} from 'react-native-heroicons/solid';
+import { LockClosedIcon } from 'react-native-heroicons/outline';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
+import StreakActionButton from '@/components/StreakActionButton/StreakActionButton';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import {
     DEFAULT_MALA_PROGRESS,
@@ -21,9 +31,20 @@ import {
     subscribeMalaProgress,
 } from '@/utils/malaStorage';
 import createBhaktiYatraStyles from './styles';
-import { MAX_BOOST_GAP_DAYS, MAX_RESTORES_PER_WEEK, MILESTONES, WEEK_DAY_KEYS } from '@/constants/data';
+import {
+    MAX_BOOST_GAP_DAYS,
+    MAX_RESTORES_PER_WEEK,
+    MILESTONES,
+    WEEK_DAY_KEYS,
+} from '@/constants/data';
 import { MilestoneConfig } from '@/navigation/types';
 
+const SUPPORTED_LANGS = new Set(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
+
+const normalizeLang = (lng?: string): string => {
+    const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
+    return SUPPORTED_LANGS.has(base) ? base : 'hi';
+};
 
 const getCurrentWeekKey = (date = new Date()): string => {
     const utcDate = new Date(
@@ -45,35 +66,170 @@ const getTodayKey = (date = new Date()): string => {
     return `${y}-${m}-${d}`;
 };
 
+interface MilestoneRowProps {
+    item: MilestoneConfig;
+    currentStreak: number;
+    daysUnitText: string;
+    repairCtaText: string;
+    isActionDisabled: boolean;
+    unlockedIconColor: string;
+    lockedIconColor: string;
+    whiteIconColor: string;
+    styles: ReturnType<typeof createBhaktiYatraStyles>;
+    translate: (key: string) => string;
+    onAddMilestone: (milestone: MilestoneConfig) => void;
+}
+
+const MilestoneRow = memo<MilestoneRowProps>(
+    ({
+        item,
+        currentStreak,
+        daysUnitText,
+        repairCtaText,
+        isActionDisabled,
+        unlockedIconColor,
+        lockedIconColor,
+        whiteIconColor,
+        styles,
+        translate,
+        onAddMilestone,
+    }) => {
+        const unlocked = currentStreak >= item.daysRequired;
+        const gap = item.daysRequired - currentStreak;
+        const canAdd = !unlocked && gap > 0 && gap <= MAX_BOOST_GAP_DAYS;
+
+        const handlePress = useCallback(() => {
+            onAddMilestone(item);
+        }, [onAddMilestone, item]);
+
+        return (
+            <View
+                style={[
+                    styles.milestoneRow,
+                    unlocked && styles.milestoneRowUnlocked,
+                ]}
+            >
+                <View
+                    style={[
+                        styles.milestoneIconWrap,
+                        unlocked && styles.milestoneIconWrapUnlocked,
+                        unlocked && { backgroundColor: unlockedIconColor },
+                    ]}
+                >
+                    {unlocked ? (
+                        <CheckCircleIcon size={20} color={whiteIconColor} />
+                    ) : (
+                        <LockClosedIcon size={22} color={lockedIconColor} />
+                    )}
+                </View>
+
+                <View style={styles.milestoneInfo}>
+                    <Text style={styles.milestoneTitle}>
+                        {translate(item.titleKey)}
+                    </Text>
+                    <Text style={styles.milestoneSub}>
+                        {translate(item.subtitleKey)}
+                    </Text>
+                </View>
+
+                <View
+                    style={[styles.milestoneBadge, styles.milestoneBadgeNoShrink]}
+                >
+                    <Text style={styles.milestoneBadgeText} numberOfLines={1}>
+                        {item.daysRequired} {daysUnitText}
+                    </Text>
+                </View>
+
+                {canAdd && (
+                    <StreakActionButton
+                        label={repairCtaText}
+                        onPress={handlePress}
+                        disabled={isActionDisabled}
+                        iconColor={whiteIconColor}
+                        iconSize={16}
+                        buttonStyle={[styles.repairBtn, styles.milestoneBtnNoShrink]}
+                        disabledStyle={styles.actionDisabled}
+                        textStyle={styles.repairBtnText}
+                    />
+                )}
+            </View>
+        );
+    },
+);
+MilestoneRow.displayName = 'MilestoneRow';
+
 const DivyaBhaktiYatra: React.FC = () => {
     const navigation = useNavigation();
     const { t, i18n } = useTranslation();
     const colorScheme = useColorScheme();
     const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
-    const palette: AppColors = Colors[theme] ?? Colors.light;
+    const palette: AppColors = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
+    );
 
-    const activeLang = i18n.resolvedLanguage || i18n.language || 'hi';
+    const [activeLang, setActiveLang] = useState<string>(() =>
+        normalizeLang(i18n.resolvedLanguage || i18n.language),
+    );
+
+    useEffect(() => {
+        const handleLangChange = (lng?: string) => {
+            const next = normalizeLang(
+                lng || i18n.resolvedLanguage || i18n.language,
+            );
+            setActiveLang(prev => (prev === next ? prev : next));
+        };
+
+        i18n.on('languageChanged', handleLangChange);
+        return () => {
+            i18n.off('languageChanged', handleLangChange);
+        };
+    }, [i18n]);
+
     const styles = useMemo(
         () => createBhaktiYatraStyles(theme, activeLang),
         [theme, activeLang],
     );
 
-    const [progress, setProgress] = useState<MalaProgressData>(DEFAULT_MALA_PROGRESS);
-    const [isUpdating, setIsUpdating] = useState<boolean>(false);
-    const [statusNote, setStatusNote] = useState<string>('');
+    const tr = useCallback(
+        (key: string): string => String(t(key, { lng: activeLang })),
+        [t, activeLang],
+    );
+
+    const [progress, setProgress] = useState<MalaProgressData>(
+        DEFAULT_MALA_PROGRESS,
+    );
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [statusNote, setStatusNote] = useState('');
 
     const progressRef = useRef<MalaProgressData>(progress);
     progressRef.current = progress;
+    const updatingRef = useRef(false);
+    const isMountedRef = useRef(true);
+    const syncSeqRef = useRef(0);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
 
     const syncData = useCallback(async () => {
+        const seq = ++syncSeqRef.current;
         const stored = await loadMalaProgress();
-        setProgress(stored);
+        if (isMountedRef.current && seq === syncSeqRef.current) {
+            setProgress(stored);
+        }
     }, []);
 
     useEffect(() => {
         void syncData();
         const unsub = subscribeMalaProgress(next => {
-            setProgress(next);
+            syncSeqRef.current += 1;
+            if (isMountedRef.current) {
+                setProgress(next);
+            }
         });
         return () => {
             unsub?.();
@@ -86,7 +242,7 @@ const DivyaBhaktiYatra: React.FC = () => {
         }, [syncData]),
     );
 
-    const activeWeekKey = getCurrentWeekKey();
+    const activeWeekKey = useMemo(() => getCurrentWeekKey(), []);
     const currentStreak =
         progress.streakDays ??
         (progress.totalMalas > 0 || progress.count > 0 ? 1 : 0);
@@ -102,15 +258,16 @@ const DivyaBhaktiYatra: React.FC = () => {
 
     const applyStreakUpdate = useCallback(
         async (targetStreak: number, isMissedRestore: boolean) => {
-            if (isUpdating) {
+            if (updatingRef.current) {
                 return;
             }
 
             if (!canRestoreMore) {
-                setStatusNote(t('bhaktiYatra.repairLimitMsg'));
+                setStatusNote(tr('bhaktiYatra.repairLimitMsg'));
                 return;
             }
 
+            updatingRef.current = true;
             setIsUpdating(true);
             setStatusNote('');
 
@@ -145,13 +302,19 @@ const DivyaBhaktiYatra: React.FC = () => {
                     lastJapDate: getTodayKey(),
                 });
 
-                setProgress(saved);
-                setStatusNote(t('bhaktiYatra.repairSuccessMsg'));
+                syncSeqRef.current += 1;
+                if (isMountedRef.current) {
+                    setProgress(saved);
+                    setStatusNote(tr('bhaktiYatra.repairSuccessMsg'));
+                }
             } finally {
-                setIsUpdating(false);
+                updatingRef.current = false;
+                if (isMountedRef.current) {
+                    setIsUpdating(false);
+                }
             }
         },
-        [isUpdating, canRestoreMore, t, activeWeekKey],
+        [canRestoreMore, tr, activeWeekKey],
     );
 
     const handleRestoreOrAddStreak = useCallback(() => {
@@ -183,20 +346,33 @@ const DivyaBhaktiYatra: React.FC = () => {
 
     const activeDaysInWeek = Math.min(Math.max(currentStreak, 0), 7);
     const isActionDisabled = isUpdating || !canRestoreMore;
-    const daysUnitText = t('bhaktiYatra.daysUnit');
-    const flameIconColor = palette.warning ?? palette.secondary;
-    const whiteIconColor = palette.white;
-    const unlockedIconColor = palette.primary;
-    const lockedIconColor = palette.textSecondary;
+    const daysUnitText = tr('bhaktiYatra.daysUnit');
+    const repairCtaText = tr('bhaktiYatra.repairCta');
+
+    const iconColors = useMemo(
+        () => ({
+            flame: palette.warning ?? palette.secondary,
+            white: palette.white,
+            unlocked:
+                palette.purpleVelvet ??
+                palette.purple ??
+                palette.primary,
+            locked: palette.textSecondary,
+        }),
+        [palette],
+    );
 
     return (
         <View style={styles.screen}>
             <AppHeader
                 variant="back"
-                title={t('bhaktiYatra.headerTitle')}
+                title={tr('bhaktiYatra.headerTitle')}
+                gradientKey="settings"
+                theme={theme}
                 onBackPress={handleBackPress}
                 showBadge={false}
                 showSettingsIcon={false}
+                language={activeLang}
             />
 
             <ScrollView
@@ -204,20 +380,28 @@ const DivyaBhaktiYatra: React.FC = () => {
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Hero Streak Card */}
                 <View style={styles.heroCard}>
                     <View style={styles.flameCircle}>
-                        <FireSolidIcon size={34} color={flameIconColor} />
+                        <FireSolidIcon size={34} color={iconColors.flame} />
                     </View>
 
-                    <Text style={styles.heroLabel}>{t('bhaktiYatra.currentStreak')}</Text>
-                    <Text style={styles.heroValue}>
+                    <Text style={styles.heroLabel}>
+                        {tr('bhaktiYatra.currentStreak')}
+                    </Text>
+                    <Text
+                        style={styles.heroValue}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                    >
                         {currentStreak} {daysUnitText}
                     </Text>
 
                     <View style={styles.statsRow}>
                         <View style={styles.statBox}>
-                            <Text style={styles.statLabel}>{t('bhaktiYatra.bestStreak')}</Text>
+                            <Text style={styles.statLabel}>
+                                {tr('bhaktiYatra.bestStreak')}
+                            </Text>
                             <Text style={styles.statValue}>
                                 {bestStreak} {daysUnitText}
                             </Text>
@@ -226,7 +410,9 @@ const DivyaBhaktiYatra: React.FC = () => {
                         <View style={styles.statDivider} />
 
                         <View style={styles.statBox}>
-                            <Text style={styles.statLabel}>{t('bhaktiYatra.milestonesTitle')}</Text>
+                            <Text style={styles.statLabel}>
+                                {tr('bhaktiYatra.milestonesTitle')}
+                            </Text>
                             <Text style={styles.statValue}>
                                 {unlockedMilestonesCount}/{MILESTONES.length}
                             </Text>
@@ -234,25 +420,26 @@ const DivyaBhaktiYatra: React.FC = () => {
                     </View>
                 </View>
 
-                {/* Missed Streak Restore / Add Card */}
                 <View style={styles.repairCard}>
                     <View style={styles.repairTextWrap}>
-                        <Text style={styles.repairTitle}>{t('bhaktiYatra.repairBannerTitle')}</Text>
-                        <Text style={styles.repairSubtitle}>{t('bhaktiYatra.repairBannerSub')}</Text>
+                        <Text style={styles.repairTitle}>
+                            {tr('bhaktiYatra.repairBannerTitle')}
+                        </Text>
+                        <Text style={styles.repairSubtitle}>
+                            {tr('bhaktiYatra.repairBannerSub')}
+                        </Text>
                     </View>
 
-                    <TouchableOpacity
-                        style={[
-                            styles.repairBtn,
-                            isActionDisabled && styles.actionDisabled,
-                        ]}
+                    <StreakActionButton
+                        label={repairCtaText}
                         onPress={handleRestoreOrAddStreak}
-                        activeOpacity={0.82}
                         disabled={isActionDisabled}
-                    >
-                        <PlusCircleIcon size={18} color={whiteIconColor} />
-                        <Text style={styles.repairBtnText}>{t('bhaktiYatra.repairCta')}</Text>
-                    </TouchableOpacity>
+                        iconColor={iconColors.white}
+                        iconSize={18}
+                        buttonStyle={styles.repairBtn}
+                        disabledStyle={styles.actionDisabled}
+                        textStyle={styles.repairBtnText}
+                    />
                 </View>
 
                 {!!statusNote && (
@@ -261,9 +448,10 @@ const DivyaBhaktiYatra: React.FC = () => {
                     </View>
                 )}
 
-                {/* Weekly Sadhna Strip */}
                 <View style={styles.sectionCard}>
-                    <Text style={styles.sectionTitle}>{t('bhaktiYatra.weeklyTitle')}</Text>
+                    <Text style={styles.sectionTitle}>
+                        {tr('bhaktiYatra.weeklyTitle')}
+                    </Text>
                     <View style={styles.weekRow}>
                         {WEEK_DAY_KEYS.map((dayKey, idx) => {
                             const completed = idx < activeDaysInWeek;
@@ -278,14 +466,18 @@ const DivyaBhaktiYatra: React.FC = () => {
                                         <Text
                                             style={[
                                                 styles.dayCircleText,
-                                                completed && styles.dayCircleTextActive,
+                                                completed &&
+                                                styles.dayCircleTextActive,
                                             ]}
                                         >
                                             {completed ? '✓' : '•'}
                                         </Text>
                                     </View>
-                                    <Text style={styles.dayLabel} numberOfLines={1}>
-                                        {t(dayKey)}
+                                    <Text
+                                        style={styles.dayLabel}
+                                        numberOfLines={1}
+                                    >
+                                        {tr(dayKey)}
                                     </Text>
                                 </View>
                             );
@@ -293,73 +485,33 @@ const DivyaBhaktiYatra: React.FC = () => {
                     </View>
                 </View>
 
-                {/* Milestones List */}
                 <View style={styles.sectionCard}>
-                    <Text style={styles.sectionTitle}>{t('bhaktiYatra.milestonesTitle')}</Text>
+                    <Text style={styles.sectionTitle}>
+                        {tr('bhaktiYatra.milestonesTitle')}
+                    </Text>
 
-                    {MILESTONES.map(item => {
-                        const unlocked = currentStreak >= item.daysRequired;
-                        const gap = item.daysRequired - currentStreak;
-                        const canAddForMilestone =
-                            !unlocked && gap > 0 && gap <= MAX_BOOST_GAP_DAYS;
-
-                        return (
-                            <View
-                                key={item.id}
-                                style={[
-                                    styles.milestoneRow,
-                                    unlocked && styles.milestoneRowUnlocked,
-                                ]}
-                            >
-                                <View style={styles.milestoneIconWrap}>
-                                    {unlocked ? (
-                                        <CheckCircleIcon size={24} color={unlockedIconColor} />
-                                    ) : (
-                                        <LockClosedIcon size={22} color={lockedIconColor} />
-                                    )}
-                                </View>
-
-                                <View style={styles.milestoneInfo}>
-                                    <Text style={styles.milestoneTitle}>{t(item.titleKey)}</Text>
-                                    <Text style={styles.milestoneSub}>{t(item.subtitleKey)}</Text>
-                                </View>
-
-                                <View style={[styles.milestoneBadge, styles.milestoneBadgeNoShrink]}>
-                                    <Text
-                                        style={styles.milestoneBadgeText}
-                                        numberOfLines={1}
-                                    >
-                                        {item.daysRequired} {daysUnitText}
-                                    </Text>
-                                </View>
-
-                                {canAddForMilestone && (
-                                    <TouchableOpacity
-                                        style={[
-                                            styles.repairBtn,
-                                            styles.milestoneBtnNoShrink,
-                                            isActionDisabled && styles.actionDisabled,
-                                        ]}
-                                        onPress={() => handleAddMilestone(item)}
-                                        activeOpacity={0.82}
-                                        disabled={isActionDisabled}
-                                    >
-                                        <PlusCircleIcon size={16} color={whiteIconColor} />
-                                        <Text
-                                            style={styles.repairBtnText}
-                                            numberOfLines={1}
-                                        >
-                                            {t('bhaktiYatra.repairCta')}
-                                        </Text>
-                                    </TouchableOpacity>
-                                )}
-                            </View>
-                        );
-                    })}
+                    {MILESTONES.map(item => (
+                        <MilestoneRow
+                            key={item.id}
+                            item={item}
+                            currentStreak={currentStreak}
+                            daysUnitText={daysUnitText}
+                            repairCtaText={repairCtaText}
+                            isActionDisabled={isActionDisabled}
+                            unlockedIconColor={iconColors.unlocked}
+                            lockedIconColor={iconColors.locked}
+                            whiteIconColor={iconColors.white}
+                            styles={styles}
+                            translate={tr}
+                            onAddMilestone={handleAddMilestone}
+                        />
+                    ))}
                 </View>
             </ScrollView>
         </View>
     );
 };
+
+DivyaBhaktiYatra.displayName = 'DivyaBhaktiYatra';
 
 export default memo(DivyaBhaktiYatra);

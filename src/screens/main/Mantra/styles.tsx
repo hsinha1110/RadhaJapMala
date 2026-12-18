@@ -5,97 +5,73 @@ import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { scale, moderateScale, verticalScale } from '@/styles/scaling';
 import FontFamily from '@/styles/fontFamily';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
+const INDIC_LANGUAGES = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
+
+type FontWeight = 'regular' | 'medium' | 'semiBold';
+
+const FONT_MAP: Record<string, Record<FontWeight, string>> = {
+  hi: {
+    regular: FontFamily.NotoSansDevanagariRegular,
+    medium: FontFamily.NotoSansDevanagariMedium,
+    semiBold: FontFamily.NotoSansDevanagariSemiBold,
+  },
+  mr: {
+    regular: FontFamily.NotoSansDevanagariRegular,
+    medium: FontFamily.NotoSansDevanagariMedium,
+    semiBold: FontFamily.NotoSansDevanagariSemiBold,
+  },
+  ta: {
+    regular: FontFamily.NotoSansTamilRegular,
+    medium: FontFamily.NotoSansTamilMedium,
+    semiBold: FontFamily.NotoSansTamilSemiBold,
+  },
+  gu: {
+    regular: FontFamily.NotoSansGujaratiRegular,
+    medium: FontFamily.NotoSansGujaratiMedium,
+    semiBold: FontFamily.NotoSansGujaratiSemiBold,
+  },
+  bn: {
+    regular: FontFamily.NotoSansBengaliRegular,
+    medium: FontFamily.NotoSansBengaliMedium,
+    semiBold: FontFamily.NotoSansBengaliSemiBold,
+  },
+  en: {
+    regular: FontFamily.InterRegular,
+    medium: FontFamily.InterMedium,
+    semiBold: FontFamily.InterSemiBold,
+  },
+};
 
 const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
-  const palette: AppColors = Colors[theme] ?? Colors.light;
   const baseLang = (language || 'hi').split('-')[0].toLowerCase();
-  const isIndic = INDIC_LANGUAGES.includes(baseLang);
+  const isIndic = INDIC_LANGUAGES.has(baseLang);
 
-  const fonts = useMemo(() => {
-    const regularFont = (() => {
-      switch (baseLang) {
-        case 'hi':
-        case 'mr':
-          return FontFamily.NotoSansDevanagariRegular;
-        case 'ta':
-          return FontFamily.NotoSansTamilRegular;
-        case 'gu':
-          return FontFamily.NotoSansGujaratiRegular;
-        case 'bn':
-          return FontFamily.NotoSansBengaliRegular;
-        case 'en':
-        default:
-          return FontFamily.InterRegular;
-      }
-    })();
-
-    const mediumFont = (() => {
-      switch (baseLang) {
-        case 'hi':
-        case 'mr':
-          return FontFamily.NotoSansDevanagariMedium;
-        case 'ta':
-          return FontFamily.NotoSansTamilMedium;
-        case 'gu':
-          return FontFamily.NotoSansGujaratiMedium;
-        case 'bn':
-          return FontFamily.NotoSansBengaliMedium;
-        case 'en':
-        default:
-          return FontFamily.InterMedium;
-      }
-    })();
-
-    const semiBoldFont = (() => {
-      switch (baseLang) {
-        case 'hi':
-        case 'mr':
-          return FontFamily.NotoSansDevanagariSemiBold;
-        case 'ta':
-          return FontFamily.NotoSansTamilSemiBold;
-        case 'gu':
-          return FontFamily.NotoSansGujaratiSemiBold;
-        case 'bn':
-          return FontFamily.NotoSansBengaliSemiBold;
-        case 'en':
-        default:
-          return FontFamily.InterSemiBold;
-      }
-    })();
-
-    return { regularFont, mediumFont, semiBoldFont };
-  }, [baseLang]);
-
-  const styles = useMemo(() => {
-    const { regularFont, mediumFont, semiBoldFont } = fonts;
+  return useMemo(() => {
+    const palette: AppColors = Colors[theme] ?? Colors.light;
+    const { regular: regularFont, medium: mediumFont, semiBold: semiBoldFont } =
+      FONT_MAP[baseLang] ?? FONT_MAP.en;
 
     return StyleSheet.create({
       container: {
         flex: 1,
         backgroundColor: palette.white,
       },
-
       content: {
         flex: 1,
         paddingHorizontal: scale(16),
         backgroundColor: palette.white,
       },
-
       scrollContent: {
         flexGrow: 1,
         paddingHorizontal: scale(16),
       },
-
       listContent: {
         padding: scale(16),
         paddingBottom: verticalScale(32),
       },
-
       formCard: {
         marginBottom: verticalScale(14),
       },
-
       input: {
         backgroundColor: palette.inputBackground,
         borderWidth: 1,
@@ -110,7 +86,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         marginBottom: verticalScale(12),
         includeFontPadding: false,
       },
-
       sectionLabel: {
         fontFamily: mediumFont,
         fontSize: moderateScale(isIndic ? 14 : 13.5),
@@ -119,24 +94,20 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         marginBottom: verticalScale(10),
         includeFontPadding: false,
       },
-
       colorRow: {
         flexDirection: 'row',
         gap: scale(14),
         marginBottom: verticalScale(16),
       },
-
       colorDot: {
         width: scale(38),
         height: scale(38),
         borderRadius: scale(19),
       },
-
       colorDotSelected: {
         borderWidth: 3,
         borderColor: palette.primary,
       },
-
       saveButton: {
         backgroundColor: palette.buttonPrimary,
         borderRadius: moderateScale(12),
@@ -145,7 +116,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         justifyContent: 'center',
         marginBottom: verticalScale(20),
       },
-
       saveButtonText: {
         fontFamily: semiBoldFont,
         fontSize: moderateScale(isIndic ? 16 : 15),
@@ -153,7 +123,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         color: palette.white,
         includeFontPadding: false,
       },
-
       listTitle: {
         fontFamily: semiBoldFont,
         fontSize: moderateScale(isIndic ? 16 : 15),
@@ -162,7 +131,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         marginVertical: verticalScale(10),
         includeFontPadding: false,
       },
-
       mantraCard: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -174,24 +142,20 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         padding: scale(12),
         marginBottom: verticalScale(10),
       },
-
       mantraCardActive: {
         borderColor: palette.primary,
         borderWidth: 1.5,
         backgroundColor: palette.surface,
       },
-
       mantraLeft: {
         flexDirection: 'row',
         alignItems: 'center',
         flex: 1,
         marginRight: scale(10),
       },
-
       mantraTextWrap: {
         flex: 1,
       },
-
       badgeCircle: {
         width: scale(36),
         height: scale(36),
@@ -200,7 +164,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         justifyContent: 'center',
         marginRight: scale(12),
       },
-
       badgeOm: {
         fontFamily: semiBoldFont,
         color: palette.textPrimary,
@@ -208,7 +171,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         lineHeight: moderateScale(22),
         includeFontPadding: false,
       },
-
       mantraName: {
         fontFamily: semiBoldFont,
         fontSize: moderateScale(isIndic ? 16 : 15),
@@ -216,7 +178,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         color: palette.text,
         includeFontPadding: false,
       },
-
       mantraSub: {
         fontFamily: regularFont,
         fontSize: moderateScale(isIndic ? 12.5 : 12),
@@ -225,7 +186,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         marginTop: verticalScale(2),
         includeFontPadding: false,
       },
-
       selectPill: {
         fontFamily: semiBoldFont,
         color: palette.primary,
@@ -233,7 +193,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         lineHeight: moderateScale(18),
         includeFontPadding: false,
       },
-
       titleText: {
         fontFamily: semiBoldFont,
         fontSize: moderateScale(isIndic ? 16 : 15),
@@ -241,7 +200,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         color: palette.text,
         includeFontPadding: false,
       },
-
       subtitleText: {
         fontFamily: mediumFont,
         fontSize: moderateScale(isIndic ? 14 : 13.5),
@@ -249,7 +207,6 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         color: palette.textSecondary,
         includeFontPadding: false,
       },
-
       bodyText: {
         fontFamily: regularFont,
         fontSize: moderateScale(isIndic ? 14 : 13),
@@ -262,9 +219,7 @@ const useMantraStyles = (language: string, theme: ThemeType = 'light') => {
         marginTop: verticalScale(4),
       },
     });
-  }, [fonts, palette, isIndic]);
-
-  return styles;
+  }, [baseLang, isIndic, theme]);
 };
 
 export default useMantraStyles;

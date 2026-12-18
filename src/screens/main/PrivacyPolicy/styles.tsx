@@ -1,52 +1,27 @@
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-
 import { AppColors } from '@/styles/colors';
-import FontFamily from '@/styles/fontFamily';
 import { moderateScale, scale, verticalScale } from '@/styles/scaling';
+import { INDIC_LANGUAGES, SupportedLang } from '@/navigation/types';
+import { FONT_MAP } from '@/constants/data';
 
-const INDIC_LANGUAGES = ['hi', 'mr', 'gu', 'ta', 'bn'];
 
-const resolveBoldFont = (baseLang: string) => {
-    switch (baseLang) {
-        case 'hi':
-        case 'mr':
-            return FontFamily.NotoSansDevanagariBold;
-        case 'ta':
-            return FontFamily.NotoSansTamilBold;
-        case 'gu':
-            return FontFamily.NotoSansGujaratiBold;
-        case 'bn':
-            return FontFamily.NotoSansBengaliBold;
-        case 'en':
-        default:
-            return FontFamily.InterBold;
-    }
+const normalizeLang = (language?: string): SupportedLang => {
+    const base = (language || 'hi').split(/[-_]/)[0].toLowerCase() as SupportedLang;
+    return FONT_MAP[base] ? base : 'hi';
 };
 
-const resolveRegularFont = (baseLang: string) => {
-    switch (baseLang) {
-        case 'hi':
-        case 'mr':
-            return FontFamily.NotoSansDevanagariRegular;
-        case 'ta':
-            return FontFamily.NotoSansTamilRegular;
-        case 'gu':
-            return FontFamily.NotoSansGujaratiRegular;
-        case 'bn':
-            return FontFamily.NotoSansBengaliRegular;
-        case 'en':
-        default:
-            return FontFamily.InterRegular;
-    }
-};
+const PAD_H = scale(16);
+const CARD_PAD_H = scale(18);
+const CARD_PAD_V = verticalScale(18);
+const CARD_RADIUS = moderateScale(16);
 
 export const usePrivacyPolicyStyles = (palette: AppColors, language: string) => {
+    const langCode = normalizeLang(language);
+    const isIndic = INDIC_LANGUAGES.has(langCode);
+
     return useMemo(() => {
-        const baseLang = (language || 'hi').split('-')[0];
-        const isIndic = INDIC_LANGUAGES.includes(baseLang);
-        const boldFont = resolveBoldFont(baseLang);
-        const regularFont = resolveRegularFont(baseLang);
+        const fonts = FONT_MAP[langCode] ?? FONT_MAP.hi;
 
         return StyleSheet.create({
             container: {
@@ -59,33 +34,35 @@ export const usePrivacyPolicyStyles = (palette: AppColors, language: string) => 
             },
             content: {
                 flexGrow: 1,
-                paddingHorizontal: scale(16),
+                paddingHorizontal: PAD_H,
                 paddingTop: verticalScale(16),
                 paddingBottom: verticalScale(32),
             },
             card: {
                 backgroundColor: palette.cardBg,
-                borderRadius: moderateScale(16),
+                borderRadius: CARD_RADIUS,
                 borderWidth: 1,
                 borderColor: palette.cardBorder,
-                paddingHorizontal: scale(18),
-                paddingVertical: verticalScale(18),
+                paddingHorizontal: CARD_PAD_H,
+                paddingVertical: CARD_PAD_V,
                 gap: verticalScale(12),
             },
             heading: {
-                fontFamily: boldFont,
+                fontFamily: fonts.bold,
                 fontSize: moderateScale(isIndic ? 18 : 17.5),
                 lineHeight: moderateScale(isIndic ? 25 : 24),
                 color: palette.text,
+                includeFontPadding: false,
             },
             paragraph: {
-                fontFamily: regularFont,
+                fontFamily: fonts.regular,
                 fontSize: moderateScale(isIndic ? 14 : 13.5),
                 lineHeight: moderateScale(isIndic ? 22 : 20),
                 color: palette.textSecondary,
+                includeFontPadding: false,
             },
         });
-    }, [palette, language]);
+    }, [palette, langCode, isIndic]);
 };
 
 export default usePrivacyPolicyStyles;

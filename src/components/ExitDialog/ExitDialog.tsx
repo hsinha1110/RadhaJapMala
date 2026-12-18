@@ -9,20 +9,13 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
-
-import { Colors, ThemeType } from '@/styles/colors';
+import { Colors, ThemeType, commonColors } from '@/styles/colors';
 import useExitDialogStyles, { normalizeLanguage } from './styles';
+import { ExitDialogProps } from '@/components/ExitDialog/ExitDialogProps';
 
-export interface ExitDialogProps {
-    visible: boolean;
-    onCancel: () => void;
-    onConfirmExit: () => void;
-    title?: string;
-    message?: string;
-    cancelLabel?: string;
-    confirmLabel?: string;
-    language?: string;
-}
+const GRADIENT_START = { x: 0, y: 0 } as const;
+const GRADIENT_END = { x: 1, y: 0 } as const;
+const CARD_STOP_PROPAGATION = () => undefined;
 
 const ExitDialog: React.FC<ExitDialogProps> = ({
     visible,
@@ -37,21 +30,26 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
     const { t, i18n } = useTranslation();
     const colorScheme = useColorScheme();
     const theme: ThemeType = colorScheme === 'dark' ? 'dark' : 'light';
-    const palette = Colors[theme] ?? Colors.light;
     const isRTL = I18nManager.isRTL;
 
+    const palette = useMemo(
+        () => Colors[theme] ?? Colors.light,
+        [theme],
+    );
+
     const [activeLng, setActiveLng] = useState<string>(
-        language || i18n.resolvedLanguage || i18n.language || 'hi',
+        () => language || i18n.resolvedLanguage || i18n.language || 'hi',
     );
 
     useEffect(() => {
         if (language) {
-            setActiveLng(language);
+            setActiveLng(prev => (prev === language ? prev : language));
             return;
         }
 
         const handleLanguageChanged = (lng?: string) => {
-            setActiveLng(lng || i18n.resolvedLanguage || i18n.language || 'hi');
+            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            setActiveLng(prev => (prev === next ? prev : next));
         };
 
         handleLanguageChanged();
@@ -67,6 +65,15 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
         [activeLng],
     );
     const styles = useExitDialogStyles(currentLang, palette, isRTL);
+
+    const gradientColors = useMemo(
+        () => [
+            palette.primary ?? commonColors.headerGradStart,
+            palette.headerGradMid ?? palette.secondary ?? commonColors.headerGradMid,
+            palette.headerGradEnd ?? palette.accent ?? commonColors.headerGradEnd,
+        ],
+        [palette],
+    );
 
     const resolvedTitle = useMemo(
         () => title ?? String(t('exitDialog.title', { lng: currentLang })),
@@ -93,6 +100,22 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
         onCancel();
     }, [onCancel]);
 
+    const secondaryBtnStyle = useCallback(
+        ({ pressed }: { pressed: boolean }) => [
+            styles.secondaryBtnWrap,
+            pressed && styles.pressed,
+        ],
+        [styles.secondaryBtnWrap, styles.pressed],
+    );
+
+    const primaryBtnStyle = useCallback(
+        ({ pressed }: { pressed: boolean }) => [
+            styles.primaryBtnWrap,
+            pressed && styles.pressed,
+        ],
+        [styles.primaryBtnWrap, styles.pressed],
+    );
+
     return (
         <Modal
             visible={visible}
@@ -102,7 +125,7 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
             onRequestClose={onCancel}
         >
             <Pressable style={styles.backdrop} onPress={handleBackdropPress}>
-                <Pressable style={styles.card} onPress={() => undefined}>
+                <Pressable style={styles.card} onPress={CARD_STOP_PROPAGATION}>
                     <Text style={styles.title}>{resolvedTitle}</Text>
                     <Text style={styles.message}>{resolvedMessage}</Text>
 
@@ -110,10 +133,7 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
                         <Pressable
                             onPress={onCancel}
                             accessibilityRole="button"
-                            style={({ pressed }) => [
-                                styles.secondaryBtnWrap,
-                                pressed && styles.pressed,
-                            ]}
+                            style={secondaryBtnStyle}
                         >
                             <Text numberOfLines={1} style={styles.secondaryBtnText}>
                                 {resolvedCancel}
@@ -123,15 +143,12 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
                         <Pressable
                             onPress={onConfirmExit}
                             accessibilityRole="button"
-                            style={({ pressed }) => [
-                                styles.primaryBtnWrap,
-                                pressed && styles.pressed,
-                            ]}
+                            style={primaryBtnStyle}
                         >
                             <LinearGradient
-                                colors={['#4B006E', '#850078', '#B51270']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 0 }}
+                                colors={gradientColors}
+                                start={GRADIENT_START}
+                                end={GRADIENT_END}
                                 style={styles.gradientBtn}
                             >
                                 <Text numberOfLines={1} style={styles.primaryBtnText}>
@@ -145,5 +162,7 @@ const ExitDialog: React.FC<ExitDialogProps> = ({
         </Modal>
     );
 };
+
+ExitDialog.displayName = 'ExitDialog';
 
 export default memo(ExitDialog);

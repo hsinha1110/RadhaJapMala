@@ -4,16 +4,17 @@ import { StyleSheet } from 'react-native';
 import type { AartiLangCode } from '@/components/AartiLyricsModal/AartiLyricsModal';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 
-const isIndicScript = (lang: AartiLangCode) =>
-    ['hi', 'mr', 'gu', 'bn', 'ta'].includes(lang);
+const INDIC_LANGS = new Set<AartiLangCode>(['hi', 'mr', 'gu', 'bn', 'ta']);
 
 const useAartisStyles = (
     language: AartiLangCode,
     theme: ThemeType,
 ) => {
     return useMemo(() => {
-        const colors = Colors[theme] as AppColors;
-        const indic = isIndicScript(language);
+        const colors = (Colors[theme] ?? Colors.light) as AppColors;
+        const indic = INDIC_LANGS.has(language);
+        const cardBorderColor =
+            (colors as Record<string, string>).cardBorder ?? colors.gray700;
 
         return StyleSheet.create({
             // Screen & List Styles
@@ -33,7 +34,7 @@ const useAartisStyles = (
                 justifyContent: 'space-between',
                 backgroundColor: colors.surface,
                 borderWidth: 1,
-                borderColor: colors.gray700,
+                borderColor: cardBorderColor,
                 borderRadius: 16,
                 paddingHorizontal: 16,
                 paddingVertical: 14,
@@ -48,6 +49,7 @@ const useAartisStyles = (
                 lineHeight: indic ? 26 : 23,
                 fontWeight: '700',
                 color: colors.primary,
+                includeFontPadding: false,
             },
             cardSubtitle: {
                 fontSize: indic ? 14 : 13,
@@ -55,12 +57,14 @@ const useAartisStyles = (
                 fontWeight: '500',
                 color: colors.textSecondary,
                 marginTop: 3,
+                includeFontPadding: false,
             },
             cardChevron: {
                 fontSize: 24,
                 lineHeight: 26,
                 fontWeight: '600',
                 color: colors.iconPrimary,
+                includeFontPadding: false,
             },
 
             // Full Screen Modal
@@ -96,6 +100,7 @@ const useAartisStyles = (
                 lineHeight: indic ? 25 : 22,
                 fontWeight: '700',
                 color: colors.primary,
+                includeFontPadding: false,
             },
             controlsRow: {
                 flexDirection: 'row',
@@ -115,11 +120,15 @@ const useAartisStyles = (
                 borderWidth: 1,
                 borderColor: colors.accent,
             },
+            closeBtnPressed: {
+                opacity: 0.8,
+            },
             closeBtnText: {
                 fontSize: 13,
                 lineHeight: indic ? 18 : 16,
                 fontWeight: '700',
                 color: colors.white,
+                includeFontPadding: false,
             },
             modalScroll: {
                 flex: 1,
@@ -136,6 +145,7 @@ const useAartisStyles = (
                 lineHeight: indic ? 30 : 26,
                 fontWeight: '500',
                 color: colors.text,
+                includeFontPadding: false,
             },
             lyricsSpacing: {
                 marginTop: 14,

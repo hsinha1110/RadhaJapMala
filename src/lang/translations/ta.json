@@ -277,7 +277,6 @@
     "restoreSuccessTitle": "தரவு மீட்டெடுக்கப்பட்டது",
     "restoreSuccessMessage": "காப்புத் தரவு வெற்றிகரமாக ஏற்றப்பட்டது."
   },
-
   "exitDialog": {
     "title": "செயலியிலிருந்து வெளியேற வேண்டுமா?",
     "message": "Radha Naam Jap Counter செயலியிலிருந்து நிச்சயமாக வெளியேற வேண்டுமா?",
@@ -297,10 +296,10 @@
   },
   "about": {
     "headerTitle": "செயலி பற்றி",
-    "appName": "Radha Bhakti",
-    "taglineVersion": "Radha Naam Jap: Digital Mala • v1.0.0",
+    "appName": "Radha Naam Jap Counter",
+    "taglineVersion": "Radha Naam Jap Counter • v1.0.0",
     "description": "தினசரி நாம ஜபம், மாலா சாதனை, மந்திரங்கள், ஆரத்திகள் மற்றும் பக்தி டைரிக்கான பிரத்யேகச் செயலி.",
     "shareButton": "செயலியைப் பகிரவும்",
-    "shareTitle": "Radha Bhakti — Radha Naam Jap: Digital Mala"
+    "shareTitle": "Radha Naam Jap Counter"
   }
 }

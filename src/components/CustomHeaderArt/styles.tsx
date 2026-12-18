@@ -1,8 +1,9 @@
-
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-const useCurvedHeaderArtStyles = () => {
+import type { HeaderLangCode } from './CustomHeaderArt';
+
+const useCurvedHeaderArtStyles = (_language: HeaderLangCode = 'hi') => {
     return useMemo(
         () =>
             StyleSheet.create({

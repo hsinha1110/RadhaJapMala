@@ -31,150 +31,180 @@ import useDrawerStyles from './styles';
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
 const SAFE_AREA_EDGES = ['top', 'left', 'bottom'] as const;
+const NAV_ACTIVE_OPACITY = 0.78;
+const DRAWER_TYPE = 'front' as const;
+const ONBOARDING_SOURCE = ICONS.onboarding;
 
-const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(props => {
-    const { navigation, state, theme } = props;
-    const { t } = useTranslation();
+const CustomDrawerContent: React.FC<CustomDrawerContentProps> = React.memo(
+    props => {
+        const { navigation, state, theme } = props;
+        const { t, i18n } = useTranslation();
+        const activeLanguage = i18n.resolvedLanguage || i18n.language;
 
-    const palette = useMemo(
-        () => Colors[theme] ?? Colors.light,
-        [theme],
-    );
+        const palette = useMemo(
+            () => Colors[theme] ?? Colors.light,
+            [theme],
+        );
 
-    const styles = useDrawerStyles(palette);
+        const styles = useDrawerStyles(palette);
 
-    const activeRouteName = useMemo(
-        () => state.routes[state.index]?.name,
-        [state.routes, state.index],
-    );
+        const activeRouteName = state.routes[state.index]?.name;
 
-    const handlePress = useCallback(
-        (routeName: keyof DrawerParamList | string) => {
-            navigation.closeDrawer();
+        const routeNameSet = useMemo(
+            () => new Set<string>(state.routeNames as string[]),
+            [state.routeNames],
+        );
 
-            const targetTab = TAB_SHORTCUT_MAP[routeName];
-            if (targetTab) {
-                navigation.navigate('Home', { screen: targetTab } as never);
-                return;
-            }
+        const handlePress = useCallback(
+            (routeName: keyof DrawerParamList | string) => {
+                navigation.closeDrawer();
 
-            if ((state.routeNames as string[]).includes(routeName)) {
-                navigation.navigate(routeName as never);
-                return;
-            }
+                const targetTab = TAB_SHORTCUT_MAP[routeName];
+                if (targetTab) {
+                    navigation.navigate('Home', { screen: targetTab } as never);
+                    return;
+                }
 
-            const parentNav = navigation.getParent() as
-                | { navigate?: (name: string) => void }
-                | undefined;
-            parentNav?.navigate?.(routeName);
-        },
-        [navigation, state.routeNames],
-    );
+                if (routeNameSet.has(routeName)) {
+                    navigation.navigate(routeName as never);
+                    return;
+                }
 
-    const renderedNavItems = useMemo(
-        () =>
-            DRAWER_MENU_OPTIONS.map((item, index) => {
-                const isActive = activeRouteName === item.routeName;
-                const showDivider = index < DRAWER_MENU_OPTIONS.length - 1 && !isActive;
+                const parentNav = navigation.getParent() as
+                    | { navigate?: (name: string) => void }
+                    | undefined;
+                parentNav?.navigate?.(routeName);
+            },
+            [navigation, routeNameSet],
+        );
 
-                return (
-                    <React.Fragment key={item.key}>
-                        <TouchableOpacity
-                            style={[
-                                styles.navItem,
-                                isActive && styles.navItemActive,
-                            ]}
-                            onPress={() => handlePress(item.routeName)}
-                            activeOpacity={0.78}
-                        >
-                            <View style={styles.navIcon}>
-                                <DrawerMenuIcon
-                                    name={item.key}
-                                    color={isActive ? palette.primary : palette.text}
-                                />
-                            </View>
+        const renderedNavItems = useMemo(
+            () =>
+                DRAWER_MENU_OPTIONS.map((item, index) => {
+                    const isActive = activeRouteName === item.routeName;
+                    const showDivider =
+                        index < DRAWER_MENU_OPTIONS.length - 1 && !isActive;
+                    const iconColor = isActive ? palette.primary : palette.text;
 
-                            <Text
+                    return (
+                        <React.Fragment key={item.key}>
+                            <TouchableOpacity
                                 style={[
-                                    styles.navLabel,
-                                    isActive && styles.navLabelActive,
+                                    styles.navItem,
+                                    isActive && styles.navItemActive,
                                 ]}
-                                numberOfLines={1}
+                                onPress={() => handlePress(item.routeName)}
+                                activeOpacity={NAV_ACTIVE_OPACITY}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected: isActive }}
                             >
-                                {t(item.labelKey, { defaultValue: item.fallbackLabel })}
+                                <View style={styles.navIcon}>
+                                    <DrawerMenuIcon
+                                        name={item.key}
+                                        color={iconColor}
+                                    />
+                                </View>
+
+                                <Text
+                                    style={[
+                                        styles.navLabel,
+                                        isActive && styles.navLabelActive,
+                                    ]}
+                                    numberOfLines={1}
+                                >
+                                    {t(item.labelKey, {
+                                        defaultValue: item.fallbackLabel,
+                                    })}
+                                </Text>
+
+                                {isActive && <View style={styles.activeRightBar} />}
+                            </TouchableOpacity>
+
+                            {showDivider && <View style={styles.itemDivider} />}
+                        </React.Fragment>
+                    );
+                }),
+            [
+                activeRouteName,
+                activeLanguage,
+                styles,
+                handlePress,
+                palette.primary,
+                palette.text,
+                t,
+            ],
+        );
+
+        return (
+            <SafeAreaView style={styles.safeArea} edges={SAFE_AREA_EDGES}>
+                {/* Top Purple Header */}
+                <View style={styles.headerWrapper}>
+                    <View style={styles.headerBox}>
+                        <View style={styles.logoRing}>
+                            <Image
+                                source={ONBOARDING_SOURCE}
+                                style={styles.logoImage}
+                                resizeMode="contain"
+                            />
+                        </View>
+
+                        <View style={styles.headerDivider} />
+
+                        <View style={styles.headerTextCol}>
+                            <Text style={styles.headerTitle} numberOfLines={1}>
+                                {t('drawer.title', {
+                                    defaultValue: 'राधा नाम जप',
+                                })}
                             </Text>
-
-                            {isActive && <View style={styles.activeRightBar} />}
-                        </TouchableOpacity>
-
-                        {showDivider && <View style={styles.itemDivider} />}
-                    </React.Fragment>
-                );
-            }),
-        [activeRouteName, styles, handlePress, palette.primary, palette.text, t],
-    );
-
-    return (
-        <SafeAreaView style={styles.safeArea} edges={SAFE_AREA_EDGES}>
-            {/* Top Purple Header */}
-            <View style={styles.headerWrapper}>
-                <View style={styles.headerBox}>
-                    <View style={styles.logoRing}>
-                        <Image
-                            source={ICONS.onboarding}
-                            style={styles.logoImage}
-                            resizeMode="contain"
-                        />
-                    </View>
-
-                    <View style={styles.headerDivider} />
-
-                    <View style={styles.headerTextCol}>
-                        <Text style={styles.headerTitle} numberOfLines={1}>
-                            {t('drawer.title', { defaultValue: 'राधा नाम जप' })}
-                        </Text>
-                        <Text style={styles.headerSubtitle} numberOfLines={1}>
-                            {t('drawer.subtitle', { defaultValue: 'Radha Naam Jap Counter' })}
-                        </Text>
-                        <View style={styles.mottoRow}>
-                            <View style={styles.mottoLine} />
-                            <Text style={styles.mottoText}>
-                                {t('drawer.motto', { defaultValue: '|| राधे राधे ||' })}
+                            <Text style={styles.headerSubtitle} numberOfLines={1}>
+                                {t('drawer.subtitle', {
+                                    defaultValue: 'Radha Naam Jap Counter',
+                                })}
                             </Text>
-                            <View style={styles.mottoLine} />
+                            <View style={styles.mottoRow}>
+                                <View style={styles.mottoLine} />
+                                <Text style={styles.mottoText}>
+                                    {t('drawer.motto', {
+                                        defaultValue: '|| राधे राधे ||',
+                                    })}
+                                </Text>
+                                <View style={styles.mottoLine} />
+                            </View>
                         </View>
                     </View>
+                    <View style={styles.headerGoldTrim} />
                 </View>
-                <View style={styles.headerGoldTrim} />
-            </View>
 
-            {/* Menu List */}
-            <DrawerContentScrollView
-                {...props}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
-                <View style={styles.sectionHeaderRow}>
-                    <Text style={styles.sectionTitle}>
-                        {t('drawer.menu', { defaultValue: 'मेनू' })}
+                {/* Menu List */}
+                <DrawerContentScrollView
+                    {...props}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={styles.scrollContent}
+                >
+                    <View style={styles.sectionHeaderRow}>
+                        <Text style={styles.sectionTitle}>
+                            {t('drawer.menu', { defaultValue: 'मेनू' })}
+                        </Text>
+                        <View style={styles.sectionLine} />
+                    </View>
+
+                    {renderedNavItems}
+                </DrawerContentScrollView>
+
+                {/* Clean Footer */}
+                <View style={styles.footerBox}>
+                    <View style={styles.footerTopRule} />
+                    <Text style={styles.footerBlessing}>
+                        {t('drawer.blessing', { defaultValue: 'राधे राधे 🙏' })}
                     </Text>
-                    <View style={styles.sectionLine} />
+                    <Text style={styles.footerVersion}>Version 1.0.0</Text>
                 </View>
+            </SafeAreaView>
+        );
+    },
+);
 
-                {renderedNavItems}
-            </DrawerContentScrollView>
-
-            {/* Clean Footer */}
-            <View style={styles.footerBox}>
-                <View style={styles.footerTopRule} />
-                <Text style={styles.footerBlessing}>
-                    {t('drawer.blessing', { defaultValue: 'राधे राधे 🙏' })}
-                </Text>
-                <Text style={styles.footerVersion}>Version 1.0.0</Text>
-            </View>
-        </SafeAreaView>
-    );
-});
+CustomDrawerContent.displayName = 'CustomDrawerContent';
 
 const DrawerStack: React.FC = () => {
     const colorScheme = useColorScheme();
@@ -194,7 +224,7 @@ const DrawerStack: React.FC = () => {
     const screenOptions = useMemo(
         () => ({
             headerShown: false,
-            drawerType: 'front' as const,
+            drawerType: DRAWER_TYPE,
             sceneStyle: styles.sceneStyle,
             drawerStyle: styles.drawerStyle,
             overlayColor: palette.blackOpacity60,
@@ -224,5 +254,7 @@ const DrawerStack: React.FC = () => {
         </Drawer.Navigator>
     );
 };
+
+DrawerStack.displayName = 'DrawerStack';
 
 export default DrawerStack;

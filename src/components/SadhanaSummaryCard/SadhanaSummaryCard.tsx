@@ -1,9 +1,14 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+    memo,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-
-import { ThemeType } from '@/styles/colors';
 import { SadhanaSummaryCardProps } from '@/navigation/types';
 import {
     DEFAULT_MALA_PROGRESS,
@@ -14,6 +19,8 @@ import {
 } from '@/utils/malaStorage';
 import useSadhanaSummaryCardStyles from './styles';
 
+const CARD_ACTIVE_OPACITY = 0.85;
+
 const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
     title,
     todayJapCount = 0,
@@ -23,24 +30,56 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
     onPress,
 }) => {
     const { t, i18n } = useTranslation();
-    const activeLanguage = i18n.resolvedLanguage || i18n.language || 'hi';
-    const baseLang = activeLanguage.split('-')[0];
+
+    const [activeLanguage, setActiveLanguage] = useState<string>(
+        () => i18n.resolvedLanguage || i18n.language || 'hi',
+    );
+
+    useEffect(() => {
+        const handleLangChange = (lng?: string) => {
+            const next = lng || i18n.resolvedLanguage || i18n.language || 'hi';
+            setActiveLanguage(prev => (prev === next ? prev : next));
+        };
+
+        handleLangChange();
+        i18n.on('languageChanged', handleLangChange);
+        return () => {
+            i18n.off('languageChanged', handleLangChange);
+        };
+    }, [i18n]);
+
+    const baseLang = activeLanguage.split(/[-_]/)[0].toLowerCase();
     const isEn = baseLang === 'en';
 
     const styles = useSadhanaSummaryCardStyles(theme, activeLanguage);
 
-    const [malaProgress, setMalaProgress] = useState<MalaProgressData>({
+    const [malaProgress, setMalaProgress] = useState<MalaProgressData>(() => ({
         ...DEFAULT_MALA_PROGRESS,
         count: todayJapCount,
         completedRounds: completedMalas,
         totalMalas: completedMalas,
-    });
+    }));
     const [hasPersistedData, setHasPersistedData] = useState<boolean>(false);
     const [persistedStreak, setPersistedStreak] = useState<number>(streakDays);
 
+    const isMountedRef = useRef<boolean>(true);
+    const syncSeqRef = useRef<number>(0);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+        };
+    }, []);
+
     const syncSummary = useCallback(
         async (sourceData?: MalaProgressData) => {
+            const seq = ++syncSeqRef.current;
             const stored = sourceData ?? (await loadMalaProgress());
+            if (!isMountedRef.current || seq !== syncSeqRef.current) {
+                return;
+            }
+
             const activeStored = stored.updatedAt > 0;
 
             if (activeStored) {
@@ -62,6 +101,10 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
             const computedStreak = await loadOrUpdateSadhanaStreak(
                 totalActiveJap > 0 || (streakDays ?? 0) > 0,
             );
+
+            if (!isMountedRef.current || seq !== syncSeqRef.current) {
+                return;
+            }
 
             setPersistedStreak(
                 computedStreak > 0 ? computedStreak : (streakDays ?? 0),
@@ -88,7 +131,9 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
         if (!hasPersistedData) {
             return todayJapCount ?? 0;
         }
-        return malaProgress.totalMalas * malaProgress.targetCount + malaProgress.count;
+        return (
+            malaProgress.totalMalas * malaProgress.targetCount + malaProgress.count
+        );
     }, [hasPersistedData, todayJapCount, malaProgress]);
 
     const resolvedCompletedMalas = useMemo(() => {
@@ -104,34 +149,56 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
         () => ({
             title:
                 title ||
-                t('home.todaySadhanaSummary', {
-                    defaultValue: isEn ? "Today's Sadhana Glimpse" : 'आज की साधना झलक',
+                String(
+                    t('home.todaySadhanaSummary', {
+                        lng: activeLanguage,
+                        defaultValue: isEn
+                            ? "Today's Sadhana Glimpse"
+                            : 'आज की साधना झलक',
+                    }),
+                ),
+            todayJap: String(
+                t('home.todayJap', {
+                    lng: activeLanguage,
+                    defaultValue: isEn ? "Today's Jap" : 'आज का जप',
                 }),
-            todayJap: t('home.todayJap', {
-                defaultValue: isEn ? "Today's Jap" : 'आज का जप',
-            }),
-            completedMalas: t('home.completedMalas', {
-                defaultValue: isEn ? 'Completed Malas' : 'पूर्ण माला',
-            }),
-            streakDays: t('home.streakDays', {
-                defaultValue: isEn ? 'Streak Days' : 'लगातार दिन',
-            }),
+            ),
+            completedMalas: String(
+                t('home.completedMalas', {
+                    lng: activeLanguage,
+                    defaultValue: isEn ? 'Completed Malas' : 'पूर्ण माला',
+                }),
+            ),
+            streakDays: String(
+                t('home.streakDays', {
+                    lng: activeLanguage,
+                    defaultValue: isEn ? 'Streak Days' : 'लगातार दिन',
+                }),
+            ),
         }),
         [title, t, isEn, activeLanguage],
     );
 
     const content = (
         <View style={styles.card}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text style={styles.title} numberOfLines={1} allowFontScaling={false}>
                 {labels.title}
             </Text>
 
             <View style={styles.row}>
                 <View style={styles.item}>
-                    <Text style={styles.value} numberOfLines={1}>
+                    <Text
+                        style={styles.value}
+                        numberOfLines={1}
+                        allowFontScaling={false}
+                    >
                         {resolvedTodayJap}
                     </Text>
-                    <Text style={styles.label} numberOfLines={1}>
+                    <Text
+                        style={styles.label}
+                        numberOfLines={1}
+                        allowFontScaling={false}
+                    >
                         {labels.todayJap}
                     </Text>
                 </View>
@@ -139,10 +206,18 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
                 <View style={styles.divider} />
 
                 <View style={styles.item}>
-                    <Text style={styles.value} numberOfLines={1}>
+                    <Text
+                        style={styles.value}
+                        numberOfLines={1}
+                        allowFontScaling={false}
+                    >
                         {resolvedCompletedMalas}
                     </Text>
-                    <Text style={styles.label} numberOfLines={1}>
+                    <Text
+                        style={styles.label}
+                        numberOfLines={1}
+                        allowFontScaling={false}
+                    >
                         {labels.completedMalas}
                     </Text>
                 </View>
@@ -150,10 +225,18 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
                 <View style={styles.divider} />
 
                 <View style={styles.item}>
-                    <Text style={styles.value} numberOfLines={1}>
+                    <Text
+                        style={styles.value}
+                        numberOfLines={1}
+                        allowFontScaling={false}
+                    >
                         {resolvedStreakDays}
                     </Text>
-                    <Text style={styles.label} numberOfLines={1}>
+                    <Text
+                        style={styles.label}
+                        numberOfLines={1}
+                        allowFontScaling={false}
+                    >
                         {labels.streakDays}
                     </Text>
                 </View>
@@ -163,7 +246,11 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
 
     if (onPress) {
         return (
-            <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
+            <TouchableOpacity
+                onPress={onPress}
+                activeOpacity={CARD_ACTIVE_OPACITY}
+                accessibilityRole="button"
+            >
                 {content}
             </TouchableOpacity>
         );
@@ -171,5 +258,7 @@ const SadhanaSummaryCard: React.FC<SadhanaSummaryCardProps> = ({
 
     return content;
 };
+
+SadhanaSummaryCard.displayName = 'SadhanaSummaryCard';
 
 export default memo(SadhanaSummaryCard);

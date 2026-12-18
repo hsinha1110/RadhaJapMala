@@ -10,11 +10,16 @@ import {
   NativeStackNavigationProp,
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-
-import { QuickActionIconKey } from '@/components/HomeQuickActionIcons/HomeQuickActionIcons';
 import { AppColors, ThemeType } from '@/styles/colors';
 import { LocalizedString } from '@/constants/data';
 import { MalaProgressData } from '@/utils/malaStorage';
+import useHomeStyles from '@/screens/main/Home/styles';
+import FontFamily from '@/styles/fontFamily';
+import { AartiDataItem, AartiLangCode } from '@/components/AartiLyricsModal/AartiLyricsModal';
+import type useAartisStyles from '@/screens/main/Aartiyaan/styles';
+import { MantraItem } from '@/utils/mantraStorage';
+import useMantraStyles from '@/screens/main/Mantra/styles';
+import { HomeQuickActionIconKey } from '@/components/HomeQuickActionIcons/HomeQuickActionIconsProps';
 
 // ---------------------------------------------------------------------------
 // Drawer Navigation Types & Config
@@ -54,6 +59,140 @@ export type StreakProgressSnapshot = MalaProgressData & {
   bestStreakDays?: number;
   lastJapDate?: string;
 };
+
+// ---------------------------------------------------------------------------
+// Bottom Tab Navigation Types & Config
+// ---------------------------------------------------------------------------
+
+export type BottomTabParamList = {
+  HomeTab: undefined;
+  MantrasTab: undefined;
+  AartisTab: undefined;
+  DiaryTab: undefined;
+  SettingsTab: undefined;
+  JapCounter: undefined;
+  MalaMode: undefined;
+  Mantra: undefined
+};
+
+export type BottomTabIconKey =
+  | 'home'
+  | 'mantras'
+  | 'aartis'
+  | 'diary'
+  | 'settings';
+
+// ---------------------------------------------------------------------------
+// Main Stack Navigation Types
+// ---------------------------------------------------------------------------
+
+export type MainStackParamList = {
+  Splash: undefined;
+  Onboarding: undefined;
+  MainStack: NavigatorScreenParams<DrawerParamList> | undefined;
+  JapCounter: undefined;
+  MalaMode: undefined;
+  SoundVibrationSettings: undefined;
+  GoalSettings: undefined;
+  DataBackup: undefined;
+  PrivacyPolicy: undefined;
+  AboutUs: undefined;
+  DivyaBhaktiYatra: undefined
+};
+export type Props = NativeStackScreenProps<MainStackParamList, 'Onboarding'>;
+export type SplashNavigationProp = NativeStackNavigationProp<
+  MainStackParamList,
+  'Splash'
+>;
+
+// ---------------------------------------------------------------------------
+// Screen, Component & Quick Action Types
+// ---------------------------------------------------------------------------
+
+export type Slide = {
+  id: string;
+  emoji: string;
+  title: string;
+  description: string;
+};
+export type HeaderVariant = 'home' | 'back';
+
+export type FontConfig = {
+  regular: string;
+  bold: string;
+};
+export type SupportedLang = 'hi' | 'en' | 'mr' | 'bn' | 'gu' | 'ta';
+
+export type AppIconName =
+  | 'settings'
+  | 'vibration'
+  | 'volumeOn'
+  | 'volumeOff';
+
+export type QuickActionRoute =
+  | keyof DrawerParamList
+  | 'JapCounter'
+  | 'MalaMode'
+  | 'Mantra'
+  | 'Aarti'
+  | 'MantrasTab'
+  | 'AartisTab'
+  | 'DiaryTab'
+  | 'SettingsTab'
+  | 'JapaCounter'
+  | 'MantraList'
+  | 'AartiList'
+  | 'BhaktiDiary';
+
+export type SettingRowKey =
+  | 'language'
+  | 'sound'
+  | 'vibration'
+  | 'goal'
+  | 'backup'
+  | 'privacy'
+  | 'about'
+  | 'share';
+
+export type CounterMode = 'manual' | 'automatic' | 'mala';
+
+export type JapModeTabKey = 'manual' | 'mala' | 'automatic';
+export type MilestoneConfig = {
+  id: string;
+  daysRequired: number;
+  titleKey: string;
+  subtitleKey: string;
+};
+export type StreakAwareProgress = MalaProgressData & {
+  completedMalas?: number;
+  totalJap?: number;
+  streakDays?: number;
+  bestStreakDays?: number;
+  lastJapDate?: string;
+};
+export type HistoryMap = Record<string, DailyRecord>;
+export type MalaRingExternalProps = MalaRingProps;
+
+
+
+export type TabType = 'daily' | 'weekly' | 'monthly';
+export type SlotKey = keyof TimeSlots;
+
+export type ProgressIconName =
+  | 'malas'
+  | 'goal'
+  | 'streak'
+  | 'bestDay'
+  | 'totalJap'
+  | 'dailyAvg'
+  | 'totalDays'
+  | 'activeDays';
+
+
+export interface SplashProps {
+  onFinish?: () => void;
+}
+
 export interface CustomDrawerContentProps extends DrawerContentComponentProps {
   theme: ThemeType;
 }
@@ -90,28 +229,6 @@ export interface NavConfig {
   icon: DrawerIconKey;
 }
 
-// ---------------------------------------------------------------------------
-// Bottom Tab Navigation Types & Config
-// ---------------------------------------------------------------------------
-
-export type BottomTabParamList = {
-  HomeTab: undefined;
-  MantrasTab: undefined;
-  AartisTab: undefined;
-  DiaryTab: undefined;
-  SettingsTab: undefined;
-  JapCounter: undefined;
-  MalaMode: undefined;
-  Mantra: undefined
-};
-
-export type BottomTabIconKey =
-  | 'home'
-  | 'mantras'
-  | 'aartis'
-  | 'diary'
-  | 'settings';
-
 export interface TabMenuItem {
   name: keyof BottomTabParamList;
   icon: BottomTabIconKey;
@@ -120,45 +237,6 @@ export interface TabMenuItem {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   component: React.ComponentType<any>;
 }
-
-// ---------------------------------------------------------------------------
-// Main Stack Navigation Types
-// ---------------------------------------------------------------------------
-
-export type MainStackParamList = {
-  Splash: undefined;
-  Onboarding: undefined;
-  MainStack: NavigatorScreenParams<DrawerParamList> | undefined;
-  JapCounter: undefined;
-  MalaMode: undefined;
-  SoundVibrationSettings: undefined;
-  GoalSettings: undefined;
-  DataBackup: undefined;
-  PrivacyPolicy: undefined;
-  AboutUs: undefined;
-  DivyaBhaktiYatra: undefined
-};
-export type Props = NativeStackScreenProps<MainStackParamList, 'Onboarding'>;
-export type SplashNavigationProp = NativeStackNavigationProp<
-  MainStackParamList,
-  'Splash'
->;
-
-// ---------------------------------------------------------------------------
-// Screen, Component & Quick Action Types
-// ---------------------------------------------------------------------------
-
-export interface SplashProps {
-  onFinish?: () => void;
-}
-
-export type Slide = {
-  id: string;
-  emoji: string;
-  title: string;
-  description: string;
-};
-
 export interface PrimaryButtonProps {
   title: string;
   loadingTitle?: string;
@@ -169,7 +247,6 @@ export interface PrimaryButtonProps {
   textStyle?: StyleProp<TextStyle>;
 }
 
-export type HeaderVariant = 'home' | 'back';
 
 export interface AppHeaderProps {
   title?: string;
@@ -215,43 +292,15 @@ export interface SadhanaSummaryCardProps {
   onPress?: () => void;
 }
 
-export type FontConfig = {
-  regular: string;
-  bold: string;
-};
-
-export type QuickActionRoute =
-  | keyof DrawerParamList
-  | 'JapCounter'
-  | 'MalaMode'
-  | 'Mantra'
-  | 'Aarti'
-  | 'MantrasTab'
-  | 'AartisTab'
-  | 'DiaryTab'
-  | 'SettingsTab'
-  | 'JapaCounter'
-  | 'MantraList'
-  | 'AartiList'
-  | 'BhaktiDiary';
 export interface QuickActionConfig {
   id: string;
-  iconKey: QuickActionIconKey;
+  iconKey: HomeQuickActionIconKey;
   labelKey: string;
   defaultLabel: string;
   routeName: QuickActionRoute;
   isFullWidth?: boolean;
 }
 
-export type SettingRowKey =
-  | 'language'
-  | 'sound'
-  | 'vibration'
-  | 'goal'
-  | 'backup'
-  | 'privacy'
-  | 'about'
-  | 'share';
 
 export interface SettingsScreenProps {
   navigation?: {
@@ -267,13 +316,6 @@ export interface SettingsScreenProps {
   onPressShare?: () => void;
 }
 
-export type JapModeTabKey = 'manual' | 'mala' | 'automatic';
-export type MilestoneConfig = {
-  id: string;
-  daysRequired: number;
-  titleKey: string;
-  subtitleKey: string;
-};
 
 export interface ModeTabItem {
   key: JapModeTabKey;
@@ -288,7 +330,6 @@ export interface ModeTabBarProps {
   onChangeTab: (tab: JapModeTabKey) => void;
 }
 
-export type CounterMode = 'manual' | 'automatic' | 'mala';
 
 export interface PersistedJapState {
   mode: CounterMode;
@@ -336,8 +377,6 @@ export interface FloatingBurst {
 }
 
 
-export type MalaRingExternalProps = MalaRingProps;
-
 export interface MalaRingProps {
   palette: AppColors;
   language: string;
@@ -356,19 +395,12 @@ export interface MalaRingProps {
   onPressRing?: () => void;
 }
 
-export type AppIconName =
-  | 'settings'
-  | 'vibration'
-  | 'volumeOn'
-  | 'volumeOff';
-
 export interface AppSvgIconProps {
   name: AppIconName;
   color?: string;
   size?: number;
 }
 
-export type SupportedLang = 'hi' | 'en' | 'mr' | 'bn' | 'gu' | 'ta';
 
 export interface ScreenStrings {
   headerTitle: string;
@@ -448,20 +480,6 @@ export interface AartiItem {
   lyrics: LocalizedString;
 }
 
-
-export type TabType = 'daily' | 'weekly' | 'monthly';
-export type SlotKey = keyof TimeSlots;
-
-export type ProgressIconName =
-  | 'malas'
-  | 'goal'
-  | 'streak'
-  | 'bestDay'
-  | 'totalJap'
-  | 'dailyAvg'
-  | 'totalDays'
-  | 'activeDays';
-
 export interface TimeSlots {
   morning: number;
   afternoon: number;
@@ -475,7 +493,6 @@ export interface DailyRecord {
   updatedAt?: string;
 }
 
-export type HistoryMap = Record<string, DailyRecord>;
 
 export interface BarItem {
   label: string;
@@ -498,3 +515,134 @@ export const EMPTY_SLOTS: TimeSlots = {
   evening: 0,
   night: 0,
 };
+
+
+export type ProgressWithStreak = MalaProgressData & {
+  streakDays?: number;
+};
+export type HomeStyles = ReturnType<typeof useHomeStyles>;
+
+export interface QuickActionTileProps {
+  iconKey: string;
+  label: string;
+  routeName: QuickActionRoute;
+  isBottomPair: boolean;
+  theme: ThemeType;
+  styles: HomeStyles;
+  onPress: (routeName: QuickActionRoute) => void;
+}
+
+
+
+export interface SoundVibrationPrefs {
+  ttsEnabled?: boolean;
+  beadVibration?: boolean;
+  malaCompleteVibration?: boolean;
+}
+
+
+
+export interface SoundVibrationPrefs {
+  malaCompleteVibration?: boolean;
+}
+
+export interface FontSet {
+  regular: string;
+  medium: string;
+  semiBold: string;
+}
+
+export const FONT_MAP: Record<string, FontSet> = {
+  hi: {
+    regular: FontFamily.NotoSansDevanagariRegular || FontFamily.InterRegular || 'System',
+    medium: FontFamily.NotoSansDevanagariMedium || FontFamily.InterMedium || 'System',
+    semiBold: FontFamily.NotoSansDevanagariSemiBold || FontFamily.InterSemiBold || 'System',
+  },
+  mr: {
+    regular: FontFamily.NotoSansDevanagariRegular || FontFamily.InterRegular || 'System',
+    medium: FontFamily.NotoSansDevanagariMedium || FontFamily.InterMedium || 'System',
+    semiBold: FontFamily.NotoSansDevanagariSemiBold || FontFamily.InterSemiBold || 'System',
+  },
+  ta: {
+    regular: FontFamily.NotoSansTamilRegular || FontFamily.InterRegular || 'System',
+    medium: FontFamily.NotoSansTamilMedium || FontFamily.InterMedium || 'System',
+    semiBold: FontFamily.NotoSansTamilSemiBold || FontFamily.InterSemiBold || 'System',
+  },
+  gu: {
+    regular: FontFamily.NotoSansGujaratiRegular || FontFamily.InterRegular || 'System',
+    medium: FontFamily.NotoSansGujaratiMedium || FontFamily.InterMedium || 'System',
+    semiBold: FontFamily.NotoSansGujaratiSemiBold || FontFamily.InterSemiBold || 'System',
+  },
+  bn: {
+    regular: FontFamily.NotoSansBengaliRegular || FontFamily.InterRegular || 'System',
+    medium: FontFamily.NotoSansBengaliMedium || FontFamily.InterMedium || 'System',
+    semiBold: FontFamily.NotoSansBengaliSemiBold || FontFamily.InterSemiBold || 'System',
+  },
+  en: {
+    regular: FontFamily.InterRegular || 'System',
+    medium: FontFamily.InterMedium || 'System',
+    semiBold: FontFamily.InterSemiBold || 'System',
+  },
+};
+
+
+
+export const INDIC_LANGS = new Set(['hi', 'mr', 'gu', 'ta', 'bn']);
+
+export interface AartiRowProps {
+  item: AartiDataItem;
+  language: AartiLangCode;
+  theme?: ThemeType;
+  styles: ReturnType<typeof useAartisStyles>;
+  onSelect: (item: AartiDataItem) => void;
+}
+
+export interface AartiRowProps {
+  item: AartiDataItem;
+  language: AartiLangCode;
+  styles: ReturnType<typeof useAartisStyles>;
+  onSelect: (item: AartiDataItem) => void;
+}
+
+
+export interface MilestoneRowProps {
+  item: MilestoneConfig;
+  currentStreak: number;
+  daysUnitText: string;
+  repairCtaText: string;
+  isActionDisabled: boolean;
+  unlockedIconColor: string;
+  lockedIconColor: string;
+  whiteIconColor: string;
+  theme: ThemeType;
+  language: string;
+  translate: (key: string) => string;
+  onAddMilestone: (milestone: MilestoneConfig) => void;
+}
+
+export const SUPPORTED_LANGS = new Set(['hi', 'en', 'mr', 'gu', 'bn', 'ta']);
+
+export const normalizeLang = (lng?: string): string => {
+  const base = (lng || 'hi').split(/[-_]/)[0].toLowerCase();
+  return SUPPORTED_LANGS.has(base) ? base : 'hi';
+};
+
+export interface MantraRowProps {
+  item: MantraItem;
+  isActive: boolean;
+  isDisabled: boolean;
+  language: string;
+  fallbackBadgeColor: string;
+  activeLabel: string;
+  selectLabel: string;
+  styles: ReturnType<typeof useMantraStyles>;
+  onSelect: (item: MantraItem) => void;
+}
+
+
+export const INDIC_LANGUAGES = new Set<SupportedLang>(['hi', 'mr', 'gu', 'bn', 'ta']);
+
+export interface FontPair {
+  regular: string;
+  bold: string;
+}

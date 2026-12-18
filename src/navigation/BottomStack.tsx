@@ -10,7 +10,7 @@ import { JapCounter, MalaMode, Mantra } from '@/screens';
 import { AppColors, Colors, ThemeType } from '@/styles/colors';
 import { useBottomTabStyles } from './styles';
 import AppSvgIcon from '@/components/AppSvgIcon/AppSvgIcon';
-import { TAB_ITEMS } from '@/constants/data';
+import { TAB_ITEMS } from '@/navigation/tabItems';
 import { BottomTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
